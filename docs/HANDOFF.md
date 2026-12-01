@@ -52,3 +52,5 @@ Red/orange-toned sheets = the DANGER AU versions; black-and-white sheets = the n
 - Approved additions: twelve survivors + nine zombies; see FPE_ZOMBIE_AU.md for exact roster. Do not add Survivor Zip, Engel, Claire, Chip, Emily or Edward from those sheets.
 - Existing Paperblight AU characters remain separate. The user corrected the winged Paperblight body reference to phase 3 (not phase 4).
 - New survivor faction protects players, zombie faction fights other factions. Original mod-specific combat; no unsupported canonical-power claims.
+
+- User flagged invented mouth masks on 2026-11-26. Do not add a respirator, generic jaw bandages, or stitched mouth based only on a medical role. Match exposed mouths, eye patches and neck scarves separately to the supplied image.

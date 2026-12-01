@@ -61,7 +61,7 @@ def medkit(m,b='hand_l',x=-4,y=11):
 def grace():
     m=Rig('survivor_grace',2.65,'gun');limbs(m,shirt=DARK,pants=INK,boots=INK)
     m.gun_axis=(0,1,0)  # Raised barrel in the authored rest geometry.
-    head(m);face(m,bandage=True);hair(m,GREY,length=22.5,spiky=True)
+    head(m);face(m);hair(m,GREY,length=22.5,spiky=True)
     # Wide lateral grey locks and the asymmetric gold cheek badge identify Grace.
     for e in m.cubes:
         if e['name'].startswith(('side_hair_','hair_spike_','pointed_fringe_')):
@@ -134,7 +134,6 @@ def demi():
             x=sgn*(1.3+j*.3);y=30.8+j*.55
             seam(m,'syringe_mark_'+side+str(j),'head',(x-.18,y,-.34),(x+.18,y,-.34),DARK,.08)
     poly(m,'gold_neck_wrap','chest',[(-1.5,25.2),(1.5,25.2),(1.4,23.1),(0,22.4),(-1.4,23.2)],-.9,1.5,GOLD)
-    for i in range(3):seam(m,'mask_pleat_'+str(i),'head',(-1.45,25.9+i*.35,-1.9),(1.45,25.9+i*.35,-1.9),GREY,.06)
     medkit(m);wrap(m,'fore_r',4,18.2,2.8,1.55)
     cross(m,'coat_medical_mark','chest',1.5,21,-1.3,MINT,.42)
     return m
@@ -172,7 +171,7 @@ def sasha():
 
 def thavel():
     m=Rig('survivor_thavel',2.75,'claw');limbs(m,shirt=GREY,pants=INK,boots=INK,skin=PAPER)
-    head(m);face(m,bandage=True);hair(m,INK,length=24,spiky=True)
+    head(m);face(m);hair(m,INK,length=24,spiky=True)
     # Grey hood/eye mask and a wide mint-grey poncho over a ragged skirt.
     m.cube('eye_mask','head',(-2.2,27,-1.87),(2.2,28.55,-1.65),DARK,grain=.012)
     for s in [-1,1]:seam(m,'mask_eye_'+str(s),'head',(s*.5,27.8,-1.95),(s*1.55,27.85,-1.95),PAPER,.13)
@@ -212,7 +211,9 @@ def thavel():
 
 def circle():
     m=Rig('survivor_circle',3.1,'chainsaw');limbs(m,shirt=PAPER,pants=PAPER,boots=INK,skin=PAPER,boot_height=3.3)
-    head(m);face(m,bandage=True);coat(m,PAPER,8.6,4.7);collar(m,GREY)
+    head(m);face(m);coat(m,PAPER,8.6,4.7);collar(m,GREY)
+    poly(m,'angular_grin','head',[(-1.35,26.7),(1.35,26.6),(.7,25.9),(-.65,25.9)],-1.79,.18,INK)
+    poly(m,'grin_tooth','head',[(.25,26.65),(.85,26.65),(.6,26.15)],-1.91,.08,PAPER)
     # Long, saw-tooth black mane is a thick rear volume with separate layered locks.
     mane=[(-1.7,31),(-3,30.1),(-4.5,28.6),(-3.6,27.4),(-5.4,25.4),(-4.2,25.2),(-6.1,22.1),(-4.6,22.6),(-6.4,18.3),(-4.8,19),(-6.1,14.9),(-4.3,15.2),(-5.4,11),(-3.8,11.5),(-4.3,7.4),(-1.8,8.4),(0,10.2),(1.8,8.4),(4.3,7.4),(3.8,11.5),(5.4,11),(4.3,15.2),(6.1,14.9),(4.8,19),(6.4,18.3),(4.6,22.6),(6.1,22.1),(4.2,25.2),(5.4,25.4),(3.6,27.4),(4.5,28.6),(3,30.1),(1.7,31)]
     poly(m,'large_jagged_mane','hair',mane,2.2,2.1,INK)
@@ -275,7 +276,7 @@ def circle():
 
 def bloomie():
     m=Rig('survivor_bloomie',2.55,'claw');limbs(m,shirt=MINT,pants=PAPER,boots=INK,skin=PAPER)
-    head(m);face(m,bandage=True);hair(m,INK,length=25.5,spiky=True);collar(m,PAPER)
+    head(m);face(m);hair(m,INK,length=25.5,spiky=True);collar(m,PAPER)
     coat(m,PAPER,11.2,3.5)
     # Bloomie's visible triangular scarf replaces a generic school necktie.
     remove={e['uuid'] for e in m.cubes if e['name'] in ('black_necktie','tie_tip')}
@@ -302,15 +303,21 @@ def bloomie():
 
 def alice():
     m=Rig('survivor_alice',2.2,'claw');limbs(m,shirt=PAPER,pants=INK,boots=INK,skin=GREY)
-    head(m,GREY);face(m,eyes=0xD85B65,angry=True);hair(m,0x704E53,length=22.8,spiky=True)
+    # Source: eyes hidden under swept brown bangs; exposed grey cheek and a pale smile.
+    # No red glowing eyes, black rectangular face panel, or mouth covering.
+    head(m,GREY);hair(m,0x704E53,length=22.8,spiky=False)
     coat(m,PAPER,6.5,4.3);collar(m,PAPER);buttons(m,c=DARK)
-    m.cube('shadow_face','head',(-1.8,26.7,-1.7),(1.8,28.9,-1.55),INK,grain=.01)
-    for s in [-1,1]:
-        poly(m,'glowing_red_eye_'+str(s),'head',[(s*.45,28.2),(s*1.5,28.5),(s*1.1,27.7)],-1.83,.17,0xD75C65)
-        seam(m,'eye_scar_'+str(s),'head',(s*1,27.8,-1.94),(s*1.45,26.3,-1.94),BLOOD,.16)
-    # Tilted three-point crown, built from solid gold plates.
-    poly(m,'tilted_crown','head',[(-2.6,30.2),(-2.5,31.5),(-1.8,31),(-1.2,32),(-.6,31.15),(.25,31.65),(.15,30.2)],-1.38,.52,GOLD)
-    poly(m,'crown_inside','head',[(-2.2,30.4),(-2.15,31),(-1.8,30.7),(-1.2,31.4),(-.8,30.7),(-.25,31.05),(-.3,30.4)],-1.68,.12,DARK)
+    poly(m,'exposed_lower_face','head',[(-2.0,27.6),(2.1,27.4),(1.55,25.7),(.25,25.05),(-1.5,25.65)],-1.67,.3,0xB8BFC2)
+    for j,(a,b) in enumerate([((-1.0,26.35),(-.3,26.16)),((-.3,26.16),(.45,26.2)),((.45,26.2),(1.12,26.42))]):
+        seam(m,'visible_smile_'+str(j),'head',(*a,-1.90),(*b,-1.90),PAPER,.12)
+    poly(m,'swept_eye_covering_fringe','hair',[(-2.9,30.7),(-1.5,31.5),(.8,31.4),(2.9,30.0),(3.7,28.6),(2.0,29.1),(1.2,27.2),(-.2,27.55),(-2.25,28.0)],-1.87,.65,0x704E53)
+    poly(m,'long_side_lock','hair_r',[(1.7,30),(3.1,29.2),(3.2,25.1),(3.8,23.0),(2.6,23.7),(2.6,21.8),(1.4,24.5)],-.15,2.4,0x704E53)
+    poly(m,'dark_hair_tip','hair_r',[(2.0,25.0),(3.0,25.2),(3.8,23.0),(2.6,23.7),(2.6,21.8),(1.9,23.7)],-.3,2.5,INK)
+    poly(m,'red_hair_streak','hair_r',[(2.05,25.7),(2.65,25.2),(2.85,23.0),(2.25,23.6),(1.95,24.1)],-1.65,.18,0x9B4056)
+    poly(m,'swept_top_lock','hair',[(-1.3,31.1),(-.8,32.3),(1.0,33.1),(3.7,33.2),(5.0,32.5),(2.2,32.7),(.4,32.4),(-.5,31.1)],.25,.9,0x704E53)
+    # Small triangular hair ornament, not an invented full crown.
+    poly(m,'triangle_hair_clip','hair_r',[(1.7,28.8),(2.35,30.8),(3.05,28.8)],-1.82,.22,GOLD)
+    poly(m,'triangle_clip_inset','hair_r',[(2.03,29.05),(2.35,30.05),(2.70,29.05)],-1.96,.10,0x704E53)
     for i,(a,b) in enumerate([((-1.8,22),(-.5,20.2)),((.8,18),(2,16)),((-2,12),(-.8,10.8)),((1.6,9.8),(2.7,8.4))]):
         bone='chest' if a[1]>16 else ('coat_r' if a[0]>0 else 'coat_l')
         zz=-1.25 if a[1]>16 else -.45

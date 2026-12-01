@@ -226,8 +226,9 @@ def cubbie():
     poly(m,'face_opening','head',[(-1.9,29),(1.9,29),(2,26),(.2,25),(-1.8,26)],-1.55,.25,GREY)
     oval(m,'large_round_green_eye','head',-1.75,29.0,2.15,2.65,-1.90,GREEN)
     oval(m,'round_eye_dark_pupil','head',-1.74,29.0,.65,1.65,-2.04,BLACK)
-    m.cube('mask','head',(-2.2,25.5,-1.95),(2.2,27.1,-1.6),MINT)
-    for j in range(3):rib(m,'mask_fold_'+str(j),'head',(-1.9,25.8+j*.45,-2),(1.9,25.8+j*.45,-2),.06,.04,DARK)
+    # The pale blue wrap in the reference is below the jaw, around the NECK.
+    m.cube('neck_scarf','chest',(-2.6,23,-1.3),(2.6,24.9,1.5),MINT)
+    poly(m,'scarf_fold','chest',[(-2.4,24.4),(2.4,24.4),(1.7,22.2),(-2.1,23)],-1.48,.28,GREY)
     poly(m,'long_dark_coat','coat',[(-2.3,24),(2.3,24),(3.2,3),(.5,4),(0,8),(-.5,4),(-3.2,3)],.3,2.2,0x203C45)
     m.cube('pale_coat_panel','chest',(-.6,15,-1),(1,23,-.85),PAPER)
     for side,s in SIDES:

@@ -28,9 +28,14 @@ def eye(m,x,y=27.8,color=INK,r=.38):
         w=r*math.sqrt(1-((j+.5)/2.5-1)**2)
         box(m,'eye','head',(x-w,y-r+j*2*r/5,z),(x+w,y-r+(j+1)*2*r/5,z+.12),color)
 
-def stitches(m,y=26.2):
-    rib(m,'mouth_seam','head',(-1.35,y,-1.9),(1.35,y+.1,-1.9),.12,.12,INK)
-    for x in (-1,-.5,0,.5,1): rib(m,'stitch','head',(x,y-.28,-1.96),(x+.12,y+.3,-1.96),.08,.1,INK)
+def mouth(m,y=26.2):
+    # A plain mouth line, not invented sutures or a surgical face covering.
+    rib(m,'mouth_line','head',(-.65,y,-1.91),(.7,y+.12,-1.91),.10,.09,INK)
+
+def oval_eye(m,name,x,y,w,h,z,color):
+    for j in range(10):
+        t=(j+.5)/10;half=w*.5*math.sqrt(max(0,1-(2*t-1)**2))
+        box(m,name,'head',(x-half,y-h*.5+j*h/10,z),(x+half,y-h*.5+(j+1)*h/10+.004,z+.10),color)
 
 def tie(m,color=GOLD):
     poly(m,'tie','chest',[(-.6,22.9),(.6,22.9),(.33,21.8),(.75,18.6),(0,18),(-.75,18.6),(-.33,21.8)],-1.35,color,.25)
@@ -45,7 +50,7 @@ def riley():
     m=Rig('survivor_riley',1.75,'claw'); limbs(m,DARK,INK,BLACK,PAPER,4)
     head(m); spikes(m,GREY,.15)
     eye(m,-1.05,color=INK,r=.52);eye(m,-1.05,color=PAPER,r=.30);eye(m,-1.05,color=INK,r=.13)
-    eye(m,1.05,color=INK,r=.25); stitches(m)
+    eye(m,1.05,color=INK,r=.25); mouth(m)
     box(m,'damaged_eye_plate','head',(-1.75,27.0,-1.67),(-.35,28.8,-1.55),DARK)
     # Overlay the circular lens in front of its square mounting plate.
     for c,r in [(GREY,.65),(INK,.46),(MINT,.20)]:eye(m,-1.05,27.9,c,r)
@@ -69,11 +74,12 @@ def bubble():
         for k in range(5):
             t=(k+.5)/5;w=1.2*math.sqrt(1-(2*t-1)**2)
             box(m,'curl','hair',(x-w,y-1+k*.4,-1.0),(x+w,y-1+(k+1)*.4,1.7),PAPER)
-    for s in (-1,1):
-        for c,r in [(DARK,.82),(PAPER,.62),(MINT,.35)]:eye(m,s*.98,27.8,c,r)
-    rib(m,'goggle_bridge','head',(-.3,27.8,-1.94),(.3,27.8,-1.94),.15,.18,DARK)
-    box(m,'respirator','head',(-.85,25.5,-2.2),(.85,26.8,-1.6),DARK)
-    for s in (-1,1):box(m,'filter','head',(s*1.1-.4,25.7,-2.3),(s*1.1+.4,26.6,-1.9),GREY)
+    # Reference Bubble has asymmetric exposed eyes. No respirator or filter cans.
+    oval_eye(m,'eye_outline_left',-1.02,27.8,1.28,2.12,-1.91,DARK)
+    oval_eye(m,'pale_eye_left',-1.02,27.8,.88,1.84,-2.04,PAPER)
+    oval_eye(m,'dark_eye_right',1.03,27.75,1.44,2.03,-1.94,INK)
+    rib(m,'dark_eye_trail','head',(1.1,26.95,-2.00),(1.27,25.9,-2.00),.21,.13,INK)
+    mouth(m,25.5)
     poly(m,'skirt','coat',[(-2.3,16),(2.3,16),(3.5,10.2),(-3.5,10.2)],0,INK,2.4)
     poly(m,'apron','coat',[(-1.7,20),(1.7,20),(1.9,11),(-1.9,11)],-1.42,PAPER,.25)
     box(m,'apron_cross_h','coat',(-.9,13.4,-1.63),(.9,14,-1.48),MINT);box(m,'apron_cross_v','coat',(-.3,12.8,-1.65),(.3,14.6,-1.5),MINT)
@@ -93,7 +99,7 @@ def lizzy():
     poly(m,'hat_star','hair',[(-.6,31),(0,32),(.6,31),(.1,31.2)],-1.95,GOLD,.2)
     eye(m,-1,color=PAPER);box(m,'eyepatch','head',(.35,27.2,-1.95),(1.75,28.6,-1.65),DARK)
     rib(m,'eyepatch_strap','head',(-2.1,28.9,-1.85),(2.2,27,-1.85),.22,.16,GREY)
-    stitches(m,26.1)
+    mouth(m,26.1)
     for s,b in [(1,'coat_r'),(-1,'coat_l')]:poly(m,'coat_panel',b,[(s*.7,23),(s*2.7,22.2),(s*3.4,8),(s*.8,10)],.3,PAPER,2.7)
     poly(m,'dress','body',[(-2,18),(2,18),(2.8,12),(-2.8,12)],0,INK,2.4);tie(m,GOLD)
     for side,s in [('r',1),('l',-1)]:
@@ -112,7 +118,7 @@ def kevin():
         x=s*1.05
         for a,b in [((x-.78,27,-1.92),(x+.78,27.18,-1.7)),((x-.78,28.4,-1.92),(x+.78,28.58,-1.7)),((x-.78,27,-1.92),(x-.6,28.58,-1.7)),((x+.6,27,-1.92),(x+.78,28.58,-1.7))]:box(m,'glasses','head',a,b,INK)
         eye(m,x,27.7,INK,.22)
-    rib(m,'glasses_bridge','head',(-.3,27.8,-1.92),(.3,27.8,-1.92),.18,.15,INK);stitches(m,26.2);tie(m,INK)
+    rib(m,'glasses_bridge','head',(-.3,27.8,-1.92),(.3,27.8,-1.92),.18,.15,INK);mouth(m,26.2);tie(m,INK)
     for s,b in [(1,'coat_r'),(-1,'coat_l')]:poly(m,'lab_coat',b,[(s*.65,23),(s*2.6,22.3),(s*2.9,11),(s*.7,11)],.1,PAPER,2.5)
     box(m,'book','weapon',(3,12,-1),(6,16.5,.8),MINT);box(m,'book_pages','weapon',(3.25,12.2,-1.1),(5.75,16.2,-.95),PAPER)
     box(m,'book_spine','weapon',(2.9,12,-1.15),(3.4,16.5,1),DARK)
@@ -128,7 +134,7 @@ def oliver(zombie=False):
         for s in (-1,1):
             eye(m,s*1.05,27.8,INK,.9);eye(m,s*1.05,27.8,GREEN,.68)
             rib(m,'eye_drip','head',(s*1.05,27.2,-1.93),(s*1.3,25.9,-1.93),.27,.16,GREEN)
-        stitches(m,25.8)
+        mouth(m,25.8)
         # The infected Oliver wears shorts with exposed/bandaged shins.
         for e in m.cubes:
             if e['name'].startswith('trouser_'):
@@ -140,7 +146,8 @@ def oliver(zombie=False):
             box(m,'mutant_palm','hand_'+side,(s*4-1,12.7,-.9),(s*4+1,15,.9),GREEN)
             for j in range(3):rib(m,'infected_finger','hand_'+side,(s*(3.35+j*.65),13.3,-.2),(s*(3.2+j*.85),10.6,-.5),.35,.45,GREEN)
     else:
-        box(m,'face_bandage','head',(-2.3,25.8,-1.9),(2.3,27.5,-1.65),BLACK)
+        poly(m,'open_smile','head',[(-1.9,26.8),(1.75,26.65),(1.2,25.85),(-.7,25.5)],-1.92,BLACK,.18)
+        poly(m,'smile_fang','head',[(.75,26.6),(1.35,26.6),(1.1,26.13)],-2.04,PAPER,.08)
         eye(m,1.05,28.0,PAPER,.58);eye(m,1.05,28.0,INK,.20)
         rib(m,'angry_upper_lid','head',(.35,28.4,-2.25),(1.65,28.6,-2.25),.14,.12,INK)
         for s in (-1,1):
