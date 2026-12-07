@@ -275,9 +275,10 @@ m.cube("pen", "chest", (-2.6, 26.4, -2.1), (-2.2, 28.6, -1.85), GRN_D)
 
 # ------------------------------------------------------------------ head: big pale face + toothy grin, goggles, spiky hair
 m.cube("skull", "head", (-3.8, 31.6, -3.6), (3.8, 39.6, 3.6), SKIN, faces={"north": face_front, "up": lambda F: F.rect(0, 0, F.w, F.h, HAIR_D)})
-m.cube("mask_l", "head", (-3.9, 31.4, -3.7), (-2.4, 33.6, 3.7), BLK)  # black mask/scarf wrapping the jaw sides
-m.cube("mask_r", "head", (2.4, 31.4, -3.7), (3.9, 33.6, 3.7), BLK)
-m.cube("mask_b", "head", (-3.9, 31.4, 1.0), (3.9, 33.6, 3.7), BLK)
+# The confirmed portrait exposes both cheeks above a neck scarf. Keep the
+# dark rim below the chin, behind the face plane, rather than wrapping the jaw.
+# In particular it must not obscure the grin when viewed from either side.
+m.cube("scarf_under_chin", "head", (-3.0, 31.0, -3.2), (3.0, 31.6, 3.4), BLK)
 m.cube("hair_cap", "head", (-4.2, 38.4, -3.9), (4.2, 41.0, 4.0), HAIR, faces=all_faces(HS))
 m.cube("hair_top", "head", (-3.6, 40.8, -3.2), (3.6, 42.0, 3.6), HAIR, faces=all_faces(HS))
 # face pass: long locks hang over her left eye (viewer's right) + one curl down the middle; her right eye stays clear

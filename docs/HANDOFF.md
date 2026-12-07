@@ -54,3 +54,7 @@ Red/orange-toned sheets = the DANGER AU versions; black-and-white sheets = the n
 - New survivor faction protects players, zombie faction fights other factions. Original mod-specific combat; no unsupported canonical-power claims.
 
 - User flagged invented mouth masks on 2026-11-26. Do not add a respirator, generic jaw bandages, or stitched mouth based only on a medical role. Match exposed mouths, eye patches and neck scarves separately to the supplied image.
+
+## 2026-12-07 video reference pass
+See docs/VIDEO_REFERENCE_REVIEW_2026_12_07.md for timestamped observations and uncertain identities. Green Circle's unsupported jaw-side wrap was replaced with a thin under-chin scarf rim; keep the neck scarf and existing animation timelines. Preview: docs/preview/green-circle-face.png. Local build and headless preview passed; no live Minecraft client verification in this pass.
+
