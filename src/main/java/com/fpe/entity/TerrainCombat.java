@@ -14,6 +14,64 @@ import net.minecraft.world.phys.Vec3;
 public final class TerrainCombat {
     private TerrainCombat() {}
 
+    /** Bloomie's grounded wall kick: one physical launch and one slash per enemy. */
+    public static Ability wallRebound() {
+        WallRebound state = new WallRebound();
+        return Ability.of("wall_rebound", 38, 160).range(2.8, 7.5).weight(2).closer().faceUntil(12)
+                .when(e -> rearWall(e) != null)
+                .start((e, v, t) -> state.clear())
+                .tick(state::tick)
+                .end((e, v, t) -> state.clear());
+    }
+
+    private static BlockHitResult rearWall(FpeEntity e) {
+        if (!e.onGround() || e.isInWater() || e.isPassenger()) return null;
+        Vec3 from = e.getBoundingBox().getCenter();
+        BlockHitResult hit = e.level().clip(new ClipContext(from,
+                from.subtract(FpeUtil.forward(e).scale(e.getBbWidth() * 0.5 + 0.65)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e));
+        return hit.getType() == HitResult.Type.BLOCK && hit.getDirection().getAxis().isHorizontal() ? hit : null;
+    }
+
+    private static final class WallRebound {
+        private final java.util.Set<java.util.UUID> struck = new java.util.HashSet<>();
+        private Vec3 launch, direction;
+
+        void clear() { struck.clear(); launch = null; direction = null; }
+
+        void tick(FpeEntity e, LivingEntity target, int t) {
+            if (!e.isAlive() || target == null || target.level() != e.level() || !FpeUtil.canHurt(e, target)) {
+                clear();
+                return;
+            }
+            if (t == 4) FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.2f);
+            if (t == 12) {
+                BlockHitResult wall = rearWall(e);
+                Vec3 forward = FpeUtil.forward(e);
+                if (wall == null || !e.hasLineOfSight(target)
+                        || !e.level().noCollision(e, e.getBoundingBox().expandTowards(forward.scale(0.6).add(0, 0.4, 0)))) return;
+                launch = e.position();
+                direction = forward;
+                e.dashForward(1.15, 0.25);
+                e.hurtMarked = true;
+                var block = e.level().getBlockState(wall.getBlockPos());
+                FpeUtil.particles(e, new BlockParticleOption(ParticleTypes.BLOCK, block), wall.getLocation(), 12, 0.2, 0.3, 0.2, 0.05);
+                FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9f, 1.2f);
+            }
+            if (launch == null || t < 14 || t > 24 || t % 2 != 0) return;
+            // An accepted impulse is not arrival. A blocked or stationary launch cannot hit.
+            if (e.position().subtract(launch).dot(direction) < 0.35
+                    || e.getDeltaMovement().dot(direction) < 0.08) return;
+            if (t == 14) FpeCombat.slashArc(e, 1.9f, 120, 15, 0, 1.0, FpeCombat.SLASH);
+            for (LivingEntity victim : FpeCombat.cone(e, 1.9, 60)) {
+                if (e.hasLineOfSight(victim) && struck.add(victim.getUUID())
+                        && FpeUtil.hit(e, victim, e.dmg(1.2f), 0.6, 0.1)) {
+                    FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_CRIT, 0.85f, 1.25f);
+                }
+            }
+        }
+    }
+
     /** Each ability owns its grab state: no static victim or cross-attacker cooldown. */
     public static Ability wallSlam() {
         WallSlam state = new WallSlam();
