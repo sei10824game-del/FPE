@@ -58,3 +58,5 @@ Red/orange-toned sheets = the DANGER AU versions; black-and-white sheets = the n
 ## 2026-12-07 video reference pass
 See docs/VIDEO_REFERENCE_REVIEW_2026_12_07.md for timestamped observations and uncertain identities. Green Circle's unsupported jaw-side wrap was replaced with a thin under-chin scarf rim; keep the neck scarf and existing animation timelines. Preview: docs/preview/green-circle-face.png. Local build and headless preview passed; no live Minecraft client verification in this pass.
 
+## 2026-12-08 Green Thavel clothing silhouette
+Confirmed source: docs/ref/confirmed/green_thavel.jpg. Replaced the narrow tube skirt with a flared black shell on the existing skirt bones. Shortened white jacket panels and raised pockets so the skirt is exposed as in the reference. All 15 animation timelines remain unchanged; no server combat changes. Local build and headless preview passed. Comparison: docs/preview/green-thavel-silhouette.png. Live client appearance has not been verified in this pass.

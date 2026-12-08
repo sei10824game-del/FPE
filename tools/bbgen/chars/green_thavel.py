@@ -1,6 +1,6 @@
 """Green Thavel (FPE Green, lab teacher) - generates assets/fpe/bbmodels/green_thavel.bbmodel.
 Reference: docs/ref/confirmed/green_thavel.jpg - messy shoulder-length near-black hair, two small white antler-like horns
-on top, green goggles pushed up on the head, pale face with closed happy eyes and a wide toothy grin, long white lab coat
+on top, green goggles pushed up on the head, pale face with closed happy eyes and a wide toothy grin, short white lab jacket
 (open, rolled cuffs, pockets) with a green lanyard + ID badge and a small green triangle pin, black high-waisted skirt,
 BIG lime-green gloves each holding a clipboard, tall lime-green boots with flared cuffs.
 Blockbench space: Y up, ground 0, faces -Z. Character's RIGHT = +X.
@@ -233,23 +233,33 @@ for s, k in ((1, "r"), (-1, "l")):
 # ------------------------------------------------------------------ hips: black skirt + open lab-coat tails
 m.cube("hips", "body", (-2.8, 15.6, -1.85), (2.8, 19.6, 1.85), DRESS, faces=all_faces(skirt_paint, ("up", "down")))
 m.cube("waist", "body", (-2.65, 19.0, -1.75), (2.65, 19.9, 1.75), DRESS_L)
-m.cube("sk_f", "skirt_f", (-2.7, 10.8, -2.3), (2.7, 18.6, -1.7), DRESS, origin=(0, 18.5, -1.9), rot=(5, 0, 0), faces=all_faces(skirt_paint))
-m.cube("sk_b", "skirt_b", (-2.6, 11.0, 1.2), (2.6, 18.6, 1.8), DRESS, origin=(0, 18.5, 1.9), rot=(-5, 0, 0), faces=all_faces(skirt_paint))
-for s, k in ((1, "r"), (-1, "l")):
-    m.cube("sk_" + k, "skirt_" + k, (2.7 * s - 0.35, 10.8, -2.2), (2.7 * s + 0.35, 18.6, 2.2), DRESS, origin=(2.7 * s, 18.5, 0), rot=(0, 0, 5 * s),
-           faces=all_faces(skirt_paint))
-# coat tails: back panel (2 segments, centre slit), front flaps with pockets, side panels
-m.cube("cb_up", "coat_b", (-3.1, 15.0, 2.0), (3.1, 19.8, 2.6), COAT, color2=COAT_D, grad=True, faces={"south": folds(COAT, COAT_D, COAT_L, 3, False)})
-m.cube("cb_lo", "coat_b2", (-3.2, 11.4, 2.25), (3.2, 15.4, 2.85), COAT, color2=COAT_D, grad=True,
+# Confirmed portrait: a broad, black A-line skirt below a short open jacket.
+# Overlapping narrow tiers form a closed flared shell; retain the four existing
+# skirt bones so walking and attack drape continue to use the same timelines.
+for i in range(10):
+    top = 18.6 - i * 0.78
+    bottom = top - 0.84
+    width = 2.8 + (i + 1) * 0.24
+    depth = 1.9 + (i + 1) * 0.065
+    for k, z in (("f", -depth), ("b", depth)):
+        m.cube(f"sk_{k}_{i}", "skirt_" + k, (-width, bottom, z - 0.24), (width, top, z + 0.24), DRESS,
+               faces=all_faces(skirt_paint))
+    for s, k in ((1, "r"), (-1, "l")):
+        x = width * s
+        m.cube(f"sk_{k}_{i}", "skirt_" + k, (x - 0.26, bottom, -depth), (x + 0.26, top, depth), DRESS,
+               faces=all_faces(skirt_paint))
+# Short jacket hem: back panel (2 segments), front flaps with pockets, side panels.
+m.cube("cb_up", "coat_b", (-3.1, 18.0, 2.0), (3.1, 19.8, 2.6), COAT, color2=COAT_D, grad=True, faces={"south": folds(COAT, COAT_D, COAT_L, 3, False)})
+m.cube("cb_lo", "coat_b2", (-3.2, 16.8, 2.25), (3.2, 18.2, 2.85), COAT, color2=COAT_D, grad=True,
        faces={"south": combo(folds(COAT, COAT_D, COAT_L, 3), lambda F: F.rect(F.w // 2, 0, 1, F.h, COAT_D))})
 for s, k in ((1, "r"), (-1, "l")):
-    m.cube("cf_" + k, "coat_f" + k, (0.9 * s if s > 0 else -3.2, 11.6, -2.45), (3.2 if s > 0 else -0.9, 19.8, -1.85), COAT, color2=COAT_D, grad=True,
+    m.cube("cf_" + k, "coat_f" + k, (0.9 * s if s > 0 else -3.2, 16.8, -2.45), (3.2 if s > 0 else -0.9, 19.8, -1.85), COAT, color2=COAT_D, grad=True,
            origin=(2.0 * s, 19.6, -2.1), rot=(4, 0, 4 * s),
            faces={"north": combo(folds(COAT, COAT_D, COAT_L, 2), lambda F: F.rect(3, 22, F.w - 6, 1, COAT_D), lambda F: F.rect(3, 22, 1, 14, COAT_D),
                                  lambda F: F.rect(F.w - 4, 22, 1, 14, COAT_D))})
-    m.cube("cs_" + k, "coat_s" + k, (3.0 * s - 0.3, 11.8, -1.9), (3.0 * s + 0.3, 19.8, 2.3), COAT, color2=COAT_D, grad=True,
+    m.cube("cs_" + k, "coat_s" + k, (3.0 * s - 0.3, 17.0, -1.9), (3.0 * s + 0.3, 19.8, 2.3), COAT, color2=COAT_D, grad=True,
            origin=(3.0 * s, 19.6, 0.2), rot=(0, 0, 6 * s), faces={"east": folds(COAT, COAT_D, COAT_L, 2), "west": folds(COAT, COAT_D, COAT_L, 2)})
-    m.cube("pocket_" + k, "coat_f" + k, (1.3 * s if s > 0 else -2.9, 13.6, -2.6), (2.9 if s > 0 else -1.3, 15.6, -2.35), COAT_L,
+    m.cube("pocket_" + k, "coat_f" + k, (1.3 * s if s > 0 else -2.9, 17.6, -2.6), (2.9 if s > 0 else -1.3, 19.0, -2.35), COAT_L,
            origin=(2.0 * s, 19.6, -2.1), rot=(4, 0, 4 * s), faces={"north": lambda F: F.rect(0, 0, F.w, 2, COAT_D)})
 
 # ------------------------------------------------------------------ torso: coat over black dress, lapels, lanyard + badge, triangle pin
