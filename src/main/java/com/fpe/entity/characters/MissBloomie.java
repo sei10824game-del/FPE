@@ -2,6 +2,7 @@ package com.fpe.entity.characters;
 
 import java.util.List;
 
+import com.fpe.entity.TerrainCombat;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
@@ -65,6 +66,7 @@ public class MissBloomie extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(TerrainCombat.wallSlam());
         // 1. claws: downward rake + backhand return rake
         out.add(Ability.of("claw_rake", 28, 40).range(0, 3.2).weight(4).faceUntil(15).tick((e, t, tk) -> {
             if (tk == 7) e.dashForward(0.3, 0.02);

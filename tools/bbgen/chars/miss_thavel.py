@@ -14,6 +14,7 @@ import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bbgen import Model, mix  # noqa: E402
 from idle_pose import soft_knees
+from terrain_pose import wall_slam
 
 OUT = os.path.join(os.path.dirname(__file__), "../../../src/main/resources/assets/fpe/bbmodels/miss_thavel.bbmodel")
 
@@ -1021,5 +1022,7 @@ a.skirt([(0, 0, 0, 0), (4, -6, 0, 0), (18, 10, 0, 20), (24, 16, 0, 26), (29, -20
 a.done()
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
+wall_slam(A, REST)
+
 m.save(OUT)
 print("cubes", len(m.cubes), "anims", [x["name"] for x in m.anims], "atlas rows used", m.cy + m.rowh)

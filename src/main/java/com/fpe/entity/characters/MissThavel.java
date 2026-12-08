@@ -2,6 +2,7 @@ package com.fpe.entity.characters;
 
 import java.util.List;
 
+import com.fpe.entity.TerrainCombat;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
 import com.fpe.entity.FpeFx;
@@ -79,6 +80,7 @@ public class MissThavel extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(TerrainCombat.wallSlam());
         // 1. Rake: three-hit claw combo (t9 forehand, t18 backhand, t30 overhead rake)
         out.add(Ability.of("rake", 40, 50).range(0, 3.6).weight(4).tick((e, t, tk) -> {
             if (tk == 7 || tk == 16) e.dashForward(0.32, 0);
