@@ -66,3 +66,6 @@ Confirmed source: docs/ref/confirmed/green_bloomie.jpg. Replaced thin rectangula
 
 ## 2026-12-08 Normal Thavel hem proportions
 Compared all three normal teachers with confirmed portraits. Normal Thavel's skirt hid most of the pale calves, unlike docs/ref/confirmed/miss_thavel.jpg. Raised the front, back and side hems by 2.5 rig units and added two small tears to the lower outline. Skeleton, face, claws and server combat settings remain unchanged. All 19 animation timelines match at existing asset precision. Local build and headless idle/walk/attack previews passed; no live client verification. Comparison: docs/preview/miss-thavel-hem.png.
+
+## 2026-12-08 Normal teacher soft-knee idle loops
+Added tools/bbgen/idle_pose.py for the three normal teachers. Alternating knee flexion is balanced by solved hip angles and ankle counter-rotation. Foot fore/aft motion stays below 0.002 rig units between keys, foot pitch stays level, vertical variation is below 0.1 rig units, and loop endpoints match. Existing head/arm/hair idle motion is retained; non-idle animations match the previous assets at existing precision. Unit checks run in CI. Local build and headless previews passed. Comparison: docs/preview/normal-teacher-idle.png. Minecraft bridge timed out during the preceding audit, so live client validation is still pending.

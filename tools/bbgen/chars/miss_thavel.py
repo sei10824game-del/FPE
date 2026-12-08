@@ -13,6 +13,7 @@ import math, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bbgen import Model, mix  # noqa: E402
+from idle_pose import soft_knees
 
 OUT = os.path.join(os.path.dirname(__file__), "../../../src/main/resources/assets/fpe/bbmodels/miss_thavel.bbmodel")
 
@@ -504,6 +505,7 @@ a.hair([(0, 0, 0, 2), (20, -3, 0, 0), (26, 0, 0, 8), (40, 0, 0, -2), (60, -3, 0,
 a.rot("squiggle", (0, 0, 0, 0), (20, 0, 40, 6), (40, 0, 0, 0), (60, 0, -40, -6), (80, 0, 0, 0))
 a.pos("squiggle", (0, 0, 0, 0), (20, 0, 0.5, 0), (40, 0, 0, 0), (60, 0, 0.5, 0), (80, 0, 0, 0))
 a.skirt([(0, 2, 0, 1), (40, 1, 0, -1), (80, 2, 0, 1)], delay=4)
+soft_knees(a, 6, 5.4, 10, 16)
 a.done()
 
 # ------------------------------------------------------------------ walk (20 loop): lurching stride, heavy claw swinging with lag, skirt swish

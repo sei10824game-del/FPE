@@ -14,6 +14,7 @@ import os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bbgen import Model, mix  # noqa: E402
+from idle_pose import soft_knees
 
 OUT = os.path.join(os.path.dirname(__file__), "../../../src/main/resources/assets/fpe/bbmodels/miss_circle.bbmodel")
 
@@ -502,6 +503,7 @@ a.drape(HAIR_L, [(0, 0, 0, -1), (25, 0, 0, -3), (50, 0, 0, 0), (80, 0, 0, -1)], 
 a.rot("bang", (0, 0, 0, 0), (30, 0, 0, 2), (60, 0, 0, -1), (80, 0, 0, 0))
 a.rot("ear_r", (0, 0, 0, 0), (62, 0, 0, 0), (64, 0, 0, -10), (67, 0, 0, 0), (80, 0, 0, 0))
 a.rot("ear_l", (0, 0, 0, 0), (63, 0, 0, 0), (65, 0, 0, 10), (68, 0, 0, 0), (80, 0, 0, 0))
+soft_knees(a, 7.4, 7.5, 6, 10)
 a.done()
 
 # ------------------------------------------------------------------ walk (one stride): long stalking strides, compass bouncing

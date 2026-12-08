@@ -13,6 +13,7 @@ import math, os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bbgen import Model, mix  # noqa: E402
+from idle_pose import soft_knees
 
 OUT = os.path.join(os.path.dirname(__file__), "../../../src/main/resources/assets/fpe/bbmodels/miss_bloomie.bbmodel")
 
@@ -403,6 +404,7 @@ legs_both(a, [(0, 0, 0, 1), (80, 0, 0, 1)], [(0, 0, 0, 0), (80, 0, 0, 0)])
 a.rot("leg_l", (0, -4, 0, -4), (40, -5, 0, -3), (80, -4, 0, -4))
 a.hair([(0, 0, 0, 2), (20, -3, 0, 0), (40, 0, 0, -2), (60, -3, 0, 0), (80, 0, 0, 2)], delay=4)
 a.skirt([(0, 2, 0, 1), (40, 1, 0, -1), (80, 2, 0, 1)], delay=4)
+soft_knees(a, 7.2, 6.6, 5, 9)
 a.done()
 
 # ------------------------------------------------------------------ walk (20 loop): long scissor strides on her stilt legs, blade swinging
