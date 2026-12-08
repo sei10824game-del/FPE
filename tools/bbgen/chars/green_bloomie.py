@@ -248,7 +248,16 @@ for s, k in ((1, "r"), (-1, "l")):
     x = 1.2 * s
     m.cube("thigh_" + k, "leg_" + k, (x - 1.0, 9.8, -1.0), (x + 1.0, 16.4, 1.0), TIGHT_L, color2=TIGHT, grad=True)
     m.cube("knee_" + k, "shin_" + k, (x - 0.9, 9.4, -0.95), (x + 0.9, 10.6, 0.95), TIGHT)
-    m.cube("boot_" + k, "shin_" + k, (x - 1.05, 2.0, -1.1), (x + 1.05, 8.6, 1.1), GRN, faces=all_faces(boot, ("up", "down")))
+    # The reference boots narrow markedly below the flared knee cuff.
+    # Overlap each tier slightly to keep the shaft closed while it bends.
+    for i in range(8):
+        y = 2.0 + i * 0.825
+        half = 0.55 + (i + 1) * 0.0625
+        depth = 0.65 + (i + 1) * 0.05625
+        # Shade along the entire shaft, not a repeated fold texture per tier
+        # (which would make a smooth boot look like stacked metal rings).
+        m.cube(f"boot_{k}_{i}", "shin_" + k, (x - half, y, -depth), (x + half, y + 0.85, depth),
+               mix(GRN_D, GRN, 0.65 + i * 0.05))
     m.cube("bcuff_" + k, "shin_" + k, (x - 1.4, 7.6, -1.45), (x + 1.4, 9.4, 1.45), GRN_L, color2=GRN, grad=True,
            faces={"north": lambda F: (F.rect(0, F.h - 2, F.w, 2, GRN_D), F.line(3, 0, 8, F.h - 1, GRN_D, 1)),
                   "east": lambda F: F.line(2, 0, 6, F.h - 1, GRN_D, 1), "west": lambda F: F.line(F.w - 3, 0, F.w - 7, F.h - 1, GRN_D, 1)})
@@ -320,14 +329,20 @@ m.cube("nose_ridge", "mask", (-0.45, 30.1, -4.1), (0.45, 31.0, -3.6), MASK_D)
 # hair: cap + crown spikes + tuft + bangs + face-framing locks + back spikes
 m.cube("hair_cap", "head", (-3.6, 33.4, -3.5), (3.6, 35.4, 3.6), HAIR, faces=all_faces(HS))
 m.cube("hair_cap2", "head", (-3.1, 35.2, -2.8), (3.1, 36.2, 3.0), HAIR, faces=all_faces(HS))
-for i, (x, z, h, rx, rz, w) in enumerate([(0.0, 0.0, 6.4, -6, 4, 2.2), (-1.6, -0.6, 5.6, 4, 26, 2.0), (1.5, -0.4, 5.8, -2, -24, 2.0),
-                                          (2.6, 0.6, 4.4, -8, -48, 1.9), (-2.7, 0.8, 4.6, -6, 44, 1.9), (0.8, 1.6, 5.0, -30, -12, 2.0),
-                                          (-0.9, 1.8, 4.8, -32, 16, 2.0), (0.1, 2.6, 4.2, -55, 4, 1.9), (-0.2, -1.6, 3.0, 24, -6, 1.8)]):
+# Broad tapered locks, rather than a brush of thin rectangular stalks.
+# Preserve hair_top and its animation pivot; the grey tuft remains separate.
+for i, (x, z, h, rx, rz, w) in enumerate([(0.0, -0.3, 6.4, -6, 4, 3.1),
+                                          (2.1, 0.0, 5.8, -2, -28, 2.8),
+                                          (-2.3, 0.6, 5.4, -6, 54, 3.0),
+                                          (1.2, 2.0, 4.6, -38, -22, 2.6),
+                                          (-1.3, 2.2, 4.2, -42, 25, 2.6)]):
     c = HAIR_D if i % 3 == 1 else HAIR
     org = (x, 35.4, z)
-    m.cube(f"spk{i}", "hair_top", (x - w / 2, 35.2, z - w / 2), (x + w / 2, 35.2 + h * 0.6, z + w / 2), c, origin=org, rot=(rx, 0, rz), faces=all_faces(HS))
-    m.cube(f"spkt{i}", "hair_top", (x - w * 0.28, 35.0 + h * 0.55, z - w * 0.28), (x + w * 0.28, 35.2 + h, z + w * 0.28), HAIR_HI if i % 2 else c,
-           origin=org, rot=(rx, 0, rz), faces=all_faces(HS))
+    for j in range(8):
+        half = w * 0.5 * (1 - j / 8)
+        y = 35.2 + h * j / 8
+        m.cube(f"spk{i}_{j}", "hair_top", (x - half, y, z - half), (x + half, y + h / 8 + 0.04, z + half), c,
+               origin=org, rot=(rx, 0, rz), faces=all_faces(HS))
 m.cube("tuft_a", "tuft", (-3.4, 34.6, -0.4), (-2.0, 38.2, 1.2), TUFT, origin=(-2.6, 35.0, 0.4), rot=(0, 0, 30), faces=all_faces(TS))
 m.cube("tuft_b", "tuft", (-3.0, 37.8, 0.0), (-2.3, 39.4, 0.8), TUFT_D, origin=(-2.6, 35.0, 0.4), rot=(0, 0, 38), faces=all_faces(TS))
 BY = 1.6  # face pass: blunt bangs lifted so their points stop at the goggle rims (lenses fully visible, as drawn); sizes unchanged

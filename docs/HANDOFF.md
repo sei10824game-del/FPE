@@ -60,3 +60,6 @@ See docs/VIDEO_REFERENCE_REVIEW_2026_12_07.md for timestamped observations and u
 
 ## 2026-12-08 Green Thavel clothing silhouette
 Confirmed source: docs/ref/confirmed/green_thavel.jpg. Replaced the narrow tube skirt with a flared black shell on the existing skirt bones. Shortened white jacket panels and raised pockets so the skirt is exposed as in the reference. All 15 animation timelines remain unchanged; no server combat changes. Local build and headless preview passed. Comparison: docs/preview/green-thavel-silhouette.png. Live client appearance has not been verified in this pass.
+
+## 2026-12-08 Green Bloomie hair and boots
+Confirmed source: docs/ref/confirmed/green_bloomie.jpg. Replaced thin rectangular crown stalks with five broad tapered locks, retaining the grey tuft and animated hair_top bone. Boot shafts taper toward the ankle with continuous shading instead of repeated fold textures. Syringe, case, respirator and server combat settings remain unchanged. All 19 animation timelines match the prior asset at its four-decimal precision; regenerated grounded Y coordinates carry extra precision only. Comparison: docs/preview/green-bloomie-silhouette.png. Verification uses the headless renderer, not a live client.
