@@ -63,3 +63,6 @@ Confirmed source: docs/ref/confirmed/green_thavel.jpg. Replaced the narrow tube 
 
 ## 2026-12-08 Green Bloomie hair and boots
 Confirmed source: docs/ref/confirmed/green_bloomie.jpg. Replaced thin rectangular crown stalks with five broad tapered locks, retaining the grey tuft and animated hair_top bone. Boot shafts taper toward the ankle with continuous shading instead of repeated fold textures. Syringe, case, respirator and server combat settings remain unchanged. All 19 animation timelines match the prior asset at its four-decimal precision; regenerated grounded Y coordinates carry extra precision only. Comparison: docs/preview/green-bloomie-silhouette.png. Verification uses the headless renderer, not a live client.
+
+## 2026-12-08 Normal Thavel hem proportions
+Compared all three normal teachers with confirmed portraits. Normal Thavel's skirt hid most of the pale calves, unlike docs/ref/confirmed/miss_thavel.jpg. Raised the front, back and side hems by 2.5 rig units and added two small tears to the lower outline. Skeleton, face, claws and server combat settings remain unchanged. All 19 animation timelines match at existing asset precision. Local build and headless idle/walk/attack previews passed; no live client verification. Comparison: docs/preview/miss-thavel-hem.png.
