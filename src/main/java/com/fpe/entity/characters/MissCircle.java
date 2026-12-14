@@ -3,6 +3,7 @@ package com.fpe.entity.characters;
 import java.util.List;
 
 import com.fpe.entity.TerrainCombat;
+import com.fpe.entity.TeacherTactics;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
@@ -149,6 +150,7 @@ public class MissCircle extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(TeacherTactics.compassStitch());
         out.add(TerrainCombat.wallSlam());
         // 1. 360° compass sweep
         out.add(Ability.of("sweep", 34, 70).range(0, 4.5).weight(4)

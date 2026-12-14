@@ -413,6 +413,9 @@ a.pose(22,body=(-5,-12,0),chest=(4,-6,0),head=(-2,10,-2),
        shin_r=(-4,0,0),shin_l=(18,0,0))
 a.pos(28,'hips',(0,0,0));a.done()
 
+from wild_tactic_pose import wall_run_pounce
+wall_run_pounce(Anim)
+
 # Death: stagger, knees buckle, hands release and body collapses sideways.
 a=Anim('death',40)
 a.pose(5,body=(-22,10,-8),chest=(-20,0,0),head=(-28,0,10),arm_r=(-35,0,55),arm_l=(-45,0,-55),fore_r=(20,0,0),fore_l=(15,0,0))

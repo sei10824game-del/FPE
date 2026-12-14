@@ -59,7 +59,7 @@ public final class PaperblightHostGameTests {
     public static void sixModelsCoverEveryAttack(GameTestHelper h) {
         for (Role role : Role.values()) {
             var actor = host(h, role, 5, 5);
-            h.assertTrue(actor.abilities().size() == 12, "Every added character needs 12 attacks");
+            h.assertTrue(actor.abilities().size() == (role == Role.LANA ? 13 : 12), "Every host needs its complete attack set");
             try (var stream = PaperblightHostGameTests.class.getResourceAsStream("/assets/fpe/bbmodels/" + id(role) + ".bbmodel")) {
                 h.assertTrue(stream != null, "All six models must be packaged");
                 var model = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();

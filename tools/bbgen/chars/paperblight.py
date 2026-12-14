@@ -11,6 +11,7 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import bbgen
 from bbgen import Model, mix
+from paper_pincer_pose import author_pincer
 
 OUT = Path(__file__).resolve().parents[3] / "src/main/resources/assets/fpe/bbmodels"
 WHITE, PAPER, BAND = 0xF2F0ED, 0xDCDBDE, 0x9695A3
@@ -463,6 +464,7 @@ def make(phase):
     for action,(length,beats) in ACTIONS.items():
         author_action(m,phase,action,length,beats,scale)
     death(m,phase,scale)
+    author_pincer(m,phase)
     m.save(OUT/(name+".bbmodel"))
     print(name,len(m.cubes),"elements,",len(m.anims),"animations")
 

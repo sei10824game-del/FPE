@@ -441,6 +441,54 @@ ATTACKS={
 }
 
 
+def lana_crossbite(m):
+    """Lana-only two puppet lanes, solved to the server's actual mouth contacts.
+
+    At contact each mouth center is (+/-14.4,19.2,-28.8) model units:
+    side +/-0.9, height 1.2, forward 1.8 blocks. The telescoping forearms
+    keep connected solids; inverse hand scale preserves each puppet's size.
+    Left high/open tell closes at tick14; right low coiled tell closes at26.
+    """
+    # Conjugate a Y-only stretch into each forearm's original direction.
+    # The two static rotations cancel at rest, preserving every old animation.
+    # An inverse axial stretch around the wrist preserves the puppet's shape.
+    from paper_pincer_pose import align, euler, transpose
+    for side in ('l','r'):
+        fore,hand=m.groups['fore_'+side],m.groups['hand_'+side]
+        elbow,wrist=fore['origin'],hand['origin']
+        basis=align((0,1,0),tuple(w-e for w,e in zip(wrist,elbow)))
+        for node,origin,prefix in ((fore,elbow,'fore_axis_'),(hand,wrist,'puppet_axis_')):
+            children=list(node['children'])
+            a=m.group(prefix+side,origin,rot=euler(basis),parent=node['name'])
+            b=m.group(prefix+'undo_'+side,origin,rot=euler(transpose(basis)),parent=a['name'])
+            node['children']=[a];b['children']=children
+    tracks={bone:{'rotation':[(0,0,0,0),(2.2,0,0,0)]}
+            for bone in REST if bone != 'root_pos' and bone in m.groups}
+    tracks['root']={'position':[(0,0,0,0),(2.2,0,0,0)]}
+    def solved(side, angle, times):
+        arm,fore,hand,jaw=('arm_'+side,'fore_'+side,'hand_'+side,'jaw_'+side)
+        tracks[arm]={'rotation':[(t/20,*(a*f for a in angle)) for t,f,k,j in times]}
+        tracks[fore]={'rotation':[(0,0,0,0),(2.2,0,0,0)]}
+        tracks[hand]={'rotation':[(0,0,0,0),(2.2,0,0,0)]}
+        tracks['fore_axis_'+side]={'scale':[(t/20,1,k,1) for t,f,k,j in times]}
+        tracks['puppet_axis_'+side]={'scale':[(t/20,1,1/k,1) for t,f,k,j in times]}
+        tracks[jaw]={'rotation':[(t/20,-j,0,0) for t,f,k,j in times]}
+    # Short lateral left arm and long dragging right arm require distinct IK.
+    solved('l',(44.33666187936407,-32.49737836252684,-17.053247161472108),
+           [(0,0,1,0),(6,.62,4,64),(11,.9,8,64),(13,1,9.970907955183641,64),
+            (14,1,9.970907955183641,0),(16,1,9.970907955183641,0),
+            (20,.35,2.5,8),(28,0,1,0),(44,0,1,0)])
+    solved('r',(60.4515010699456,-2.8572127469430186,22.783402897644613),
+           [(0,0,1,0),(14,0,1,0),(18,-.35,.85,38),(22,.55,1.6,50),
+            (25,1,2.718473448344251,50),(26,1,2.718473448344251,0),
+            (28,1,2.718473448344251,0),(35,.3,1.4,5),(44,0,1,0)])
+    # Linear scale interpolation also keeps inverse-scaled puppets stable at
+    # authored contacts and avoids Catmull overshoot during extreme extension.
+    m.anim('puppet_crossbite',44/20,tracks)
+    for animator in m.anims[-1]['animators'].values():
+        for key in animator['keyframes']: key['interpolation']='linear'
+
+
 def animate(m):
     def authored(name,ticks,stages):
         tracks={}
@@ -464,6 +512,8 @@ def animate(m):
         m.anim(name,ticks/20,tracks)
     for name,(ticks,stages) in ATTACKS.items():
         authored(name,ticks,stages)
+    if m.name == "host_lana":
+        lana_crossbite(m)
     idle={}
     for bone in m.groups:
         if bone=='root':

@@ -3,6 +3,7 @@ package com.fpe.entity.characters;
 import java.util.List;
 
 import com.fpe.entity.Ability;
+import com.fpe.entity.WildTactics;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
 import com.fpe.entity.FpeFx;
@@ -55,6 +56,7 @@ public class WildWolf extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(WildTactics.wallRunPounce());
         out.add(Ability.of("pick_smash", 44, 60).range(0, 6.5).weight(4).faceUntil(18).tick((e, t, tk) -> {
             if (tk == 21) {
                 Vec3 p = FpeUtil.ahead(e, 3.6, 0);

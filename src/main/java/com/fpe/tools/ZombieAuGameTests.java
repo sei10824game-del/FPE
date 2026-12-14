@@ -52,7 +52,7 @@ public final class ZombieAuGameTests {
     public static void everyModelCoversTwelveRuntimeAttacks(GameTestHelper h) {
         for(Role role:Role.values()) {
             var actor=actor(h,role,5,5);
-            h.assertTrue(actor.abilities().size()==12,"Each role needs twelve attacks");
+            h.assertTrue(actor.abilities().size()==(role==Role.SURVIVOR_CIRCLE?13:12),"Each role needs its complete attack set");
             try(var stream=ZombieAuGameTests.class.getResourceAsStream("/assets/fpe/bbmodels/"+role.id+".bbmodel")) {
                 h.assertTrue(stream!=null,"Missing packaged model: "+role.id);
                 var model=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
@@ -148,6 +148,11 @@ public final class ZombieAuGameTests {
 
     @GameTest(template="combat_empty")
     public static void bilePassesAlliesAndPoisonsEnemyOnContact(GameTestHelper h) {
+        // A saved GameTest world can retain a previous fixture's mob. This
+        // three-body collision test needs an otherwise empty projectile lane.
+        var lane=new net.minecraft.world.phys.AABB(h.absoluteVec(new Vec3(3.5,2,4.5)),h.absoluteVec(new Vec3(8.5,5,6.5)));
+        for(var stale:h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,lane,
+                e->!(e instanceof net.minecraft.world.entity.player.Player)))stale.discard();
         var owner=actor(h,Role.ZOMBIE_LANA,1,5);
         var ally=actor(h,Role.ZOMBIE_OLIVER,5,5);
         var target=actor(h,Role.SURVIVOR_OLIVER,7,5);
@@ -155,11 +160,16 @@ public final class ZombieAuGameTests {
         target.setPos(h.absoluteVec(new Vec3(7.5,2,5.5)));
         var shot=FpeUtil.projectile(owner,FpeProjectile.Kind.BILE,
                 h.absoluteVec(new Vec3(4.5,3.2,5.5)),new Vec3(3,0,0),10);
+        var pathBlock=h.getLevel().clip(new net.minecraft.world.level.ClipContext(shot.position(),shot.position().add(3,0,0),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER,net.minecraft.world.level.ClipContext.Fluid.NONE,shot));
+        var contacts=h.getLevel().getEntities(shot,shot.getBoundingBox().expandTowards(3,0,0).inflate(1)).stream()
+                .map(e->e.getType()+"@"+e.position()).toList();
         h.assertTrue(!target.hasEffect(MobEffects.POISON),"Bile must wait for a real projectile collision");
         shot.tick();
         h.assertTrue(shot.isRemoved(),"Bile must terminate at the enemy contact");
         h.assertTrue(target.getHealth()<target.getMaxHealth()&&target.hasEffect(MobEffects.POISON),
-                "Bile projectile must damage and poison the survivor on contact");
+                "Bile projectile must damage and poison the survivor on contact; health="+target.getHealth()
+                +", block="+pathBlock+", contacts="+contacts);
         h.assertTrue(ally.getHealth()==ally.getMaxHealth()&&!ally.hasEffect(MobEffects.POISON),
                 "Bile must pass through allied zombies without damage or poison");
         h.succeed();

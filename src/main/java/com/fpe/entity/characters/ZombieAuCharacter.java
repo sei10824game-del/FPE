@@ -103,6 +103,20 @@ public final class ZombieAuCharacter extends FpeEntity {
     }
 
     private void registerChainsawAbilities(List<Ability> out) {
+        java.util.Set<Integer> pressureBeats=new java.util.HashSet<>();
+        out.add(Ability.of("chainsaw_press",64,180).range(0,6).weight(3).faceUntil(12)
+                .start((e,t,k)->pressureBeats.clear()).end((e,t,k)->pressureBeats.clear())
+                .tick((e,t,k)->{
+                    if(k>=12 && k<=48 && t!=null && hasLineOfSight(t)){
+                        float desired=(float)(Math.toDegrees(Math.atan2(t.getZ()-getZ(),t.getX()-getX()))-90);
+                        setYRot(getYRot()+net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(desired-getYRot()),-1.5f,1.5f));
+                        setYHeadRot(getYRot());yBodyRot=getYRot();
+                        if(distanceTo(t)>1.7 && !horizontalCollision)dashForward(.18,getDeltaMovement().y);
+                        else setDeltaMovement(getDeltaMovement().multiply(.25,1,.25));
+                    }
+                    if(sawBeat(k,16,40) && pressureBeats.add(k))sawContact(.22f,.06);
+                    if((k==44 || k==48) && pressureBeats.add(k))sawContact(.22f,.025,this::wallBehindSawVictim);
+                }));
         out.add(Ability.of("sweep",34,60).range(0,4).weight(4).faceUntil(10)
                 .tick((e,t,k)->{ if (sawBeat(k,14,22)) sawContact(.34f, .06); }));
         out.add(Ability.of("double_strike",42,90).range(0,4).weight(3).faceUntil(9)
@@ -146,13 +160,22 @@ public final class ZombieAuCharacter extends FpeEntity {
         else setDeltaMovement(getDeltaMovement().multiply(.25,1,.25));
     }
     private void sawContact(float multiplier, double knock) {
+        sawContact(multiplier,knock,v->true);
+    }
+    private boolean wallBehindSawVictim(LivingEntity victim){
+        Vec3 a=victim.getBoundingBox().getCenter();
+        var hit=level().clip(new ClipContext(a,a.add(FpeUtil.forward(this).scale(victim.getBbWidth()*.5+.55)),
+                ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
+        return hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getDirection().getAxis().isHorizontal();
+    }
+    private void sawContact(float multiplier, double knock, java.util.function.Predicate<LivingEntity> filter) {
         Vec3 from=position().add(0,getBbHeight()*.55,0);
         Vec3 end=level().clip(new ClipContext(from,from.add(FpeUtil.forward(this).scale(3.25)),
                 ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getLocation();
         boolean contacted=false;
         for (LivingEntity victim:level().getEntitiesOfClass(LivingEntity.class,new AABB(from,end).inflate(.65),v->FpeUtil.canHurt(this,v))) {
             AABB contact=victim.getBoundingBox().inflate(.35);
-            if (!hasLineOfSight(victim) || !(contact.contains(from)||contact.clip(from,end).isPresent())) continue;
+            if (!hasLineOfSight(victim) || !filter.test(victim) || !(contact.contains(from)||contact.clip(from,end).isPresent())) continue;
             // A moving chain deals bounded repeated contacts, but never clears cooldowns on a missed or allied entity.
             victim.invulnerableTime=0;
             contacted |= FpeUtil.hit(this,victim,dmg(multiplier),knock,.015);

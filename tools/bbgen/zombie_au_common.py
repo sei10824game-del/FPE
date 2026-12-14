@@ -282,6 +282,19 @@ def author_animations(m,height=None,style='claw'):
                     keys[tick]=q
             frames=sorted(keys.items())
         make(name,duration,frames)
+    if style=='chainsaw':
+        frames=[(0,rest),(12,apply_style(pose('wind',.35),'signature','wind'))]
+        for tick in range(16,49,2):
+            q=apply_style(pose('hit',.55),'signature','hit')
+            q.update(body=(7,0,-1),chest=(10,0,1),head=(-6,0,0),_pos=(0,-.35,0))
+            fore=q.get('fore_l',(0,0,0))
+            q['fore_l']=(fore[0]+(1 if tick%4==0 else -1),fore[1],fore[2])
+            q['weapon']=aim_weapon(q,(0,-1,0),side='l')
+            stride=math.sin((tick-16)*math.tau/20)
+            q.update(leg_r=(-4+8*stride,0,0),leg_l=(-4-8*stride,0,0),shin_r=(7,0,0),shin_l=(7,0,0))
+            frames.append((tick,q))
+        frames.extend([(56,apply_style(pose('wind',.2),'signature','wind')),(64,rest)])
+        make('chainsaw_press',64,frames)
     fall=pose('hit',.6);fall.update(body=(35,12,18),chest=(37,-8,12),head=(28,0,15),arm_l=(35,0,42),arm_r=(60,0,-25),leg_l=(-40,0,-12),shin_l=(70,0,0),_pos=(0,-5,0))
     down=dict(fall);down.update(root=(0,0,78),body=(38,0,12),head=(24,0,18),_pos=(0,-10,0))
     make('death',40,[(0,rest),(9,fall),(24,down),(40,down)])

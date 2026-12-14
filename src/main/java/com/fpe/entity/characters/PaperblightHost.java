@@ -36,6 +36,7 @@ public final class PaperblightHost extends FpeEntity {
     private Vec3 grabOrigin = Vec3.ZERO;
     private Vec3 beamDirection = Vec3.ZERO;
     private float beamYaw, beamPitch;
+    private int lanaBites;
 
     public PaperblightHost(EntityType<? extends FpeEntity> type, Level level, Role role) {
         super(type, level);
@@ -73,11 +74,21 @@ public final class PaperblightHost extends FpeEntity {
     @Override protected void onAbilityStart(Ability ability, LivingEntity target) {
         releaseGrab();
         beamDirection = Vec3.ZERO;
+        if (role == Role.LANA) {
+            lanaBites = 0;
+            if ("puppet_crossbite".equals(ability.id)) {
+                snapFace(target);
+                // Aim the first puppet lane, then commit both tells to that heading.
+                setYRot(getYRot() + 26.565f);
+                yBodyRot = getYRot(); yHeadRot = getYRot();
+            }
+        }
     }
 
     @Override public void cancelAbility() {
         releaseGrab();
         beamDirection = Vec3.ZERO;
+        if (role == Role.LANA) lanaBites = 0;
         super.cancelAbility();
     }
 
@@ -88,6 +99,10 @@ public final class PaperblightHost extends FpeEntity {
     }
 
     @Override protected void registerAbilities(List<Ability> out) {
+        if (role == Role.LANA) {
+            out.add(Ability.of("puppet_crossbite", 44, 108).range(1, 2.6).weight(4).faceUntil(0)
+                    .tick((e, target, tick) -> puppetCrossbite(target, tick)));
+        }
         out.add(Ability.of("sweep", 34, 48).range(0, reach(3.5)).weight(4).faceUntil(10).tick((e, target, tick) -> {
             if (tick == 14) sweep(2.8, 88, 1.05f, 0.55, 0.12, 10);
         }));
@@ -136,6 +151,35 @@ public final class PaperblightHost extends FpeEntity {
                     if (tick == 28) sweep(3.3, 100, 1.0f, 0.2, 0.15, 26);
                     if (tick == 44) burst(reach(3.5), 1.35f, 1.1, 0.3);
                 }));
+    }
+
+    /** Two fixed puppet tips: local side +/-0.9, forward 1.8, height 1.2 blocks.
+     * The generator solves the two asymmetric arms to exactly these mouth centers.
+     * Left tells 0-13/contact 14; right tells 18-25/contact 26; recovery to 44.
+     */
+    private void puppetCrossbite(LivingEntity target, int tick) {
+        if (getTarget() != target || !validVictim(target)) { cancelAbility(); return; }
+        Vec3 forward = Vec3.directionFromRotation(0, getYRot());
+        Vec3 left = new Vec3(forward.z, 0, -forward.x);
+        int side = tick < 18 ? 1 : -1;
+        Vec3 tip = position().add(0, 1.2, 0).add(forward.scale(1.8)).add(left.scale(side * .9));
+        if ((tick <= 12 || (tick >= 18 && tick <= 24)) && tick % 3 == 0) {
+            FpeUtil.particles(this, side == 1 ? ParticleTypes.END_ROD : ParticleTypes.SQUID_INK,
+                    tip, side == 1 ? 3 : 6, .09, side == 1 ? .25 : .08, .09, .008);
+            if (tick == 6 || tick == 18) FpeUtil.sound(this, SoundEvents.AMETHYST_BLOCK_CHIME, .65f, side == 1 ? 1.5f : .65f);
+        }
+        if (tick != 14 && tick != 26) return;
+        int bit = tick == 14 ? 1 : 2;
+        if ((lanaBites & bit) != 0) return;
+        lanaBites |= bit;
+        // The short capsule is the snapping mouth, rather than the entire arm.
+        Vec3 from = tip.subtract(forward.scale(.22));
+        Vec3 end = clippedEnd(from, forward, .44);
+        Vec3 shoulder = position().add(0, 1.55, 0);
+        if (clippedEnd(shoulder, from.subtract(shoulder).normalize(), shoulder.distanceTo(from)).distanceToSqr(from) > .01) return;
+        strikeSegment(from, end, .24, .85f, 0, 0, true);
+        FpeUtil.particles(this, ParticleTypes.CRIT, tip, 9, .12, .12, .12, .02);
+        FpeUtil.sound(this, SoundEvents.EVOKER_FANGS_ATTACK, .8f, tick == 14 ? 1.3f : .8f);
     }
 
     private double reach(double base) {
