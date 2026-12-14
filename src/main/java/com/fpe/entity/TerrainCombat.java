@@ -76,21 +76,43 @@ public final class TerrainCombat {
     public static Ability wallSlam() {
         WallSlam state = new WallSlam();
         return Ability.of("wall_slam", 44, 180).range(0, 3.2).weight(2).faceUntil(10)
-                .when(e -> wallAhead(e, e.getTarget(), FpeUtil.forward(e)) != null)
+                .when(e -> canSlam(e, e.getTarget(), FpeUtil.forward(e)))
                 .start((e, v, t) -> state.clear())
                 .tick(state::tick)
                 .end((e, v, t) -> state.clear());
     }
 
     private static BlockHitResult wallAhead(FpeEntity attacker, LivingEntity victim, Vec3 direction) {
+        return wallFrom(attacker, victim, victim == null ? Vec3.ZERO : victim.getBoundingBox().getCenter(), direction);
+    }
+
+    private static BlockHitResult wallFrom(FpeEntity attacker, LivingEntity victim, Vec3 from, Vec3 direction) {
         if (victim == null || !FpeUtil.canHurt(attacker, victim)
                 || victim.level() != attacker.level() || !attacker.hasLineOfSight(victim)) return null;
-        Vec3 from = victim.getBoundingBox().getCenter();
         BlockHitResult hit = attacker.level().clip(new ClipContext(from, from.add(direction.scale(4)),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, victim));
         if (hit.getType() != HitResult.Type.BLOCK || hit.getDirection().getAxis().isVertical()
                 || hit.getLocation().distanceTo(from) < 0.05) return null;
         return hit;
+    }
+
+    private static Vec3 gripPosition(FpeEntity e, LivingEntity victim) {
+        Vec3 center = FpeUtil.ahead(e, 1.25, 0.1);
+        // Keep the authored hand offset in open rooms, but center a victim when
+        // the side wall of a narrow corridor would intersect its entire body.
+        for (Vec3 point : new Vec3[] {center.add(FpeUtil.right(e).scale(0.45)), center}) {
+            if (!e.level().getBlockCollisions(victim,
+                    victim.getBoundingBox().move(point.subtract(victim.position()))).iterator().hasNext()) return point;
+        }
+        return null;
+    }
+
+    private static boolean canSlam(FpeEntity e, LivingEntity victim, Vec3 direction) {
+        if (wallAhead(e, victim, direction) == null) return false;
+        Vec3 grip = gripPosition(e, victim);
+        // A wall within four blocks of the enemy can become unreachable after
+        // pulling it back to the hand. Validate the actual planned release too.
+        return grip != null && wallFrom(e, victim, grip.add(0, victim.getBbHeight() * 0.5, 0), direction) != null;
     }
 
     private static final class WallSlam {
@@ -106,7 +128,7 @@ public final class TerrainCombat {
                 Vec3 forward = FpeUtil.forward(e);
                 Vec3 toward = target == null ? Vec3.ZERO : target.position().subtract(e.position()).multiply(1, 0, 1);
                 if (target == null || e.distanceTo(target) > 3.2 || toward.normalize().dot(forward) < 0.5
-                        || wallAhead(e, target, forward) == null
+                        || !canSlam(e, target, forward)
                         || !e.level().noCollision(target, target.getBoundingBox())) return;
                 if (!FpeUtil.hit(e, target, e.dmg(0.35f), 0, 0)) return;
                 held = target;
@@ -118,7 +140,8 @@ public final class TerrainCombat {
                     || !FpeUtil.canHurt(e, held) || !e.hasLineOfSight(held)
                     || e.distanceTo(held) > 7) { clear(); return; }
             if (t > 10 && t < 22) {
-                Vec3 hand = FpeUtil.ahead(e, 1.25, 0.1).add(FpeUtil.right(e).scale(0.45));
+                Vec3 hand = gripPosition(e, held);
+                if (hand == null) { clear(); return; }
                 Vec3 movement = hand.subtract(held.position());
                 if (movement.length() > 0.45) movement = movement.normalize().scale(0.45);
                 // Vanilla collision constrains the grab too; do not teleport through walls.

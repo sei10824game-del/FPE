@@ -158,6 +158,43 @@ public final class TerrainCombatGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "combat_empty")
+    public static void wallSlamDoesNotChooseWallBeyondReleaseReach(GameTestHelper h) {
+        FpeEntity owner = owner(h, ModEntities.MISS_CIRCLE.get());
+        Zombie victim = victim(h);
+        victim.setPos(victim.getX(), victim.getY(), victim.getZ() + 1);
+        wall(h, 8, true);
+        owner.setTarget(victim);
+        Ability a = ability(owner);
+        h.assertTrue(!a.cond.test(owner), "Wall visible from the enemy but beyond the post-grab shove must not enable the attack");
+        float before = victim.getHealth();
+        a.onStart.run(owner, victim, 0);
+        for (int t = 0; t < 44; t++) a.onTick.run(owner, victim, t);
+        h.assertTrue(victim.getHealth() == before, "Unreachable wall cannot start a pointless damaging grab");
+        h.succeed();
+    }
+
+    @GameTest(template = "combat_empty")
+    public static void narrowCorridorUsesCenteredGrip(GameTestHelper h) {
+        FpeEntity owner = owner(h, ModEntities.MISS_CIRCLE.get());
+        Zombie victim = victim(h);
+        wall(h, 7, true);
+        for (int x : new int[] {4, 6}) for (int z = 3; z <= 6; z++) for (int y = 2; y <= 6; y++)
+            h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        owner.setTarget(victim);
+        Ability a = ability(owner);
+        h.assertTrue(a.cond.test(owner), "A one-block-wide corridor with a reachable wall must remain usable");
+        a.onStart.run(owner, victim, 0);
+        for (int t = 0; t <= 21; t++) a.onTick.run(owner, victim, t);
+        h.assertTrue(Math.abs(owner.getX() - victim.getX()) < 0.05,
+                "Grip must center in a narrow corridor instead of pushing the victim against the side wall");
+        float before = victim.getHealth();
+        for (int t = 22; t < 44; t++) a.onTick.run(owner, victim, t);
+        h.assertTrue(victim.getHealth() < before, "Centered grip must still reach the finishing wall hit");
+        h.assertTrue(h.getLevel().noCollision(victim, victim.getBoundingBox()), "Victim must remain outside corridor blocks");
+        h.succeed();
+    }
+
     private static Ability ability(FpeEntity owner) {
         return owner.abilities().stream().filter(a -> a.id.equals("wall_slam")).findFirst().orElseThrow();
     }
