@@ -27,6 +27,8 @@ public final class Ability {
     public boolean needsSight = true;
     /** keep facing the target until this tick (default: whole duration) */
     public int faceUntil;
+    /** First actual grab/pin contact; -1 means this is not an interceptible grab. */
+    public int grabContact = -1;
     @Nullable public Fn onStart, onTick, onEnd;
     public Predicate<FpeEntity> cond = e -> true;
 
@@ -43,6 +45,10 @@ public final class Ability {
     public Ability moving() { this.rooted = false; return this; }
     public Ability blind() { this.needsSight = false; return this; }
     public Ability faceUntil(int t) { this.faceUntil = t; return this; }
+    public Ability grabAt(int tick) {
+        if (tick < 0 || tick >= duration) throw new IllegalArgumentException("Grab contact outside ability timeline");
+        this.grabContact = tick; return this;
+    }
     public Ability when(Predicate<FpeEntity> c) { this.cond = c; return this; }
     public Ability start(Fn f) { this.onStart = f; return this; }
     public Ability tick(Fn f) { this.onTick = f; return this; }

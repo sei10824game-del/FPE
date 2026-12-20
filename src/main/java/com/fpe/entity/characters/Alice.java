@@ -61,6 +61,7 @@ public class Alice extends FpeEntity {
     /** 0 = not transforming, else ticks into the transformation (server only, transient on purpose) */
     private int transformT;
     private boolean flag;
+    private final NormalAliceTactics normalTactics = new NormalAliceTactics();
     private Vec3 beamDir = Vec3.ZERO;
     /** ticks spent in the current stance and when to switch again (server only) */
     private int stanceT, nextSwap = 300;
@@ -285,6 +286,7 @@ public class Alice extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        normalTactics.register(out);
         // ======================= PHASE 1 =======================
         // two black wing-spikes lance out at the target one after another
         out.add(p1("wing_stab", 36, 50).range(0, 6.5).weight(3).faceUntil(22).tick((e, t, tk) -> {
@@ -376,7 +378,7 @@ public class Alice extends FpeEntity {
             }
         }));
         // pounces, pins the victim, mauls it with wings and throws it
-        out.add(p1("grab_maul", 48, 130).range(0, 3.2).weight(2).faceUntil(12).start((e, t, tk) -> ((Alice) e).release()).end((e, t, tk) -> ((Alice) e).release()).tick((e, t, tk) -> {
+        out.add(p1("grab_maul", 48, 130).grabAt(11).range(0, 3.2).weight(2).faceUntil(12).start((e, t, tk) -> ((Alice) e).release()).end((e, t, tk) -> ((Alice) e).release()).tick((e, t, tk) -> {
             Alice a = (Alice) e;
             if (tk == 8) a.dashToward(t.position(), 0.6, 0.1);
             if (tk == 11) {
@@ -399,7 +401,7 @@ public class Alice extends FpeEntity {
         }));
         // CC: a giant shadow hand shoots out of her palm, snatches the nearest enemy in front, reels it up in front of her,
         // squeezes twice (stun) and slams it into the floor. The snatch knocks the held item out of a player's hand.
-        out.add(p1("shadow_clutch", 60, 160).range(2, 8.5).weight(1).faceUntil(14).start((e, t, tk) -> ((Alice) e).release()).end((e, t, tk) -> ((Alice) e).release()).tick((e, t, tk) -> {
+        out.add(p1("shadow_clutch", 60, 160).grabAt(14).range(2, 8.5).weight(1).faceUntil(14).start((e, t, tk) -> ((Alice) e).release()).end((e, t, tk) -> ((Alice) e).release()).tick((e, t, tk) -> {
             Alice a = (Alice) e;
             if (tk == 4) { a.sound(SoundEvents.SCULK_CLICKING, 1.2f, 0.5f); FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 0.4, 1.0).add(FpeUtil.right(a).scale(0.3)), 12, 0.2, 0.3, 0.2, 0.02); }
             if (tk == 12) a.sound(SoundEvents.FISHING_BOBBER_THROW, 1.4f, 0.4f);
@@ -591,7 +593,7 @@ public class Alice extends FpeEntity {
             }
         }));
         // snatches the target, lifts it, crushes it twice and smashes it into the ground
-        out.add(p2("grab_crush", 56, 140).range(0, 6.5).weight(2).faceUntil(16).start((e, t, tk) -> ((Alice) e).release()).end((e, t, tk) -> ((Alice) e).release()).tick((e, t, tk) -> {
+        out.add(p2("grab_crush", 56, 140).grabAt(16).range(0, 6.5).weight(2).faceUntil(16).start((e, t, tk) -> ((Alice) e).release()).end((e, t, tk) -> ((Alice) e).release()).tick((e, t, tk) -> {
             Alice a = (Alice) e;
             if (tk == 16) {
                 LivingEntity v = a.pickVictim(6.0, 40);
@@ -622,7 +624,7 @@ public class Alice extends FpeEntity {
         }));
         // CC: the four back tentacles dive into the floor and burst up around the nearest enemy in front, bind it and hoist
         // it into the air; she clenches her claws like a puppeteer (two crushing squeezes, stun), then yanks down: ground slam.
-        out.add(p2("tentacle_bind", 70, 180).range(3, 14).weight(1).blind().faceUntil(20).start((e, t, tk) -> ((Alice) e).release()).end((e, t, tk) -> ((Alice) e).release()).tick((e, t, tk) -> {
+        out.add(p2("tentacle_bind", 70, 180).grabAt(20).range(3, 14).weight(1).blind().faceUntil(20).start((e, t, tk) -> ((Alice) e).release()).end((e, t, tk) -> ((Alice) e).release()).tick((e, t, tk) -> {
             Alice a = (Alice) e;
             if (tk == 4) a.sound(SoundEvents.WARDEN_ANGRY, 2f, 0.5f);
             if (tk == 16) {

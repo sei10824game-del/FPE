@@ -233,9 +233,12 @@ public class GreenAlice extends FpeEntity {
         return position().add(0, up, 0).add(FpeUtil.right(this).scale(side * out)).add(FpeUtil.forward(this).scale(1.5));
     }
 
+    boolean tacticsReady() { return getVariant() == 1 && transformT == 0; }
+
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        GreenAliceTactics.register(out, this);
         // ======================= PHASE 1 =======================
         // two pairs of spider legs burst from her back and lance forward, right pair then left pair
         out.add(p1("leg_lance", 36, 50).range(0, 6.5).weight(3).faceUntil(20).tick((e, t, tk) -> {
@@ -337,7 +340,7 @@ public class GreenAlice extends FpeEntity {
             }
         }));
         // pounces, clamps the victim with arms + legs, bites twice and hurls it
-        out.add(p1("grab_bite", 48, 90).range(0, 3.2).weight(2).faceUntil(12).start((e, t, tk) -> ((GreenAlice) e).holding = false).tick((e, t, tk) -> {
+        out.add(p1("grab_bite", 48, 90).grabAt(11).range(0, 3.2).weight(2).faceUntil(12).start((e, t, tk) -> ((GreenAlice) e).holding = false).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 8) a.dashToward(t.position(), 0.6, 0.1);
             if (tk == 11 && a.inFront(t, 2.4, 50) && FpeUtil.hit(a, t, a.dmg(0.5f), 0, 0)) { a.holding = true; a.sound(SoundEvents.SPIDER_AMBIENT, 1f, 0.8f); }
@@ -486,7 +489,7 @@ public class GreenAlice extends FpeEntity {
             }
         }));
         // front legs snap shut on the target, she hoists it and wraps it in silk, squeezes twice, then slams it down
-        out.add(p2("web_cocoon", 56, 120).range(0, 6.5).weight(2).faceUntil(16).start((e, t, tk) -> ((GreenAlice) e).holding = false).tick((e, t, tk) -> {
+        out.add(p2("web_cocoon", 56, 120).grabAt(16).range(0, 6.5).weight(2).faceUntil(16).start((e, t, tk) -> ((GreenAlice) e).holding = false).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 16 && a.inFront(t, 6.0, 45) && FpeUtil.hit(a, t, a.dmg(0.6f), 0, 0)) { a.holding = true; a.sound(SoundEvents.SPIDER_AMBIENT, 2f, 0.6f); }
             if (!a.holding) return;

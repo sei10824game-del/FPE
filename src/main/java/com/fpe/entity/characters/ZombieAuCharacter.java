@@ -51,6 +51,7 @@ public final class ZombieAuCharacter extends FpeEntity {
     }
     private final Role role;
     private LivingEntity held;
+    private final SurvivorRescue rescue = new SurvivorRescue();
     private Vec3 grabOrigin = Vec3.ZERO;
     public ZombieAuCharacter(EntityType<? extends FpeEntity> type, Level level, Role role) { super(type, level); this.role=role; }
     public Role role() { return role; }
@@ -67,11 +68,12 @@ public final class ZombieAuCharacter extends FpeEntity {
     @Override public AABB getBoundingBoxForCulling() { return super.getBoundingBoxForCulling().inflate(role==Role.ZOMBIE_SKELL?3:1.8,1,1.8); }
     private double reach() { return role.height>3?4:3; }
     @Override protected void registerAbilities(List<Ability> out) {
+        if(role==Role.SURVIVOR_ALICE)out.add(rescue.ability());
         if (role == Role.SURVIVOR_CIRCLE) { registerChainsawAbilities(out); return; }
         out.add(Ability.of("sweep",34,48).range(0,reach()+1).weight(4).faceUntil(10).tick((e,t,k)->{if(k==14)cut(1,75,.5,.1);}));
         out.add(Ability.of("double_strike",42,72).range(0,reach()+1).weight(3).faceUntil(9).tick((e,t,k)->{if(k==12||k==26)cut(.8f,65,.3,.1);}));
         out.add(Ability.of("lunge",36,85).range(2,9).weight(3).closer().faceUntil(10).tick((e,t,k)->{if(k==10)dashForward(Math.min(1.1,distanceTo(t)*.16),.1); if(k==16)cut(1.2f,45,.7,.1);}));
-        out.add(Ability.of("grab",42,120).range(0,reach()+1).weight(2).faceUntil(10)
+        out.add(Ability.of("grab",42,120).grabAt(12).range(0,reach()+1).weight(2).faceUntil(10)
                 .end((e,t,k)->held=null).tick((e,t,k)->grab(t,k)));
         out.add(Ability.of("slam",44,100).range(0,reach()+1).weight(3).faceUntil(15).tick((e,t,k)->{if(k==22)cut(1.5f,110,.9,.35);}));
         out.add(Ability.of("uppercut",32,65).range(0,reach()).weight(3).faceUntil(10).tick((e,t,k)->{if(k==14)cut(1.1f,50,.3,.6);}));
@@ -93,6 +95,7 @@ public final class ZombieAuCharacter extends FpeEntity {
         if (role == Role.SURVIVOR_CIRCLE) engineSound();
     }
     @Override public void tick() {
+        if(!level().isClientSide && role==Role.SURVIVOR_ALICE && isAlive())rescue.react(this);
         super.tick();
         if (!level().isClientSide && role == Role.SURVIVOR_CIRCLE && isAlive() && isBusy() && animTime > 0 && animTime % 12 == 0)
             engineSound();
@@ -126,7 +129,7 @@ public final class ZombieAuCharacter extends FpeEntity {
                     if (sawBeat(k,10,22)) sawAdvance(t,.7);
                     if (sawBeat(k,16,28)) sawContact(.34f,.04);
                 }));
-        out.add(Ability.of("grab",42,145).range(0,4).weight(2).faceUntil(10)
+        out.add(Ability.of("grab",42,145).grabAt(12).range(0,4).weight(2).faceUntil(10)
                 .end((e,t,k)->held=null).tick((e,t,k)->grab(t,k)));
         out.add(Ability.of("slam",44,110).range(0,4).weight(3).faceUntil(15)
                 .tick((e,t,k)->{ if (sawBeat(k,22,30)) sawContact(.4f,.07); }));

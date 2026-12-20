@@ -159,6 +159,20 @@ public abstract class FpeEntity extends Monster {
     public boolean isRooted() { return current != null && current.rooted; }
     public boolean isBusy() { return current != null; }
 
+    /** Server-authoritative original victim, only before a declared grab contact. */
+    @Nullable public LivingEntity pendingGrabVictim() {
+        if (level().isClientSide || !isAlive() || current == null || current.grabContact < 0
+                || animTime >= current.grabContact || !validAbilityTarget(abilityTarget)
+                || distanceTo(abilityTarget) > current.max + .5 || !hasLineOfSight(abilityTarget)) return null;
+        return abilityTarget;
+    }
+
+    /** A reached rescuer may interrupt a windup; never an unrelated or established grab. */
+    public boolean interruptGrabWindup(LivingEntity victim) {
+        if (victim == null || pendingGrabVictim() != victim) return false;
+        cancelAbility(); return true;
+    }
+
     /** force-start an ability by id (server) e.g. for phase transitions. Ignores range/cooldown. */
     public boolean forceAbility(String id) {
         if (level().isClientSide) return false;

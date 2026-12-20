@@ -1970,11 +1970,14 @@ if __name__ == "__main__":
     b1 = Builder("alice", 1.0, False, 8)
     build(b1)
     anims_p1(b1)
+    from alice_normal_tactic_pose import append
+    append(b1, A, REST1, PROPS1)
     b1.m.save(DIR + "alice.bbmodel")
     print("alice cubes", len(b1.m.cubes))
     if "anims_p2" in globals():
         b2 = Builder("alice_boss", 3.0, True, 3)
         build(b2)
         anims_p2(b2)
+        append(b2, A, REST2, PROPS2)
         b2.m.save(DIR + "alice_boss.bbmodel")
         print("alice_boss cubes", len(b2.m.cubes))

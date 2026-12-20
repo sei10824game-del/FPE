@@ -1282,5 +1282,7 @@ if __name__ == "__main__":
     b2 = Builder("green_alice_boss", 2.8, True, 3)
     build(b2)
     anims_p2(b2)
+    from green_alice_tactic_pose import add_tactics
+    add_tactics(b2, A, L8)
     b2.m.save(DIR + "green_alice_boss.bbmodel")
     print("green_alice_boss cubes", len(b2.m.cubes))

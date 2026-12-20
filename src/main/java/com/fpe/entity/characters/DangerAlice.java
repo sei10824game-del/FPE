@@ -47,6 +47,8 @@ public class DangerAlice extends FpeEntity {
     /** reveal timeline: variant flips at T_FLIP (boss model plays the rest: unfurl + roar at T_ROAR) */
     public static final int T_FLIP = 50, T_ROAR = 62, T_END = 80;
     private int revealT;
+    private final DangerAliceTactics tactics = new DangerAliceTactics();
+    public int tacticReflections() { return tactics.reflections(); }
     private boolean holding, flag;
     /** ticks spent in the current stance and when to switch again (server only) */
     private int stanceT, nextSwap = 300;
@@ -221,6 +223,8 @@ public class DangerAlice extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(p1("wall_reflect_rush",60,100).range(3,14).closer().faceUntil(0).start((e,t,k)->tactics.begin(this,t,true)).tick((e,t,k)->tactics.rush(this,t,k)));
+        out.add(p1("escape_cutoff",60,100).range(0,6).faceUntil(0).start((e,t,k)->tactics.begin(this,t,false)).tick((e,t,k)->tactics.cutoff(this,t,k)));
         // forced by tick(); logic lives in revealTick so it survives a lost target
         out.add(Ability.of("reveal", T_END, 0).range(0, 99).blind().when(e -> false));
 
@@ -422,7 +426,7 @@ public class DangerAlice extends FpeEntity {
             }
         }));
         // snatches the target with the right claw, squeezes twice and smashes it down
-        out.add(p2("grab_crush", 56, 120).range(0, 6).weight(2).faceUntil(14).start((e, t, tk) -> ((DangerAlice) e).holding = false).tick((e, t, tk) -> {
+        out.add(p2("grab_crush", 56, 120).grabAt(14).range(0, 6).weight(2).faceUntil(14).start((e, t, tk) -> ((DangerAlice) e).holding = false).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 14 && FpeCombat.cone(a, 5.5, 45).contains(t) && FpeUtil.hit(a, t, a.dmg(0.6f), 0, 0)) { a.holding = true; a.sound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.5f, 0.7f); }
             if (!a.holding) return;

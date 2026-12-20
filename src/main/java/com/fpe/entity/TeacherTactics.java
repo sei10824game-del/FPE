@@ -42,7 +42,7 @@ public final class TeacherTactics {
     /** 0-11 draw; 12 needle; 13-23 pin; 24 other leg; 32 extraction; 33-47 recovery. */
     public static Ability compassStitch() {
         Stitch s=new Stitch();
-        return Ability.of("compass_stitch",48,180).range(0,3.3).weight(2).faceUntil(12)
+        return Ability.of("compass_stitch",48,180).grabAt(12).range(0,3.3).weight(2).faceUntil(12)
                 .when(e->anchor(e,e.getTarget())!=null).start(s::start).tick(s::tick).end((e,v,t)->s.clear());
     }
     private static final class Stitch {

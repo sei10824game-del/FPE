@@ -68,9 +68,16 @@ public final class Preview {
         Object unsafe = uf.get(null);
         Method alloc = unsafe.getClass().getMethod("allocateInstance", Class.class);
         Object e = alloc.invoke(unsafe, c);
+        if (c == Alice.class) {
+            var field = c.getDeclaredField("normalTactics"); field.setAccessible(true);
+            var ctor = field.getType().getDeclaredConstructor(); ctor.setAccessible(true);
+            field.set(e, ctor.newInstance());
+        }
         if (c == ZombieAuCharacter.class) {
             var role = c.getDeclaredField("role"); role.setAccessible(true);
             role.set(e, ZombieAuCharacter.Role.byId(name));
+            var rescue = c.getDeclaredField("rescue"); rescue.setAccessible(true);
+            rescue.set(e, new com.fpe.entity.SurvivorRescue());
         }
         if (c == PaperblightHost.class) {
             Field role = c.getDeclaredField("role"); role.setAccessible(true);
@@ -88,14 +95,25 @@ public final class Preview {
         out.mkdirs();
         java.util.Set<String> requested = new java.util.HashSet<>(java.util.Arrays.asList(which.split(",")));
         List<ModelSpec> specs = new ArrayList<>();
+        // Alice inspections need only these rigs, not every large texture in the mod.
+        var aliceNames = java.util.Set.of("alice", "alice_boss", "danger_alice", "danger_alice_boss", "green_alice", "green_alice_boss", "survivor_alice");
+        if (aliceNames.containsAll(requested)) {
+            for (String name : requested) {
+                writePreview(com.fpe.client.model.BbModel.load(name), out);
+                System.gc(); // Release the preceding large texture before decoding the next rig.
+            }
+            return;
+        }
         for (ModelSpec s : Specs.all()) if (which.equals("all") || requested.contains(s.name) || (which.equals("proj") && s.name.startsWith("proj_")) || (which.equals("fx") && s.name.startsWith("fx_"))) specs.add(s);
         if (specs.isEmpty()) { System.err.println("no spec " + which); return; }
-        for (ModelSpec s : specs) {
+        for (ModelSpec s : specs) writePreview(s, out);
+    }
+
+    private static void writePreview(ModelSpec s, File out) throws Exception {
             s.bake();
             ImageIO.write(texImage(s), "png", new File(out, s.name + "_tex.png"));
             ImageIO.write(sheet(s), "png", new File(out, s.name + ".png"));
             System.out.println("wrote " + new File(out, s.name + ".png") + " (tex " + s.texW + "x" + s.texH + ", parts " + s.parts.size() + ")");
-        }
     }
 
     static BufferedImage texImage(ModelSpec s) {

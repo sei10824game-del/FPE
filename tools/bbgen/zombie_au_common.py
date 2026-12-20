@@ -282,6 +282,12 @@ def author_animations(m,height=None,style='claw'):
                     keys[tick]=q
             frames=sorted(keys.items())
         make(name,duration,frames)
+    if m.name=='survivor_alice':
+        ready=dict(rest);ready.update(body=(7,-6,-3),chest=(8,-10,-3),arm_r=(35,-12,-20),fore_r=(-35,0,0))
+        parry=dict(ready);parry.update(body=(12,12,4),chest=(16,25,5),arm_r=(78,12,35),fore_r=(-12,0,12),arm_l=(60,-10,-35),fore_l=(-28,0,0))
+        guard=dict(rest);guard.update(body=(7,8,-3),chest=(8,-8,0),head=(-4,18,0),arm_r=(48,0,30),fore_r=(-48,0,0),arm_l=(65,-15,-25),fore_l=(-35,0,0))
+        tired=dict(rest);tired.update(body=(12,0,1),chest=(14,0,-2),head=(8,0,0),arm_r=(8,0,-10),arm_l=(12,0,12),shin_r=(12,0,0),shin_l=(9,0,0))
+        make('intercept_rescue',56,[(0,rest),(2,ready),(4,parry),(6,guard),(10,guard),(18,tired),(44,tired),(56,rest)])
     if style=='chainsaw':
         frames=[(0,rest),(12,apply_style(pose('wind',.35),'signature','wind'))]
         for tick in range(16,49,2):

@@ -75,7 +75,7 @@ public final class TerrainCombat {
     /** Each ability owns its grab state: no static victim or cross-attacker cooldown. */
     public static Ability wallSlam() {
         WallSlam state = new WallSlam();
-        return Ability.of("wall_slam", 44, 180).range(0, 3.2).weight(2).faceUntil(10)
+        return Ability.of("wall_slam", 44, 180).grabAt(10).range(0, 3.2).weight(2).faceUntil(10)
                 .when(e -> canSlam(e, e.getTarget(), FpeUtil.forward(e)))
                 .start((e, v, t) -> state.clear())
                 .tick(state::tick)

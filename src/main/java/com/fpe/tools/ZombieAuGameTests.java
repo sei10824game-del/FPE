@@ -52,7 +52,7 @@ public final class ZombieAuGameTests {
     public static void everyModelCoversTwelveRuntimeAttacks(GameTestHelper h) {
         for(Role role:Role.values()) {
             var actor=actor(h,role,5,5);
-            h.assertTrue(actor.abilities().size()==(role==Role.SURVIVOR_CIRCLE?13:12),"Each role needs its complete attack set");
+            h.assertTrue(actor.abilities().size()==(role==Role.SURVIVOR_CIRCLE||role==Role.SURVIVOR_ALICE?13:12),"Each role needs its complete attack set");
             try(var stream=ZombieAuGameTests.class.getResourceAsStream("/assets/fpe/bbmodels/"+role.id+".bbmodel")) {
                 h.assertTrue(stream!=null,"Missing packaged model: "+role.id);
                 var model=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();

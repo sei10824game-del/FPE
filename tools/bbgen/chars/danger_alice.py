@@ -1485,6 +1485,8 @@ if __name__ == "__main__":
     b1.C = C1
     build_p1(b1)
     anims_p1(b1)
+    from danger_alice_tactic_pose import add_tactics
+    add_tactics(b1)
     b1.m.save(DIR + "danger_alice.bbmodel")
     print("danger_alice cubes", len(b1.m.cubes))
     b2 = Builder("danger_alice_boss", 2.6, True, 3)
@@ -1495,5 +1497,6 @@ if __name__ == "__main__":
     if "--quad-preview" in sys.argv:  # debug only: show the quad loops in the preview's idle/walk row
         for an in b2.m.anims:
             an["name"] = {"idle": "idle_up", "walk": "walk_up", "quad_idle": "idle", "quad_walk": "walk"}.get(an["name"], an["name"])
+    add_tactics(b2)
     b2.m.save(DIR + "danger_alice_boss.bbmodel")
     print("danger_alice_boss cubes", len(b2.m.cubes))
