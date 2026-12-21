@@ -216,7 +216,7 @@ tasks.register('preview', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'com.fpe.tools.Preview'
     args = [project.findProperty('spec') ?: 'all', project.findProperty('out') ?: 'build/preview']
-    jvmArgs '-Djava.awt.headless=true', "-Dfpe.variant=${project.findProperty('variant') ?: 0}"
+    jvmArgs '-Djava.awt.headless=true', "-Dfpe.variant=${project.findProperty('variant') ?: 0}", "-Dfpe.portraits=${project.findProperty('portraits') ?: false}", "-Dfpe.models=${project.findProperty('models') ?: ''}", "-Dfpe.previewScale=${project.findProperty('previewScale') ?: 1}"
 }
 
 // bootstrap: ./gradlew bbexport -Pspec=miss_circle|all  -> src/main/resources/assets/fpe/bbmodels/*.bbmodel

@@ -95,11 +95,20 @@ public final class Preview {
         out.mkdirs();
         java.util.Set<String> requested = new java.util.HashSet<>(java.util.Arrays.asList(which.split(",")));
         List<ModelSpec> specs = new ArrayList<>();
-        // Alice inspections need only these rigs, not every large texture in the mod.
-        var aliceNames = java.util.Set.of("alice", "alice_boss", "danger_alice", "danger_alice_boss", "green_alice", "green_alice_boss", "survivor_alice");
-        if (aliceNames.containsAll(requested)) {
+        // Native character assets can be inspected individually without retaining every texture.
+        boolean nativeModels = requested.stream().allMatch(name -> name.matches("[a-z0-9_]+")
+            && Preview.class.getResource("/assets/fpe/bbmodels/" + name + ".bbmodel") != null);
+        if (nativeModels) {
             for (String name : requested) {
-                writePreview(com.fpe.client.model.BbModel.load(name), out);
+                String modelDir = System.getProperty("fpe.models", "");
+                ModelSpec model;
+                if (modelDir.isEmpty()) model = com.fpe.client.model.BbModel.load(name);
+                else try (var input = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of(modelDir, name + ".bbmodel"))) {
+                    var parse = com.fpe.client.model.BbModel.class.getDeclaredMethod("parse", String.class, com.google.gson.JsonObject.class);
+                    parse.setAccessible(true);
+                    model = (ModelSpec) parse.invoke(null, name, com.google.gson.JsonParser.parseReader(input).getAsJsonObject());
+                }
+                writePreview(model, out);
                 System.gc(); // Release the preceding large texture before decoding the next rig.
             }
             return;
@@ -111,7 +120,7 @@ public final class Preview {
 
     private static void writePreview(ModelSpec s, File out) throws Exception {
             s.bake();
-            ImageIO.write(texImage(s), "png", new File(out, s.name + "_tex.png"));
+            if (!Boolean.getBoolean("fpe.portraits")) ImageIO.write(texImage(s), "png", new File(out, s.name + "_tex.png"));
             ImageIO.write(sheet(s), "png", new File(out, s.name + ".png"));
             System.out.println("wrote " + new File(out, s.name + ".png") + " (tex " + s.texW + "x" + s.texH + ", parts " + s.parts.size() + ")");
     }
@@ -127,7 +136,8 @@ public final class Preview {
         return big;
     }
 
-    static final int FW = 170, FH = 250;
+    static final int PREVIEW_SCALE = Math.max(1, Math.min(4, Integer.getInteger("fpe.previewScale", 1)));
+    static final int FW = 170 * PREVIEW_SCALE, FH = 250 * PREVIEW_SCALE;
 
     static BufferedImage sheet(ModelSpec s) throws Exception {
         ModelPart root = s.layerDefinition().bakeRoot();
@@ -153,7 +163,7 @@ public final class Preview {
         AnimCtx wa = idleCtx(variant, 0f, 0f); wa.limbSwing = 5.2f; wa.limbAmt = 0.8f; wa.age = 14;
         row.add(frame(root, parts, s, 40, scale, groundY, wa, "walk2"));
         rows.add(row);
-        for (Ability a : abil) {
+        for (Ability a : Boolean.getBoolean("fpe.portraits") ? List.<Ability>of() : abil) {
             row = new ArrayList<>();
             int n = 6;
             for (int i = 0; i < n; i++) {
@@ -166,7 +176,7 @@ public final class Preview {
         // death row
         row = new ArrayList<>();
         for (int i = 0; i < 4; i++) { AnimCtx c = idleCtx(variant, 0f, 0f); c.death = i / 3f; row.add(frame(root, parts, s, 40, scale, groundY, c, "death " + i / 3f)); }
-        rows.add(row);
+        if (!Boolean.getBoolean("fpe.portraits")) rows.add(row);
 
         int cols = rows.stream().mapToInt(List::size).max().orElse(1);
         BufferedImage img = new BufferedImage(cols * FW, rows.size() * FH, BufferedImage.TYPE_INT_ARGB);
