@@ -18,6 +18,7 @@
 ```powershell
 python tools/bbgen/polish_normal.py
 python tools/bbgen/polish_paperblight.py
+python tools/bbgen/polish_zombie_attachments.py
 python tools/bbgen/surface_finish.py
 ```
 
@@ -30,3 +31,14 @@ python tools/bbgen/surface_finish.py
 以下はヘッドレス描画の比較であり、実機プレイ映像ではない。Minecraft接続の確認はブリッジが利用できず、実機での確認は未実施。
 
 ![外観調整の前後比較](preview/appearance-quality-before-after.png)
+
+## 追加：手と首の接続
+
+全63モデルを静止状態の変換込みで接続検査し、以下の2体を修正した。
+
+- **ゾンビペチュニア：** 手のひら下端を0.25モデル単位だけ延ばし、爪の付け根との約0.21–0.23単位の隙間を塞ぐ。爪の形、先端位置、関節は維持する。
+- **ゾンビエドワード：** 頭と胴体の間を、既存の襟素材を使った細い首でつなぐ。首は胸の骨に所属し、胴体へ0.4単位、頭へ0.525単位重なる。手やフックの形は維持する。
+
+どちらも既存アニメーション、テクスチャ、UV、身長は変更しない。接続検査では、それぞれ全265要素・全319要素が一つの接続群になることを確認した。歩行と各攻撃の同じ時刻を使った前後比較、ビルド、2件の姿勢テストに成功。静止状態の接続検査はAABBによる補助確認で、動作中の全フレームの厳密な接触証明ではない。
+
+![接続修正の前後比較](preview/zombie-attachment-before-after.png)

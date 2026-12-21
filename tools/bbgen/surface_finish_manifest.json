@@ -444,7 +444,7 @@
     "zombie_edward": {
       "original_texture_sha256": "339d2596f5ce700b9edaedceb59f731c153cd4a16783dea82684fc6ffd4d1513",
       "finished_texture_sha256": "ecf38f6c6ec28c77bad8a1717403a34b88f0a186056b3dc558e9b0a08fff1635",
-      "layout_sha256": "a44462d03d39ec98bdfe4ff28e377802b2b55989f8d463792f0e56530aac8335",
+      "layout_sha256": "c7ce10f0215b97060b1f1955d0b73cddb757a581a3ecb60de0c3dff7defabdc0",
       "changed_pixels": 2124,
       "max_channel_delta": 8,
       "protected_detail_pixels": 6858
