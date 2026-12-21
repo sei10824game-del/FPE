@@ -1,12 +1,52 @@
 """Forward-kinematic checks for relaxed teacher idle legs (stdlib only)."""
 import math
 import unittest
+import itertools
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 from idle_pose import soft_knees
+from connectivity import about
 
 
 class IdlePoseTests(unittest.TestCase):
+    def test_survivor_idle_boots_remain_separate_in_body_frame(self):
+        models = Path(__file__).resolve().parents[2] / 'src/main/resources/assets/fpe/bbmodels'
+        names = ('alice', 'grace', 'demi', 'riley', 'lizzy', 'kevin', 'oliver')
+        for name in names:
+            with self.subTest(character=name):
+                model = json.loads((models / ('survivor_' + name + '.bbmodel')).read_text())
+                idle = next(a for a in model['animations'] if a['name'] == 'idle')
+                tracks = {a['name']: a['keyframes'] for a in idle['animators'].values()}
+                chains = {}
+                def visit(nodes, chain):
+                    for node in nodes:
+                        if isinstance(node, dict):
+                            visit(node['children'], [node] + chain)
+                        else:
+                            chains[node] = chain
+                visit(model['outliner'], [])
+                times = sorted({k['time'] for k in tracks['leg_r'] if k['channel'] == 'rotation'})
+                for time in times:
+                    bounds = {}
+                    for side in ('r', 'l'):
+                        cube = next(e for e in model['elements'] if e['name'] == 'boot_sole_' + side)
+                        inflate = cube.get('inflate', 0)
+                        points = list(itertools.product(*[(cube['from'][i]-inflate, cube['to'][i]+inflate) for i in range(3)]))
+                        points = [about(p, cube['origin'], cube['rotation']) for p in points]
+                        for bone in chains[cube['uuid']]:
+                            if bone['name'] == 'body':
+                                break  # Common torso transform cannot separate intersecting boots.
+                            keys = [k for k in tracks.get(bone['name'], []) if k['channel'] == 'rotation' and k['time'] == time]
+                            self.assertTrue(keys, 'Expected an authored idle joint key')
+                            dp = keys[0]['data_points'][0]
+                            angles = [bone['rotation'][i]+float(dp.get(c,0)) for i,c in enumerate(('x','y','z'))]
+                            points = [about(p, bone['origin'], angles) for p in points]
+                        bounds[side] = (min(p[0] for p in points), max(p[0] for p in points))
+                    self.assertGreater(bounds['r'][0]-bounds['l'][1], .02,
+                                       'Idle soles overlap at time ' + str(time))
+
     def test_feet_stay_level_and_planted_between_keys(self):
         for rig in ((7.4, 7.5, 6, 10), (6, 5.4, 10, 16), (7.2, 6.6, 5, 9)):
             with self.subTest(rig=rig):

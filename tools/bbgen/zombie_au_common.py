@@ -6,6 +6,7 @@ pivots and animation translations to height_blocks * 16 at export. No image data
 import math
 from pathlib import Path
 from bbgen import Model
+from survivor_stance import neutral_idle_pose
 
 OUT = Path(__file__).resolve().parents[2] / 'src/main/resources/assets/fpe/bbmodels'
 INK=0x142C2A; BLACK=0x102724; PAPER=0xE0E8E1; WHITE=0xEDF0E8
@@ -214,7 +215,7 @@ def author_animations(m,height=None,style='claw'):
         if m.name=='zombie_abbie':q.update(body=(7,0,2),chest=(7,0,-2),head=(-8,4,-3),fore_r=(-7,0,0),fore_l=(-11,0,0))
         return q
     rest=standing()
-    make('idle',160,[(t,standing(t)) for t in range(0,161,10)],True)
+    make('idle',160,[(t,neutral_idle_pose(m.name,standing(t))) for t in range(0,161,10)],True)
     walk=[]
     for i in range(9):
         q=standing(i*10);v=math.sin(i*math.pi/4)
