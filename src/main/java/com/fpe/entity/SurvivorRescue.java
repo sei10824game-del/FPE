@@ -43,7 +43,7 @@ public final class SurvivorRescue {
         e.cancelAbility();e.setTarget(t.attacker);e.forceAbility("intercept_rescue");
     }
     private void tick(FpeEntity e,LivingEntity target,int k){
-        if(attacker==null || target!=attacker || e.getTarget()!=attacker || !e.isAlive()
+        if(attacker==null || target!=attacker || !e.isAlive()
                 || !FpeUtil.canHurt(e,attacker) || friend==null || !friend.isAlive()
                 || friend.level()!=e.level() || !FpeUtil.isAlly(e,friend)){clear();return;}
         if(k<4){

@@ -227,3 +227,13 @@ tasks.register('bbexport', JavaExec) {
     args = [project.findProperty('spec') ?: 'all']
     jvmArgs '-Djava.awt.headless=true', "-Dfpe.variant=${project.findProperty('variant') ?: 0}"
 }
+
+// Native renderer muzzle sampling; -PcheckGunPoses verifies committed samples.
+tasks.register('exportGunPoses', JavaExec) {
+    dependsOn 'classes'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.fpe.tools.GunPoseExport'
+    if (project.findProperty('checkGunPoses') != null) args '--check'
+    if (project.findProperty('previewGunPoses') != null) args '--preview'
+    jvmArgs '-Djava.awt.headless=true'
+}

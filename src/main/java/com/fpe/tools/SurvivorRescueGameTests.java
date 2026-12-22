@@ -44,15 +44,27 @@ public final class SurvivorRescueGameTests {
     @GameTest(template="combat_empty",timeoutTicks=50)
     public static void rescueReactivelyStartsAndHonorsCooldown(GameTestHelper h){
         var alice=actor(h,Role.SURVIVOR_ALICE,4,3);var friend=actor(h,Role.SURVIVOR_RILEY,5,4);var enemy=actor(h,Role.ZOMBIE_LANA,5,2);
+        h.assertTrue(alice.hasLineOfSight(enemy)&&alice.hasLineOfSight(friend),"Autonomous rescue requires clear initial sightlines; collision="+h.getLevel().getBlockCollisions(alice,alice.getBoundingBox()).iterator().hasNext());
         ability(alice);enemy.setTarget(friend);enemy.forceAbility("grab");alice.setNoAi(false);
         h.runAfterDelay(8,()->{
-            h.assertTrue(alice.currentAbilityId().equals("intercept_rescue")&&!enemy.currentAbilityId().equals("grab"),"Autonomous Alice must react in time to parry");
+            h.assertTrue(alice.currentAbilityId().equals("intercept_rescue")&&!enemy.currentAbilityId().equals("grab"),"Autonomous Alice must react in time to parry: alice="+alice.currentAbilityId()+", enemy="+enemy.currentAbilityId()+", targetMatches="+(alice.getTarget()==enemy)+", distance="+alice.distanceTo(enemy)+", sight="+alice.hasLineOfSight(enemy));
             alice.cancelAbility();enemy.forceAbility("grab");
         });
         h.runAfterDelay(10,()->{
             h.assertTrue(!alice.currentAbilityId().equals("intercept_rescue"),"Rescue cannot restart without its cooldown");
             alice.discard();friend.discard();enemy.discard();h.succeed();
         });
+    }
+    @GameTest(template="combat_empty")
+    public static void rescueKeepsItsOriginalGrabWhenAggroChanges(GameTestHelper h){
+        var alice=actor(h,Role.SURVIVOR_ALICE,4,3);var friend=actor(h,Role.SURVIVOR_RILEY,5,4);
+        var enemy=actor(h,Role.ZOMBIE_LANA,5,2);var other=actor(h,Role.ZOMBIE_OLIVER,9,9);
+        enemy.setTarget(friend);enemy.forceAbility("grab");alice.setTarget(enemy);alice.forceAbility("intercept_rescue");
+        alice.setTarget(other);float otherHp=other.getHealth();
+        for(int k=0;k<=4;k++){alice.animTime=k;alice.tick();}
+        h.assertTrue(!enemy.currentAbilityId().equals("grab"),"Aggro change must not abandon the committed ally rescue");
+        h.assertTrue(other.getHealth()==otherHp,"Rescue cannot transfer its parry to the new aggro target");
+        alice.discard();friend.discard();enemy.discard();other.discard();h.succeed();
     }
     private static Ability ability(ZombieAuCharacter e){return e.abilities().stream().filter(a->a.id.equals("intercept_rescue")).findFirst().orElseThrow(()->new AssertionError("Missing intercept_rescue"));}
     private static ZombieAuCharacter actor(GameTestHelper h,Role r,int x,int z){var e=h.spawn(ModEntities.ZOMBIE_AU.get(r).get(),x,2,z);e.setNoAi(true);e.setNoGravity(true);return e;}

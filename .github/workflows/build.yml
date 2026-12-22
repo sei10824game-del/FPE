@@ -19,7 +19,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Idle stance geometry tests
         run: python3 -m unittest discover -s tools/bbgen -p test_idle_pose.py
-      - run: chmod +x gradlew && ./gradlew build --no-daemon
+      - name: Build and verify native pistol poses
+        run: chmod +x gradlew && ./gradlew build exportGunPoses -PcheckGunPoses=true --no-daemon
       - name: Combat regression tests
         run: ./gradlew runGameTestServer --no-daemon
       - uses: actions/upload-artifact@v4

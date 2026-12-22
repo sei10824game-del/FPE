@@ -63,7 +63,7 @@ public final class TeacherTacticsGameTests {
         FpeEntity e=teacher(h,ModEntities.MISS_BLOOMIE.get()); e.setNoAi(false); e.setNoGravity(false); Zombie v=victim(h); e.setTarget(v); floor(h,true);
         ability(e,"passing_cut"); h.assertTrue(e.forceAbility("passing_cut"),"Passing cut must start"); double start=e.getZ(); float hp=v.getHealth();
         h.runAfterDelay(9,()->v.setPos(v.getX()+4,v.getY(),v.getZ()));
-        h.runAfterDelay(40,()->{h.assertTrue(e.getZ()>start+1.5,"Passing cut must move through world physics"); h.assertTrue(v.getHealth()==hp,"Sideways evade must avoid locked passing line"); e.discard();v.discard();h.succeed();});
+        h.runAfterDelay(40,()->{h.assertTrue(e.getZ()>start+1.5,"Passing cut must move through world physics: delta="+(e.getZ()-start)+", targetMatches="+(e.getTarget()==v)+", ability="+e.currentAbilityId()+", collision="+e.horizontalCollision); h.assertTrue(v.getHealth()==hp,"Sideways evade must avoid locked passing line"); e.discard();v.discard();h.succeed();});
     }
     @GameTest(template="combat_empty")
     public static void stitchRechecksActualAnchorSurface(GameTestHelper h) {
@@ -93,6 +93,16 @@ public final class TeacherTacticsGameTests {
         Zombie v=victim(h); e.setTarget(v); a.onStart.run(e,v,0); a.onEnd.run(e,v,8); hp=v.getHealth();
         for(int t=9;t<36;t++)a.onTick.run(e,v,t);
         h.assertTrue(v.getHealth()==hp,"Interrupted passing cut cannot damage later"); h.succeed();
+    }
+    @GameTest(template="combat_empty")
+    public static void passingCutRetainsItsCommittedLineWhenAggroChanges(GameTestHelper h){
+        FpeEntity e=teacher(h,ModEntities.MISS_BLOOMIE.get());Zombie original=victim(h);
+        Zombie other=h.spawn(EntityType.ZOMBIE,9,2,9);other.setNoAi(true);other.setNoGravity(true);
+        e.setTarget(original);Ability a=ability(e,"passing_cut");a.onStart.run(e,original,0);
+        e.setTarget(other);a.onTick.run(e,original,12);
+        h.assertTrue(e.getDeltaMovement().horizontalDistance()>.5,"Aggro changes must not cancel the locked passing line");
+        h.assertTrue(other.getHealth()==other.getMaxHealth(),"The passing strike cannot transfer to the new target");
+        e.discard();original.discard();other.discard();h.succeed();
     }
     private static Ability ability(FpeEntity e,String id){return e.abilities().stream().filter(a->a.id.equals(id)).findFirst().orElseThrow(()->new AssertionError("Missing approved teacher attack: "+id));}
     private static FpeEntity teacher(GameTestHelper h,EntityType<? extends FpeEntity> type){FpeEntity e=h.spawn(type,5,2,2);e.setNoAi(true);e.setNoGravity(true);e.setYRot(0);return e;}

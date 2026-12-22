@@ -15,7 +15,7 @@ public final class TeacherTactics {
     private TeacherTactics() {}
 
     private static boolean valid(FpeEntity e, LivingEntity v) {
-        return e.isAlive() && v != null && v.level() == e.level() && e.getTarget() == v && FpeUtil.canHurt(e,v);
+        return e.isAlive() && v != null && v.level() == e.level() && FpeUtil.canHurt(e,v);
     }
     private static boolean contact(FpeEntity e, LivingEntity v) { return valid(e,v) && e.hasLineOfSight(v); }
     private static void impulse(FpeEntity e, Vec3 velocity) {

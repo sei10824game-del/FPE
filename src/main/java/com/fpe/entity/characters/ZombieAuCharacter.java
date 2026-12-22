@@ -240,9 +240,19 @@ public final class ZombieAuCharacter extends FpeEntity {
         }
     }
     private void shoot(LivingEntity target) {
+        boolean gun=role.style.equals("gun");
         Vec3 from=FpeUtil.ahead(this,.5,getBbHeight()*.7);
-        FpeUtil.projectile(this, role.style.equals("gun")?FpeProjectile.Kind.BULLET:!role.survivor()?FpeProjectile.Kind.BILE:FpeProjectile.Kind.KNIFE,from,FpeUtil.aim(from,target,role.style.equals("gun")?2.2:1.3,.1),dmg(.65f));
-        FpeUtil.sound(this,SoundEvents.ARROW_SHOOT,.8f,1.3f);
+        if(gun) {
+            var muzzle=GunMuzzles.position(this,currentAbilityId(),animTime);
+            if(muzzle.isEmpty()||!GunMuzzles.clear(this,muzzle.get()))return;
+            from=muzzle.get();
+        }
+        FpeUtil.projectile(this,gun?FpeProjectile.Kind.BULLET:!role.survivor()?FpeProjectile.Kind.BILE:FpeProjectile.Kind.KNIFE,from,FpeUtil.aim(from,target,gun?2.2:1.3,.1),dmg(.65f));
+        if(gun) {
+            FpeUtil.particles(this,ParticleTypes.SMALL_FLAME,from,1,0,0,0,0);
+            FpeUtil.particles(this,ParticleTypes.CRIT,from,3,.02,.02,.02,.03);
+            FpeUtil.sound(this,SoundEvents.FIREWORK_ROCKET_BLAST,.35f,1.8f);
+        } else FpeUtil.sound(this,SoundEvents.ARROW_SHOOT,.8f,1.3f);
     }
     private boolean supported(LivingEntity v) {
         return v instanceof Player p && !p.isSpectator() || v instanceof ZombieAuCharacter z && z.role.survivor();
