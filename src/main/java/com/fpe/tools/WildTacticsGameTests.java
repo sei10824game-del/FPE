@@ -79,6 +79,7 @@ public final class WildTacticsGameTests {
     public static void pounceNeedsActualTravelAndHitsEachEnemyOnce(GameTestHelper h) {
         FpeEntity e=actor(h,true);Zombie v=victim(h,5,4);e.setTarget(v);
         Ability a=ability(e,"wall_run_pounce");e.forceAbility(a.id);a.onTick.run(e,v,14);
+        e.setOnGround(false); // Isolate travel distance from the landing condition.
         float before=v.getHealth();a.onTick.run(e,v,18);
         h.assertTrue(v.getHealth()==before,"Accepted pounce impulse alone cannot hurt a nearby enemy");
         e.move(net.minecraft.world.entity.MoverType.SELF,e.getDeltaMovement());a.onTick.run(e,v,18);
@@ -94,6 +95,15 @@ public final class WildTacticsGameTests {
         Zombie arrival=victim(h,5,4);arrival.setPos(e.getX(),e.getY(),e.getZ()+.5);
         e.setDeltaMovement(Vec3.ZERO);a.onTick.run(e,v,18);
         h.assertTrue(arrival.getHealth()==200,"Stopped wolf cannot damage a fresh arrival as a pounce");
+        e.setDeltaMovement(new Vec3(0,0,.5));a.onTick.run(e,v,19);
+        h.assertTrue(arrival.getHealth()==200,"A stopped pounce cannot restart in midair");h.succeed();
+    }
+    @GameTest(template="combat_empty")
+    public static void landingEndsPounce(GameTestHelper h) {
+        FpeEntity e=actor(h,true);Zombie v=victim(h,5,8);e.setTarget(v);
+        Ability a=ability(e,"wall_run_pounce");e.forceAbility(a.id);a.onTick.run(e,v,14);
+        e.move(net.minecraft.world.entity.MoverType.SELF,e.getDeltaMovement());
+        Zombie arrival=victim(h,5,4);arrival.setPos(e.getX(),e.getY(),e.getZ()+.5);
         e.setOnGround(true);e.setDeltaMovement(new Vec3(0,0,.5));a.onTick.run(e,v,20);
         h.assertTrue(arrival.getHealth()==200,"Landing must close the pounce contact window");h.succeed();
     }
@@ -107,6 +117,22 @@ public final class WildTacticsGameTests {
         h.assertTrue(ally.getHealth()==before,"Travelling pounce cannot hurt an allied Crazie");
         Zombie other=victim(h,5,5);float hp=other.getHealth();e.setTarget(other);a.onTick.run(e,v,22);
         h.assertTrue(!e.isBusy() && other.getHealth()==hp,"Retargeting must cancel the committed pounce without transfer");h.succeed();
+    }
+    @GameTest(template="combat_empty")
+    public static void pounceCannotRestartAfterEarlyCollision(GameTestHelper h) {
+        FpeEntity e=actor(h,true);Zombie v=victim(h,5,8);e.setTarget(v);
+        Ability a=ability(e,"wall_run_pounce");e.forceAbility(a.id);a.onTick.run(e,v,14);
+        // Clip the first step before reaching the minimum contact distance.
+        e.horizontalCollision=true;
+        a.onTick.run(e,v,15);
+        e.horizontalCollision=false;
+        e.setOnGround(false);
+        e.setDeltaMovement(new Vec3(0,0,.7));
+        e.move(net.minecraft.world.entity.MoverType.SELF,e.getDeltaMovement());
+        Zombie arrival=victim(h,5,4);arrival.setPos(e.getX(),e.getY(),e.getZ()+.5);
+        a.onTick.run(e,v,18);
+        h.assertTrue(arrival.getHealth()==200,"A push after hitting a wall must not revive pounce damage");
+        h.succeed();
     }
     private static FpeEntity actor(GameTestHelper h,boolean wolf){FpeEntity e=(wolf?h.spawn(ModEntities.WILD_WOLF.get(),5,2,2):h.spawn(ModEntities.CRAZY_ONE.get(),5,2,2));if(wolf)e.setPos(e.getX()+0.1,e.getY(),e.getZ());e.setNoAi(true);e.setNoGravity(true);e.setOnGround(true);e.setYRot(0);return e;}
     private static Zombie victim(GameTestHelper h,int x,int z){Zombie v=h.spawn(EntityType.ZOMBIE,x,2,z);v.setNoAi(true);v.setNoGravity(true);v.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);v.setHealth(200);return v;}

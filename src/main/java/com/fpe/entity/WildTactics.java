@@ -108,9 +108,15 @@ public final class WildTactics {
                 }
             }
             int first=wallDirection==null?18:22,last=wallDirection==null?34:36;
-            if(!launched || t<first || t>last || launch==null || e.position().distanceTo(launch)<0.4)return;
-            if(e.onGround() || e.horizontalCollision){launched=false;return;}
-            if(e.getDeltaMovement().multiply(1,0,1).lengthSqr()<.0064)return;
+            // On launch the collision flags still describe the step before takeoff.
+            int takeoff=wallDirection==null?14:20;
+            if(!launched || t<=takeoff || t>last || launch==null)return;
+            // Even before contact opens, a blocked leap ends here. A later push is not a pounce.
+            if(e.onGround() || e.horizontalCollision || e.getDeltaMovement().horizontalDistanceSqr()<.0064){
+                launched=false;
+                return;
+            }
+            if(t<first || e.position().distanceTo(launch)<0.4)return;
             // Only a physically reached body can be struck. Each visible enemy gets one contact.
             for(LivingEntity victim:e.level().getEntitiesOfClass(LivingEntity.class,e.getBoundingBox().inflate(0.9,0.25,0.9),
                     x->FpeUtil.canHurt(e,x))) {
