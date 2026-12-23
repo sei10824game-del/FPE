@@ -12,7 +12,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Shared melee helpers (cone selection, bleeding cuts, slash arcs, shadow step) used by several characters. */
@@ -35,7 +37,10 @@ public final class FpeCombat {
             Vec3 d = new Vec3(v.getX() - e.getX(), 0, v.getZ() - e.getZ());
             if (d.length() - v.getBbWidth() * 0.5 - e.getBbWidth() * 0.5 > range) continue;
             if (d.lengthSqr() > 0.01 && Math.toDegrees(Math.acos(Mth.clamp(d.normalize().dot(f), -1, 1))) > halfAngle) continue;
-            out.add(v);
+            // Trace each swing to the victim before applying combo immunity resets or status effects.
+            var path = new ClipContext(e.getBoundingBox().getCenter(), v.getBoundingBox().getCenter(),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e);
+            if (e.level().clip(path).getType() == HitResult.Type.MISS) out.add(v);
         }
         return out;
     }

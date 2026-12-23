@@ -9,7 +9,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -80,14 +79,8 @@ public final class FpeUtil {
 
     /** damage everything in a horizontal cone in front of the entity (range, half angle degrees). Returns number hit. */
     public static int hitCone(FpeEntity src, double range, double halfAngleDeg, float damage, double knock, double up) {
-        Vec3 f = forward(src);
         int n = 0;
-        AABB box = src.getBoundingBox().inflate(range, 1.5, range);
-        for (LivingEntity v : src.level().getEntitiesOfClass(LivingEntity.class, box, x -> canHurt(src, x))) {
-            Vec3 d = new Vec3(v.getX() - src.getX(), 0, v.getZ() - src.getZ());
-            double dist = d.length() - v.getBbWidth() * 0.5 - src.getBbWidth() * 0.5;
-            if (dist > range) continue;
-            if (d.lengthSqr() > 0.01 && Math.toDegrees(Math.acos(Mth.clamp(d.normalize().dot(f), -1, 1))) > halfAngleDeg) continue;
+        for (LivingEntity v : FpeCombat.cone(src, range, halfAngleDeg)) {
             if (hit(src, v, damage, knock, up)) n++;
         }
         return n;
