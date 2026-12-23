@@ -444,7 +444,7 @@
     "zombie_edward": {
       "original_texture_sha256": "339d2596f5ce700b9edaedceb59f731c153cd4a16783dea82684fc6ffd4d1513",
       "finished_texture_sha256": "ecf38f6c6ec28c77bad8a1717403a34b88f0a186056b3dc558e9b0a08fff1635",
-      "layout_sha256": "c7ce10f0215b97060b1f1955d0b73cddb757a581a3ecb60de0c3dff7defabdc0",
+      "layout_sha256": "77d57b6ea8586a6b0e218d84dffe935c910c495adea30bb0451152109b4621f5",
       "changed_pixels": 2124,
       "max_channel_delta": 8,
       "protected_detail_pixels": 6858
@@ -452,7 +452,7 @@
     "zombie_lana": {
       "original_texture_sha256": "568d8374e3c769aae9205fe9ee460355bb30cc279bafec98292984c2e680d702",
       "finished_texture_sha256": "4fd3cebdd1bad7e00b9563da7d9df0dc1725370b875b933e196a1c0f260f3cdf",
-      "layout_sha256": "54f36684e46d89659e452a1fff2541747933584d79c0d3cc63fbc88683985f7e",
+      "layout_sha256": "d1399026df27a774fa0f63a8c1b23d59232e2df4a8138372999e42ee02aaba63",
       "changed_pixels": 2125,
       "max_channel_delta": 8,
       "protected_detail_pixels": 5558
@@ -460,7 +460,7 @@
     "zombie_oliver": {
       "original_texture_sha256": "c025ba4c204290623e4faf1229816f9287386407c99ad8a5c0edfdf3b754a433",
       "finished_texture_sha256": "a9cf6f68e317e030ee843517aa173bd9b657327d86e0baa72a08c102b0829f48",
-      "layout_sha256": "340edafc838e994e6c52dcecbf92b3c6c7ee1d92fc7823be82c2a189b6a27072",
+      "layout_sha256": "b6fce9527b7a9f47381d36d8f0647958615d0343a50ad50e819f378840566ffd",
       "changed_pixels": 2410,
       "max_channel_delta": 4,
       "protected_detail_pixels": 5766
