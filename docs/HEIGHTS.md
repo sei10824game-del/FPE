@@ -14,7 +14,7 @@
 
 | Character | Published cm | Target blocks | Model top | Hitbox (w×h) | Source / remark |
 |---|---|---|---|---|---|
-| fen | 305 | 3.64 | 4.45 | 1.14×3.64 | user chart 305, FPE wiki 304. Skull is 5% over (3.20 before the ×1.194) on purpose; scaled ×1.138 so the excess is not enlarged |
+| fen | 305 | 3.64 | 4.45 | 1.14×3.64 | user chart 305, FPE wiki 304. Was 5% too tall, so scaled ×1.138 instead of ×1.194; the skull now ends at 3.64 |
 | miss_circle | 292 | 3.49 | 4.26 | 0.95×3.75 | FPE wiki 9'7", namu 2.9 m |
 | red_circle | 292 | 3.49 | 4.28 | 0.95×3.76 | same person |
 | green_circle | 292 | 3.49 | 4.05 | 0.95×3.57 | same person |
