@@ -45,7 +45,7 @@ public class MutantClaire extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(100, 7, 0.32, 3, 0.35); }
 
-    @Override public double preferredDistance() { return 1.4; }
+    @Override public double preferredDistance() { return 1.56; }
     @Override protected int restTicks() { return isEnraged() ? 6 : 14; }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.WOLF_GROWL; }
@@ -62,7 +62,7 @@ public class MutantClaire extends FpeEntity {
 
     private void bite(float mult, double reach, double halfAngle) {
         FpeUtil.hitCone(this, reach, halfAngle, dmg(mult), 0.4, 0.15);
-        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 1.4, 1.3), 10, 0.3, 0.3, 0.3, 0.2);
+        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 1.67, 1.55), 10, 0.3, 0.3, 0.3, 0.2);
         FpeUtil.sound(this, SoundEvents.EVOKER_FANGS_ATTACK, 1.1f, 1.3f);
         FpeUtil.sound(this, SoundEvents.WOLF_GROWL, 0.8f, 0.6f);
     }
@@ -80,9 +80,9 @@ public class MutantClaire extends FpeEntity {
         return refY;
     }
 
-    private Vec3 mouth() { return FpeUtil.ahead(this, 0.7, 1.35); }
+    private Vec3 mouth() { return FpeUtil.ahead(this, 0.84, 1.61); }
 
-    private Vec3 hand(boolean right) { return FpeUtil.ahead(this, 0.5, 1.4).add(FpeUtil.right(this).scale(right ? 0.45 : -0.45)); }
+    private Vec3 hand(boolean right) { return FpeUtil.ahead(this, 0.6, 1.67).add(FpeUtil.right(this).scale(right ? 0.54 : -0.54)); }
 
     /** nearest valid enemy inside a horizontal cone in front of her (null = whiff) */
     private LivingEntity pick(double range, double halfAngle) {
@@ -117,47 +117,47 @@ public class MutantClaire extends FpeEntity {
     protected void registerAbilities(List<Ability> out) {
         out.add(MotionArts.craterDrop());
         // 1. Maw chomp: rears + gapes (0-9), lunging snap t11, shakes the prey
-        out.add(Ability.of("maw_chomp", 24, 30).range(0, 3.2).weight(5).faceUntil(9).tick((e, t, k) -> {
+        out.add(Ability.of("maw_chomp", 24, 30).range(0, 3.6).weight(5).faceUntil(9).tick((e, t, k) -> {
             MutantClaire c = (MutantClaire) e;
             if (k == 3) FpeUtil.sound(e, SoundEvents.WOLF_GROWL, 1f, 0.5f);
             if (k == 9) e.dashForward(0.55, 0.05);
             if (k == 11) {
                 c.bite(1.3f, 2.8, 50);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.4, 0), 1.4, 2.5, 1)) c.bleed(v, 40);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.67, 0), 1.4, 2.5, 1)) c.bleed(v, 40);
             }
         }));
 
         // 2. Sleeve flail: right sleeve whips across t8, left t15, both slammed overhead t23
-        out.add(Ability.of("sleeve_flail", 32, 45).range(0, 3.4).weight(4).tick((e, t, k) -> {
+        out.add(Ability.of("sleeve_flail", 32, 45).range(0, 3.8).weight(4).tick((e, t, k) -> {
             MutantClaire c = (MutantClaire) e;
             if (k == 6 || k == 13 || k == 21) e.dashForward(0.22, 0);
             if (k == 8 || k == 15) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.0, 80, e.dmg(0.75f), 0.6, 0.15);
+                FpeUtil.hitCone(e, 3.35, 80, e.dmg(0.75f), 0.6, 0.15);
                 c.arc(2.4f, 150, k == 8 ? 12 : -12, 1.1, WHITE_ARC);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
                 FpeUtil.sound(e, SoundEvents.WOOL_BREAK, 1f, 0.6f);
             }
             if (k == 23) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.0, 45, e.dmg(1.2f), 0.3, 0.0);
+                FpeUtil.hitCone(e, 3.35, 45, e.dmg(1.2f), 0.3, 0.0);
                 c.arc(2.2f, 100, 80, 1.0, WHITE_ARC);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.6, 0), 1.6, 2.5, 1))
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.91, 0), 1.6, 2.5, 1))
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
-                FpeUtil.particles(e, ParticleTypes.POOF, FpeUtil.ahead(e, 1.6, 0.2), 8, 0.4, 0.1, 0.4, 0.04);
+                FpeUtil.particles(e, ParticleTypes.POOF, FpeUtil.ahead(e, 1.91, 0.2), 8, 0.4, 0.1, 0.4, 0.04);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1.1f, 0.7f);
             }
         }));
 
         // 3. Bag swing: hauls the satchel back (0-14), whirls it round t17 - huge knockback
-        out.add(Ability.of("bag_swing", 34, 70).range(0, 3.8).weight(3).faceUntil(15).tick((e, t, k) -> {
+        out.add(Ability.of("bag_swing", 34, 70).range(0, 4.2).weight(3).faceUntil(15).tick((e, t, k) -> {
             MutantClaire c = (MutantClaire) e;
             if (k == 8) FpeUtil.sound(e, SoundEvents.ARMOR_EQUIP_LEATHER, 1f, 0.6f);
             if (k == 16) e.dashForward(0.25, 0);
             if (k == 17) {
-                FpeUtil.hitCone(e, 3.6, 100, e.dmg(1.5f), 1.8, 0.5);
+                FpeUtil.hitCone(e, 4.02, 100, e.dmg(1.5f), 1.8, 0.5);
                 c.arc(3.0f, 200, 0, 1.0, WHITE_ARC);
-                FpeUtil.particles(e, ParticleTypes.SWEEP_ATTACK, FpeUtil.ahead(e, 1.8, 1.0), 3, 0.6, 0.2, 0.6, 0);
+                FpeUtil.particles(e, ParticleTypes.SWEEP_ATTACK, FpeUtil.ahead(e, 2.15, 1.19), 3, 0.6, 0.2, 0.6, 0);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.3f, 0.6f);
                 FpeUtil.sound(e, SoundEvents.BOOK_PUT, 1.2f, 0.5f);
             }
@@ -175,7 +175,7 @@ public class MutantClaire extends FpeEntity {
             }
             if (k > 10 && k < 20) e.fallDistance = 0;
             if (k == 20) {
-                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 0.8, 0), 2.2, e.dmg(1.5f), 0.7, 0.3);
+                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 0.96, 0), 2.2, e.dmg(1.5f), 0.7, 0.3);
                 c.bite(0.6f, 2.4, 60);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.05, 0), 0, 10, 3.0f, 0);
                 FpeUtil.particles(e, ParticleTypes.POOF, e.position(), 14, 0.8, 0.1, 0.8, 0.05);
@@ -184,9 +184,9 @@ public class MutantClaire extends FpeEntity {
         }));
 
         // 5. Talon stomp: right clawed foot raised (0-12), STOMP t14 - shockwave ring
-        out.add(Ability.of("talon_stomp", 30, 60).range(0, 3.5).weight(3).tick((e, t, k) -> {
+        out.add(Ability.of("talon_stomp", 30, 60).range(0, 3.9).weight(3).tick((e, t, k) -> {
             if (k == 14) {
-                Vec3 at = FpeUtil.ahead(e, 0.6, 0);
+                Vec3 at = FpeUtil.ahead(e, 0.72, 0);
                 FpeUtil.hitRadius(e, at, 2.6, e.dmg(1.1f), 0.8, 0.5);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, new Vec3(at.x, e.getY() + 0.05, at.z), 0, 12, 4.0f, e.dmg(0.4f));
                 FpeUtil.particles(e, INK, at.add(0, 0.2, 0), 20, 0.9, 0.1, 0.9, 0.05);
@@ -209,7 +209,7 @@ public class MutantClaire extends FpeEntity {
                     if (e.isEnraged()) v.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0));
                     FpeUtil.daze(v, k == 14 ? 70 : 40);
                 }
-                FpeUtil.particles(e, ParticleTypes.SONIC_BOOM, e.position().add(0, 2.2, 0), 1, 0, 0, 0, 0);
+                FpeUtil.particles(e, ParticleTypes.SONIC_BOOM, e.position().add(0, 2.63, 0), 1, 0, 0, 0, 0);
                 FpeUtil.sound(e, SoundEvents.WOLF_HOWL, 1.4f, 0.4f + k * 0.01f);
             }
             // terror: while she howls (14-34) everything close is driven to flee from her
@@ -224,7 +224,7 @@ public class MutantClaire extends FpeEntity {
 
         // 13. Jaw lock (grab): gapes + lunges t9, the maw CLAMPS on the nearest prey t10 and lifts it, thrashes it side to side
         //     (gnaw hits t18/26/34), winds up 38-45 and hurls it away to her left t46 (daze). The victim is stunned while held.
-        out.add(Ability.of("jaw_lock", 60, 170).range(0, 3.0).weight(2).faceUntil(9)
+        out.add(Ability.of("jaw_lock", 60, 170).range(0, 3.3).weight(2).faceUntil(9)
                 .start((e, t, k) -> ((MutantClaire) e).held = null).end((e, t, k) -> ((MutantClaire) e).held = null).tick((e, t, k) -> {
             MutantClaire c = (MutantClaire) e;
             if (k == 2) FpeUtil.sound(e, SoundEvents.WOLF_GROWL, 1.2f, 0.45f);
@@ -258,7 +258,7 @@ public class MutantClaire extends FpeEntity {
                 Vec3 left = FpeUtil.right(e).scale(-1);
                 v.invulnerableTime = 0;
                 FpeUtil.hit(c, v, e.dmg(0.7f), 0, 0);
-                FpeUtil.fling(v, left.add(FpeUtil.forward(e).scale(0.6)), 1.3, 0.5);
+                FpeUtil.fling(v, left.add(FpeUtil.forward(e).scale(0.72)), 1.3, 0.5);
                 FpeUtil.daze(v, 50);
                 c.held = null;
                 c.arc(2.0f, 120, 20, 1.0, BLACK_ARC);
@@ -276,7 +276,7 @@ public class MutantClaire extends FpeEntity {
             if (k == 10) {
                 Vec3 from = c.hand(true);
                 c.held = c.pick(9.0, 16);
-                Vec3 to = c.held != null ? c.held.position().add(0, c.held.getBbHeight() * 0.5, 0) : FpeUtil.ahead(e, 8.5, 1.2);
+                Vec3 to = c.held != null ? c.held.position().add(0, c.held.getBbHeight() * 0.5, 0) : FpeUtil.ahead(e, 10.15, 1.43);
                 for (int i = 0; i <= 12; i++) FpeUtil.particles(e, ParticleTypes.WHITE_ASH, from.lerp(to, i / 12.0), 3, 0.05, 0.05, 0.05, 0);
                 FpeUtil.sound(e, SoundEvents.FISHING_BOBBER_THROW, 1.3f, 0.5f);
                 if (c.held != null) {
@@ -288,7 +288,7 @@ public class MutantClaire extends FpeEntity {
             }
             LivingEntity v = c.grip();
             if (v == null || k <= 10) return;
-            Vec3 pin = FpeUtil.ahead(e, 1.4, 0);
+            Vec3 pin = FpeUtil.ahead(e, 1.67, 0);
             if (k < 20) {
                 double p = (k - 10) / 9.0;
                 FpeUtil.holdAt(v, c.snagAt.lerp(pin, p * p).add(0, Math.sin(p * Math.PI) * 0.8, 0));
@@ -324,9 +324,9 @@ public class MutantClaire extends FpeEntity {
             if (k == 5) FpeUtil.sound(e, SoundEvents.BOOK_PAGE_TURN, 1.2f, 0.7f);
             if (k == 12) c.fan(FpeProjectile.Kind.PENCIL, c.hand(true), t, 3, 9, 1.1, e.dmg(0.5f));
             if (k == 20) c.fan(FpeProjectile.Kind.PENCIL, c.hand(false), t, 3, 9, 1.1, e.dmg(0.5f));
-            if (k == 27) c.fan(FpeProjectile.Kind.PENCIL, FpeUtil.ahead(e, 0.6, 1.8), t, e.isEnraged() ? 7 : 5, 8, 1.2, e.dmg(0.5f));
+            if (k == 27) c.fan(FpeProjectile.Kind.PENCIL, FpeUtil.ahead(e, 0.72, 2.15), t, e.isEnraged() ? 7 : 5, 8, 1.2, e.dmg(0.5f));
             if (k == 12 || k == 20 || k == 27) {
-                FpeUtil.particles(e, ParticleTypes.WHITE_ASH, FpeUtil.ahead(e, 1.0, 1.6), 20, 0.6, 0.4, 0.6, 0.05);
+                FpeUtil.particles(e, ParticleTypes.WHITE_ASH, FpeUtil.ahead(e, 1.19, 1.91), 20, 0.6, 0.4, 0.6, 0.05);
                 FpeUtil.sound(e, SoundEvents.BOOK_PAGE_TURN, 1.2f, 1.3f);
                 FpeUtil.sound(e, SoundEvents.SNOWBALL_THROW, 1f, 0.6f);
             }
@@ -347,8 +347,8 @@ public class MutantClaire extends FpeEntity {
         out.add(Ability.of("jaw_spikes", 40, 90).range(2.5, 12).weight(3).faceUntil(12).tick((e, t, k) -> {
             MutantClaire c = (MutantClaire) e;
             if (k == 14) {
-                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 1.2, 0), 1.6, e.dmg(0.8f), 0.4, 0.4);
-                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 1.2, 0.2), 24, 0.6, 0.1, 0.6, 0.05);
+                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 1.43, 0), 1.6, e.dmg(0.8f), 0.4, 0.4);
+                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 1.43, 0.2), 24, 0.6, 0.1, 0.6, 0.05);
                 FpeUtil.sound(e, SoundEvents.EVOKER_FANGS_ATTACK, 1.4f, 0.6f);
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXPLODE, 0.5f, 1.6f);
             }
@@ -388,7 +388,7 @@ public class MutantClaire extends FpeEntity {
         }));
 
         // 11. Devour (enraged signature): sleeve grab t12, hoists prey to the maw, chomps t24/32/40, flings t50
-        out.add(Ability.of("devour", 60, 160).range(0, 3.2).weight(4).when(FpeEntity::isEnraged).faceUntil(11)
+        out.add(Ability.of("devour", 60, 160).range(0, 3.6).weight(4).when(FpeEntity::isEnraged).faceUntil(11)
                 .start((e, t, k) -> ((MutantClaire) e).held = null).end((e, t, k) -> ((MutantClaire) e).held = null).tick((e, t, k) -> {
             MutantClaire c = (MutantClaire) e;
             if (k == 10) e.dashForward(0.5, 0);
@@ -421,7 +421,7 @@ public class MutantClaire extends FpeEntity {
         }));
 
         // 12. Frenzy (enraged): four lunging bite + claw rakes t10/18/26/34
-        out.add(Ability.of("frenzy", 46, 90).range(0, 4.5).weight(4).when(FpeEntity::isEnraged).tick((e, t, k) -> {
+        out.add(Ability.of("frenzy", 46, 90).range(0, 5).weight(4).when(FpeEntity::isEnraged).tick((e, t, k) -> {
             MutantClaire c = (MutantClaire) e;
             if (k == 8 || k == 16 || k == 24 || k == 32) { e.snapFace(t); e.dashForward(0.45, 0); }
             if (k == 10 || k == 18 || k == 26 || k == 34) {
@@ -432,8 +432,8 @@ public class MutantClaire extends FpeEntity {
         }));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("knee_strike", 28, 40).range(0, 3).weight(3).faceUntil(9).tick((e, t, tk) -> { if (tk == 12) { com.fpe.entity.FpeUtil.hitCone(e, 3, 40, e.dmg(1.1f), 1.0, 0.5); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.9f); } }));
-        out.add(com.fpe.entity.Ability.of("sweep_kick", 32, 50).range(0, 3.6).weight(3).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, e.position(), 3.6, 2, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(0.9f), 0.9, 0.35)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.arc(e, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.3, 0), 0, 180, 3.6*0.8, 10); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f); } }));
-        out.add(com.fpe.entity.Ability.of("haymaker", 30, 40).range(0, 3.6).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 3.6, 70, e.dmg(1.3f), 1.5, 0.3); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.6f); } }));
+        out.add(com.fpe.entity.Ability.of("knee_strike", 28, 40).range(0, 3.3).weight(3).faceUntil(9).tick((e, t, tk) -> { if (tk == 12) { com.fpe.entity.FpeUtil.hitCone(e, 3.35, 40, e.dmg(1.1f), 1.0, 0.5); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.9f); } }));
+        out.add(com.fpe.entity.Ability.of("sweep_kick", 32, 50).range(0, 4).weight(3).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, e.position(), 3.6, 2, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(0.9f), 0.9, 0.35)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.arc(e, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.3, 0), 0, 180, 3.6*0.8, 10); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f); } }));
+        out.add(com.fpe.entity.Ability.of("haymaker", 30, 40).range(0, 4).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 4.02, 70, e.dmg(1.3f), 1.5, 0.3); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.6f); } }));
 }
 }

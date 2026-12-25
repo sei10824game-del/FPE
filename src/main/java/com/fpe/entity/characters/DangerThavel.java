@@ -29,7 +29,7 @@ public class DangerThavel extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(90, 7, 0.29, 4, 0.3); }
 
-    @Override public double preferredDistance() { return 5.0; }
+    @Override public double preferredDistance() { return 6.21; }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.WITCH_CELEBRATE; }
     @Override protected SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource s) { return SoundEvents.WITCH_HURT; }
@@ -81,7 +81,7 @@ public class DangerThavel extends FpeEntity {
         out.add(Ability.of("bandolier_burst", 36, 90).range(2, 10).weight(3).tick((e, t, tk) -> {
             if (tk == 6) FpeUtil.sound(e, SoundEvents.TNT_PRIMED, 1f, 1.4f);
             if (tk == 14) {
-                Vec3 c = e.position().add(0, 1.4, 0);
+                Vec3 c = e.position().add(0, 1.97, 0);
                 for (int i = 0; i < 7; i++) {
                     float yaw = e.getYRot() - 66 + i * 22;
                     Vec3 d = Vec3.directionFromRotation(0, yaw);
@@ -121,9 +121,9 @@ public class DangerThavel extends FpeEntity {
             if (tk == 8) FpeUtil.sound(e, SoundEvents.ARMOR_EQUIP_IRON, 1f, 0.8f);
             if (tk == 20) FpeUtil.sound(e, SoundEvents.CROSSBOW_LOADING_END, 1f, 0.7f);
             if (tk == 24) {
-                Vec3 from = e.position().add(0, 1.35, 0).add(FpeUtil.forward(e).scale(1.1)).add(FpeUtil.right(e).scale(0.35));
+                Vec3 from = e.position().add(0, 1.9, 0).add(FpeUtil.forward(e).scale(1.54)).add(FpeUtil.right(e).scale(0.49));
                 FpeUtil.projectile(e, Kind.ROCKET, from, FpeUtil.aim(from, t, 1.25, 0.6), e.dmg(2.0f));
-                Vec3 back = from.subtract(FpeUtil.forward(e).scale(1.6));
+                Vec3 back = from.subtract(FpeUtil.forward(e).scale(2.25));
                 FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, back, 14, 0.3, 0.2, 0.3, 0.05);
                 FpeUtil.particles(e, ParticleTypes.FLAME, back, 10, 0.2, 0.2, 0.2, 0.06);
                 FpeUtil.sound(e, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2f, 0.5f);
@@ -134,7 +134,7 @@ public class DangerThavel extends FpeEntity {
         out.add(Ability.of("bomb_rain", 56, 160).range(4, 20).weight(2).tick((e, t, tk) -> {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1.2f, 1.1f);
             if (tk == 15) {
-                FpeUtil.particles(e, ParticleTypes.FIREWORK, e.position().add(0, 2.4, 0), 20, 0.2, 0.6, 0.2, 0.25);
+                FpeUtil.particles(e, ParticleTypes.FIREWORK, e.position().add(0, 3.37, 0), 20, 0.2, 0.6, 0.2, 0.25);
                 FpeUtil.sound(e, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.5f, 0.8f);
             }
             if (tk == 18) FpeUtil.arc(e, ParticleTypes.SMOKE, t.position().add(0, 0.1, 0), 0, 180, 3.5, 24);
@@ -145,7 +145,7 @@ public class DangerThavel extends FpeEntity {
         }));
         // 6. kamikaze: light her own antenna, dive-hug the target and explode (she survives, blown back)
         out.add(Ability.of("kamikaze", 50, 220).range(3, 12).weight(2).faceUntil(20).tick((e, t, tk) -> {
-            Vec3 head = e.position().add(0, 2.6, 0);
+            Vec3 head = e.position().add(0, 3.65, 0);
             if (tk == 6) FpeUtil.sound(e, SoundEvents.FLINTANDSTEEL_USE, 1f, 1f);
             if (tk == 9) FpeUtil.sound(e, SoundEvents.TNT_PRIMED, 1.5f, 0.9f);
             if (tk > 6 && tk < 28) {
@@ -158,15 +158,15 @@ public class DangerThavel extends FpeEntity {
                 FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1.5f, 1.6f);
             }
             if (tk == 28) {
-                boom(e, e.position().add(0, 1, 0), 4.5, e.dmg(2.3f), 1.7);
+                boom(e, e.position().add(0, 1.4, 0), 4.5, e.dmg(2.3f), 1.7);
                 e.dashToward(e.position().add(e.position().subtract(t.position())), 0.8, 0.65);
             }
         }));
         // 7. explosive stomp -> shockwave ring
-        out.add(Ability.of("stomp", 32, 70).range(0, 4.5).weight(3).tick((e, t, tk) -> {
+        out.add(Ability.of("stomp", 32, 70).range(0, 5.6).weight(3).tick((e, t, tk) -> {
             if (tk == 9) e.setDeltaMovement(e.getDeltaMovement().add(0, 0.25, 0));
             if (tk == 13) {
-                Vec3 foot = e.position().add(FpeUtil.forward(e).scale(0.3)).add(0, 0.1, 0);
+                Vec3 foot = e.position().add(FpeUtil.forward(e).scale(0.42)).add(0, 0.1, 0);
                 FpeUtil.particles(e, ParticleTypes.EXPLOSION, foot, 3, 0.4, 0.1, 0.4, 0);
                 FpeUtil.particles(e, ParticleTypes.LAVA, foot, 8, 0.6, 0.1, 0.6, 0);
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXPLODE, 1.2f, 1.3f);
@@ -178,23 +178,23 @@ public class DangerThavel extends FpeEntity {
         out.add(Ability.of("kick_back", 38, 90).range(1.5, 9).weight(3).tick((e, t, tk) -> {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.TRIPWIRE_CLICK_OFF, 1f, 1.6f);
             if (tk == 16) {
-                Vec3 from = e.position().add(0, 0.5, 0).add(FpeUtil.forward(e).scale(0.7));
+                Vec3 from = e.position().add(0, 0.5, 0).add(FpeUtil.forward(e).scale(0.98));
                 Vec3 v = FpeUtil.aim(from, t, 1.45, 0.4).add(0, 0.06 + e.distanceTo(t) * 0.012, 0);
                 FpeUtil.projectile(e, Kind.BOMBLET, from, v, e.dmg(1.6f));
-                FpeUtil.hitCone(e, 2.4, 50, e.dmg(0.9f), 0.9, 0.4);
+                FpeUtil.hitCone(e, 2.98, 50, e.dmg(0.9f), 0.9, 0.4);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.8f);
                 FpeUtil.particles(e, ParticleTypes.CRIT, from, 10, 0.2, 0.2, 0.2, 0.3);
             }
         }));
         // 9. point-blank grenade punch
-        out.add(Ability.of("boom_punch", 24, 35).range(0, 3).weight(4).tick((e, t, tk) -> {
+        out.add(Ability.of("boom_punch", 24, 35).range(0, 3.7).weight(4).tick((e, t, tk) -> {
             if (tk == 8) e.dashForward(0.45, 0.05);
             if (tk == 11) {
-                Vec3 fist = FpeUtil.ahead(e, 1.4, 1.3);
+                Vec3 fist = FpeUtil.ahead(e, 1.97, 1.83);
                 FpeUtil.particles(e, ParticleTypes.EXPLOSION, fist, 2, 0.2, 0.2, 0.2, 0);
                 FpeUtil.particles(e, ParticleTypes.FLAME, fist, 12, 0.3, 0.3, 0.3, 0.06);
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXPLODE, 0.9f, 1.5f);
-                FpeUtil.hitCone(e, 2.9, 55, e.dmg(1.5f), 1.2, 0.45);
+                FpeUtil.hitCone(e, 3.6, 55, e.dmg(1.5f), 1.2, 0.45);
             }
         }));
         // 10. ENRAGED: detonator click -> two lines of falling rockets carpet the ground toward and past the target
@@ -204,19 +204,19 @@ public class DangerThavel extends FpeEntity {
             if (tk == 16) FpeUtil.sound(e, SoundEvents.NOTE_BLOCK_PLING.value(), 2f, 0.5f);
             if (tk >= 18 && tk <= 57 && (tk - 18) % 3 == 0) {
                 int k = (tk - 18) / 3; // 0..13
-                Vec3 start = e.position().add(FpeUtil.forward(e).scale(2.5));
+                Vec3 start = e.position().add(FpeUtil.forward(e).scale(3.51));
                 Vec3 dir = t.position().subtract(start);
                 Vec3 end = t.position().add(new Vec3(dir.x, 0, dir.z).normalize().scale(4));
-                Vec3 at = start.lerp(end, k / 13.0).add(FpeUtil.right(e).scale(k % 2 == 0 ? 1.6 : -1.6));
+                Vec3 at = start.lerp(end, k / 13.0).add(FpeUtil.right(e).scale(k % 2 == 0 ? 2.25 : -2.25));
                 at = new Vec3(at.x, Math.max(e.getY(), t.getY()) + 14, at.z);
                 FpeUtil.projectile(e, Kind.ROCKET, at, new Vec3(0, -1.6, 0), e.dmg(1.3f));
             }
         }));
         // 11. canon Thavel claws: gloved claw rake (9) + rising backhand (17)
-        out.add(Ability.of("claw_swipe", 30, 40).range(0, 3.2).weight(4).tick((e, t, tk) -> {
+        out.add(Ability.of("claw_swipe", 30, 40).range(0, 4).weight(4).tick((e, t, tk) -> {
             if (tk == 6) e.dashForward(0.35, 0.02);
             if (tk == 9 || tk == 17) {
-                FpeUtil.hitCone(e, 3.0, 70, e.dmg(tk == 9 ? 1.0f : 1.2f), tk == 9 ? 0.5 : 0.9, tk == 9 ? 0.2 : 0.5);
+                FpeUtil.hitCone(e, 3.73, 70, e.dmg(tk == 9 ? 1.0f : 1.2f), tk == 9 ? 0.5 : 0.9, tk == 9 ? 0.2 : 0.5);
                 FpeFx f = FpeUtil.fx(e, FpeFx.Kind.ARC, e.position().add(0, tk == 9 ? 1.2 : 1.4, 0), 0, 6, 2.8f, 0).param(150).color(0xCCFF8A2A);
                 f.setYRot(e.getYRot());
                 f.setXRot(tk == 9 ? 8 : -55);
@@ -224,7 +224,7 @@ public class DangerThavel extends FpeEntity {
             }
         }));
         // 12. slam a smoke grenade, blind everyone close, spin-hop out of the cloud and lob a bomb back in
-        out.add(Ability.of("smoke_bomb", 40, 150).range(0, 6).weight(2).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("smoke_bomb", 40, 150).range(0, 7.5).weight(2).faceUntil(10).tick((e, t, tk) -> {
             if (tk == 10) {
                 Vec3 at = e.position().add(0, 0.3, 0);
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXTINGUISH_FIRE, 1.5f, 0.6f);
@@ -261,8 +261,8 @@ public class DangerThavel extends FpeEntity {
         }));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("headbutt", 26, 40).range(0, 2.8).weight(3).faceUntil(8).tick((e, t, tk) -> { if (tk == 11) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeCombat.cone(e, 2.8, 40)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.1f), 0.8, 0.25)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, 3)); } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.2f, 1.5f); } }));
-        out.add(com.fpe.entity.Ability.of("sweep_kick", 32, 50).range(0, 3.6).weight(3).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, e.position(), 3.6, 2, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(0.9f), 0.9, 0.35)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.arc(e, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.3, 0), 0, 180, 3.6*0.8, 10); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f); } }));
-        out.add(com.fpe.entity.Ability.of("knee_strike", 28, 40).range(0, 3).weight(3).faceUntil(9).tick((e, t, tk) -> { if (tk == 12) { com.fpe.entity.FpeUtil.hitCone(e, 3, 40, e.dmg(1.1f), 1.0, 0.5); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.9f); } }));
+        out.add(com.fpe.entity.Ability.of("headbutt", 26, 40).range(0, 3.5).weight(3).faceUntil(8).tick((e, t, tk) -> { if (tk == 11) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeCombat.cone(e, 3.48, 40)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.1f), 0.8, 0.25)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, 3)); } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.2f, 1.5f); } }));
+        out.add(com.fpe.entity.Ability.of("sweep_kick", 32, 50).range(0, 4.5).weight(3).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, e.position(), 3.6, 2, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(0.9f), 0.9, 0.35)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.arc(e, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.3, 0), 0, 180, 3.6*0.8, 10); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f); } }));
+        out.add(com.fpe.entity.Ability.of("knee_strike", 28, 40).range(0, 3.7).weight(3).faceUntil(9).tick((e, t, tk) -> { if (tk == 12) { com.fpe.entity.FpeUtil.hitCone(e, 3.73, 40, e.dmg(1.1f), 1.0, 0.5); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.9f); } }));
 }
 }

@@ -86,11 +86,11 @@ public class DangerAlice extends FpeEntity {
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         if (getVariant() != 1) return super.getDimensions(pose);
-        return getStance() == 1 ? EntityDimensions.scalable(4.06f, 3.61f) : EntityDimensions.scalable(2.48f, 5.87f);
+        return getStance() == 1 ? EntityDimensions.scalable(4.85f, 4.31f) : EntityDimensions.scalable(2.96f, 7.01f);
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions d) { return d.height * (d.height > 3 ? 0.84f : 0.86f); }
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions d) { return d.height * (d.height > 4 ? 0.84f : 0.86f); }
 
     @Override
     public boolean hurt(DamageSource s, float a) {
@@ -215,7 +215,7 @@ public class DangerAlice extends FpeEntity {
     }
     /** one back spike shoots out as a lance (i = 0..5: right/left, top to bottom) */
     private void spikeLance(LivingEntity t, int i, float dmg, double len) {
-        Vec3 from = position().add(0, 1.45 - (i / 2) * 0.2, 0).add(FpeUtil.right(this).scale(i % 2 == 0 ? 0.45 : -0.45));
+        Vec3 from = position().add(0, 1.73 - (i / 2) * 0.2, 0).add(FpeUtil.right(this).scale(i % 2 == 0 ? 0.54 : -0.54));
         Vec3 to = from.add(chest(t).subtract(from).normalize().scale(len));
         FpeUtil.hitLine(this, from, to, 0.6, dmg, 0.7, 0.2);
         line(ParticleTypes.SQUID_INK, from, to, 0.5);
@@ -232,17 +232,17 @@ public class DangerAlice extends FpeEntity {
 
         // ======================= PHASE 1 (human, back spikes) =======================
         // right spikes sweep, left spikes sweep, then all six stab forward with a lunge
-        out.add(p1("spike_lash", 38, 40).range(0, 4.2).weight(4).faceUntil(16).tick((e, t, tk) -> {
+        out.add(p1("spike_lash", 38, 40).range(0, 4.7).weight(4).faceUntil(16).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 11 || tk == 18) {
-                FpeCombat.cut(a, 3.8, 70, a.dmg(0.8f), 0.5, 0.15, 0, true);
-                FpeCombat.slashArc(a, 3.6f, 130, tk == 11 ? 18 : -18, 0, 1.3, 0xE0101016);
+                FpeCombat.cut(a, 4.24, 70, a.dmg(0.8f), 0.5, 0.15, 0, true);
+                FpeCombat.slashArc(a, 4.02f, 130, tk == 11 ? 18 : -18, 0, 1.55, 0xE0101016);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
             }
             if (tk == 25) a.dashForward(0.55, 0.05);
             if (tk == 27) {
-                FpeCombat.cut(a, 4.2, 35, a.dmg(1.4f), 1.0, 0.3, 60, true);
-                FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 2.5, 1.2), 14, 0.5, 0.3, 0.5, 0.05);
+                FpeCombat.cut(a, 4.69, 35, a.dmg(1.4f), 1.0, 0.3, 60, true);
+                FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 2.98, 1.43), 14, 0.5, 0.3, 0.5, 0.05);
                 a.sound(SoundEvents.TRIDENT_HIT, 1f, 0.7f);
             }
         }));
@@ -256,7 +256,7 @@ public class DangerAlice extends FpeEntity {
         out.add(p1("spike_impale", 42, 80).range(2, 10).weight(3).faceUntil(16).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 19) {
-                Vec3 s = a.position().add(0, 1.3, 0), b = s.add(FpeUtil.forward(a).scale(9));
+                Vec3 s = a.position().add(0, 1.55, 0), b = s.add(FpeUtil.forward(a).scale(10.75));
                 FpeUtil.hitLine(a, s, b, 1.2, a.dmg(1.9f), 1.4, 0.4);
                 for (int k = 1; k <= 9; k++) FpeUtil.particles(a, ParticleTypes.SQUID_INK, s.add(FpeUtil.forward(a).scale(k)), 6, 0.5, 0.4, 0.2, 0.05);
                 a.sound(SoundEvents.TRIDENT_HIT, 1.2f, 0.5f);
@@ -267,8 +267,8 @@ public class DangerAlice extends FpeEntity {
             DangerAlice a = (DangerAlice) e;
             if (tk == 9) FpeCombat.shadowStep(a, t);
             if (tk == 20) {
-                FpeCombat.cut(a, 3.4, 45, a.dmg(1.6f), 0.8, 0.3, 70, false);
-                FpeCombat.slashArc(a, 3.4f, 90, 80, 0, 1.0, 0xE0101016);
+                FpeCombat.cut(a, 3.8, 45, a.dmg(1.6f), 0.8, 0.3, 70, false);
+                FpeCombat.slashArc(a, 3.8f, 90, 80, 0, 1.19, 0xE0101016);
                 a.sound(SoundEvents.PLAYER_ATTACK_CRIT, 1f, 0.8f);
             }
         }));
@@ -289,23 +289,23 @@ public class DangerAlice extends FpeEntity {
         out.add(p1("bandage_snare", 44, 90).range(3, 9).weight(3).faceUntil(12).start((e, t, tk) -> ((DangerAlice) e).holding = false).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 12) {
-                Vec3 s = a.position().add(0, 1.3, 0), b = s.add(chest(t).subtract(s).normalize().scale(9));
+                Vec3 s = a.position().add(0, 1.55, 0), b = s.add(chest(t).subtract(s).normalize().scale(9));
                 a.line(ParticleTypes.WHITE_ASH, s, b, 0.3);
                 a.sound(SoundEvents.FISHING_BOBBER_THROW, 1.2f, 0.6f);
                 if (FpeUtil.hitLineVictims(a, s, b, 0.7, a.dmg(0.4f), 0, 0).contains(t) && t.distanceTo(a) < 10) a.holding = true;
             }
-            if (a.holding && tk > 12 && tk < 24) holdAt(t, FpeUtil.ahead(a, 1.4, 0.1));
+            if (a.holding && tk > 12 && tk < 24) holdAt(t, FpeUtil.ahead(a, 1.67, 0.1));
             if (tk == 25) {
                 a.holding = false;
-                if (FpeCombat.cut(a, 3.0, 50, a.dmg(1.4f), 1.2, 0.35, 60, true) > 0) a.sound(SoundEvents.TRIDENT_HIT, 1f, 0.6f);
-                FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 1.5, 1.2), 16, 0.4, 0.4, 0.4, 0.05);
+                if (FpeCombat.cut(a, 3.35, 50, a.dmg(1.4f), 1.2, 0.35, 60, true) > 0) a.sound(SoundEvents.TRIDENT_HIT, 1f, 0.6f);
+                FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 1.79, 1.43), 16, 0.4, 0.4, 0.4, 0.05);
             }
         }));
         // snaps the tips off her spikes and throws them like knives (two volleys)
         out.add(p1("shard_throw", 34, 50).range(4, 15).weight(3).faceUntil(22).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 13 || tk == 22) {
-                Vec3 from = a.position().add(0, 1.4, 0).add(FpeUtil.forward(a).scale(0.6));
+                Vec3 from = a.position().add(0, 1.67, 0).add(FpeUtil.forward(a).scale(0.72));
                 Vec3 v = FpeUtil.aim(from, t, 1.4, 0.3);
                 int n = tk == 13 ? 1 : 2;
                 for (int i = -n; i <= n; i++) FpeUtil.projectile(a, FpeProjectile.Kind.KNIFE, from, FpeCombat.rotY(v, i * (tk == 13 ? 8 : 5)), a.dmg(0.8f));
@@ -313,11 +313,11 @@ public class DangerAlice extends FpeEntity {
             }
         }));
         // spins with the spikes fanned out like blades: two full revolutions
-        out.add(p1("spike_whirl", 34, 70).range(0, 4.8).weight(3).faceUntil(8).tick((e, t, tk) -> {
+        out.add(p1("spike_whirl", 34, 70).range(0, 5.4).weight(3).faceUntil(8).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 14 || tk == 20) {
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 4.4, 2, 1)) { v.invulnerableTime = 0; FpeUtil.hit(a, v, a.dmg(0.9f), 1.0, 0.3); }
-                FpeCombat.slashArc(a, 4.2f, 360, 0, 0, 1.2, 0xE0101016);
+                FpeCombat.slashArc(a, 4.69f, 360, 0, 0, 1.43, 0xE0101016);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
             }
         }));
@@ -336,16 +336,16 @@ public class DangerAlice extends FpeEntity {
 
         // ======================= PHASE 2 (pitch-black monster) =======================
         // three huge claw rakes: right, left, both crashing down
-        out.add(p2("claw_rake", 40, 45).range(0, 6.5).weight(4).faceUntil(20).tick((e, t, tk) -> {
+        out.add(p2("claw_rake", 40, 45).range(0, 7.3).weight(4).faceUntil(20).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 12 || tk == 19) {
-                FpeCombat.cut(a, 6.0, 70, a.dmg(1.0f), 0.9, 0.25, 0, true);
-                FpeCombat.slashArc(a, 5.8f, 140, tk == 12 ? 35 : -35, 0, 2.2, 0xE0080808);
+                FpeCombat.cut(a, 6.7, 70, a.dmg(1.0f), 0.9, 0.25, 0, true);
+                FpeCombat.slashArc(a, 6.48f, 140, tk == 12 ? 35 : -35, 0, 2.63, 0xE0080808);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.5f);
             }
             if (tk == 28) {
-                FpeCombat.cut(a, 5.5, 45, a.dmg(1.4f), 1.2, 0.5, 60, true);
-                FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 3.5, 0.2), 30, 1, 0.2, 1, 0.1);
+                FpeCombat.cut(a, 6.14, 45, a.dmg(1.4f), 1.2, 0.5, 60, true);
+                FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 4.18, 0.2), 30, 1, 0.2, 1, 0.1);
                 a.sound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.4f, 0.6f);
             }
         }));
@@ -354,7 +354,7 @@ public class DangerAlice extends FpeEntity {
             DangerAlice a = (DangerAlice) e;
             if (tk == 6) a.sound(SoundEvents.WARDEN_ANGRY, 1.5f, 0.8f);
             if (tk == 22) {
-                Vec3 p = FpeUtil.ahead(a, 3.8, 0);
+                Vec3 p = FpeUtil.ahead(a, 4.54, 0);
                 FpeUtil.hitRadius(a, p, 3.2, a.dmg(1.8f), 1.2, 0.7);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 14, 7f, a.dmg(0.6f));
                 a.spikeRing(p, 2.6, 8, 3, 1.3f, 0);
@@ -365,7 +365,7 @@ public class DangerAlice extends FpeEntity {
         // claws plunge into the floor: three lanes of black spikes erupt toward the target
         out.add(p2("eruption", 50, 90).range(3, 16).weight(3).faceUntil(15).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
-            if (tk == 16) { a.sound(SoundEvents.GENERIC_EXPLODE, 1.6f, 0.5f); FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 2.5, 0.2), 40, 1.2, 0.2, 1.2, 0.15); }
+            if (tk == 16) { a.sound(SoundEvents.GENERIC_EXPLODE, 1.6f, 0.5f); FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 2.98, 0.2), 40, 1.2, 0.2, 1.2, 0.15); }
             if (tk >= 18 && tk < 36 && tk % 2 == 0) {
                 int i = (tk - 18) / 2;
                 Vec3 f = FpeUtil.forward(a), side = new Vec3(-f.z, 0, f.x);
@@ -393,10 +393,10 @@ public class DangerAlice extends FpeEntity {
         out.add(p2("wing_gust", 44, 100).range(0, 12).weight(2).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 16 || tk == 27) {
-                FpeUtil.hitCone(a, 12, 55, a.dmg(0.3f), 1.9, 0.4);
+                FpeUtil.hitCone(a, 13.4, 55, a.dmg(0.3f), 1.9, 0.4);
                 for (int i = 0; i < 6; i++) {
-                    Vec3 o = a.position().add(0, 1 + i * 0.7, 0).add(FpeUtil.right(a).scale((a.random.nextDouble() - 0.5) * 4));
-                    a.line(ParticleTypes.CLOUD, o, o.add(FpeUtil.forward(a).scale(9)), 1.0);
+                    Vec3 o = a.position().add(0, 1.19 + i * 0.7, 0).add(FpeUtil.right(a).scale((a.random.nextDouble() - 0.5) * 4));
+                    a.line(ParticleTypes.CLOUD, o, o.add(FpeUtil.forward(a).scale(10.75)), 1.0);
                 }
                 a.sound(SoundEvents.ENDER_DRAGON_FLAP, 2f, 1.1f);
             }
@@ -406,7 +406,7 @@ public class DangerAlice extends FpeEntity {
             DangerAlice a = (DangerAlice) e;
             if (tk == 6) a.sound(SoundEvents.WARDEN_SONIC_CHARGE, 2f, 1.3f);
             if (tk >= 14 && tk <= 32 && (tk - 14) % 3 == 0) {
-                Vec3 from = a.position().add(0, 4.2, 0).add(FpeUtil.forward(a).scale(1.0));
+                Vec3 from = a.position().add(0, 5.01, 0).add(FpeUtil.forward(a).scale(1.19));
                 Vec3 v = FpeUtil.aim(from, t, 0.55, 0.2).add((a.random.nextDouble() - 0.5) * 0.3, a.random.nextDouble() * 0.15, (a.random.nextDouble() - 0.5) * 0.3);
                 FpeUtil.projectile(a, FpeProjectile.Kind.SHADOW_ORB, from, v, a.dmg(0.5f));
                 a.sound(SoundEvents.EVOKER_CAST_SPELL, 1f, 0.7f);
@@ -421,18 +421,18 @@ public class DangerAlice extends FpeEntity {
             }
             if (!a.flag && tk >= 22 && (a.onGround() || tk == 34)) {
                 a.flag = true;
-                FpeUtil.hitRadius(a, a.position(), 4.5, a.dmg(1.6f), 1.6, 0.7);
+                FpeUtil.hitRadius(a, a.position(), 5.02, a.dmg(1.6f), 1.6, 0.7);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 14, 8f, a.dmg(0.5f));
                 a.spikeRing(a.position(), 3.2, 9, 3, 1.4f, 0);
                 a.sound(SoundEvents.GENERIC_EXPLODE, 2f, 0.6f);
             }
         }));
         // snatches the target with the right claw, squeezes twice and smashes it down
-        out.add(p2("grab_crush", 56, 120).grabAt(14).range(0, 6).weight(2).faceUntil(14).start((e, t, tk) -> ((DangerAlice) e).holding = false).tick((e, t, tk) -> {
+        out.add(p2("grab_crush", 56, 120).grabAt(14).range(0, 6.7).weight(2).faceUntil(14).start((e, t, tk) -> ((DangerAlice) e).holding = false).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
-            if (tk == 14 && FpeCombat.cone(a, 5.5, 45).contains(t) && FpeUtil.hit(a, t, a.dmg(0.6f), 0, 0)) { a.holding = true; a.sound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.5f, 0.7f); }
+            if (tk == 14 && FpeCombat.cone(a, 6.14, 45).contains(t) && FpeUtil.hit(a, t, a.dmg(0.6f), 0, 0)) { a.holding = true; a.sound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.5f, 0.7f); }
             if (!a.holding) return;
-            if (tk > 14 && tk < 44) holdAt(t, a.position().add(FpeUtil.forward(a).scale(2.6)).add(0, 1.5 + 2.0 * Math.min(1, (tk - 14) / 10.0), 0));
+            if (tk > 14 && tk < 44) holdAt(t, a.position().add(FpeUtil.forward(a).scale(3.1)).add(0, 1.5 + 2.0 * Math.min(1, (tk - 14) / 10.0), 0));
             if (tk == 24 || tk == 34) {
                 FpeUtil.hit(a, t, a.dmg(0.7f), 0, 0);
                 FpeUtil.particles(a, ParticleTypes.CRIT, chest(t), 15, 0.4, 0.4, 0.4, 0.2);
@@ -442,7 +442,7 @@ public class DangerAlice extends FpeEntity {
                 a.holding = false;
                 t.setDeltaMovement(0, -1.4, 0); t.hurtMarked = true;
                 FpeUtil.hit(a, t, a.dmg(1.3f), 1.2, 0.3);
-                Vec3 p = FpeUtil.ahead(a, 2.6, 0);
+                Vec3 p = FpeUtil.ahead(a, 3.1, 0);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 10, 5f, a.dmg(0.4f));
                 a.sound(SoundEvents.GENERIC_EXPLODE, 1.5f, 0.7f);
             }
@@ -453,8 +453,8 @@ public class DangerAlice extends FpeEntity {
             if (tk == 6) a.sound(SoundEvents.WARDEN_ATTACK_IMPACT, 1.2f, 0.5f);
             if (tk == 15 || tk == 22) {
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 6.5, 3, 1)) { v.invulnerableTime = 0; FpeUtil.hit(a, v, a.dmg(1.0f), 1.6, 0.4); }
-                FpeCombat.slashArc(a, 6.4f, 360, 0, 0, 1.8, 0xE0080808);
-                FpeUtil.arc(a, ParticleTypes.SQUID_INK, a.position().add(0, 0.8, 0), 0, 180, 6, 36);
+                FpeCombat.slashArc(a, 7.14f, 360, 0, 0, 2.15, 0xE0080808);
+                FpeUtil.arc(a, ParticleTypes.SQUID_INK, a.position().add(0, 0.96, 0), 0, 180, 6, 36);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.45f);
             }
         }));
@@ -478,7 +478,7 @@ public class DangerAlice extends FpeEntity {
             if (tk == 38) a.spikeRing(a.position(), 6.0, 16, 3, 1.8f, 0.5f);
             if (tk == 44) a.spikeRing(a.position(), 8.5, 22, 3, 2.1f, 0.25f);
             if (tk >= 50 && tk <= 60 && tk % 2 == 0) {
-                Vec3 from = a.position().add(0, 4.4, 0).add(FpeUtil.right(a).scale(((tk / 2) % 2 == 0 ? 1.4 : -1.4)));
+                Vec3 from = a.position().add(0, 5.25, 0).add(FpeUtil.right(a).scale(((tk / 2) % 2 == 0 ? 1.4 : -1.4)));
                 Vec3 to = from.add(chest(t).subtract(from).normalize().scale(14));
                 FpeUtil.hitLine(a, from, to, 0.7, a.dmg(0.6f), 0.5, 0.1);
                 a.line(ParticleTypes.SQUID_INK, from, to, 0.5);
@@ -493,7 +493,7 @@ public class DangerAlice extends FpeEntity {
             if (tk == 2) a.sound(SoundEvents.WARDEN_ANGRY, 2f, 0.7f);
             if (tk == 14) {
                 a.switchStance(1);
-                Vec3 p = FpeUtil.ahead(a, 2.4, 0);
+                Vec3 p = FpeUtil.ahead(a, 2.87, 0);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 10, 4.5f, a.dmg(0.4f));
                 FpeUtil.hitRadius(a, p, 2.6, a.dmg(0.6f), 0.9, 0.4);
                 FpeUtil.particles(a, ParticleTypes.SQUID_INK, p, 30, 1.4, 0.2, 1.4, 0.15);
@@ -507,7 +507,7 @@ public class DangerAlice extends FpeEntity {
             if (tk == 10) {
                 a.switchStance(0);
                 a.sound(SoundEvents.WARDEN_ROAR, 2f, 0.9f);
-                FpeUtil.hitRadius(a, a.position(), 3.8, a.dmg(0.4f), 1.6, 0.4);
+                FpeUtil.hitRadius(a, a.position(), 4.24, a.dmg(0.4f), 1.6, 0.4);
                 FpeUtil.particles(a, ParticleTypes.LARGE_SMOKE, a.position(), 20, 1.6, 0.2, 1.6, 0.05);
             }
         }));
@@ -515,22 +515,22 @@ public class DangerAlice extends FpeEntity {
         out.add(q2("quad_charge", 52, 90).range(6, 22).weight(3).closer().faceUntil(13).start((e, t, tk) -> { ((DangerAlice) e).hitIds.clear(); ((DangerAlice) e).flag = false; }).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 3) a.sound(SoundEvents.WARDEN_ROAR, 2f, 1.2f);
-            if (tk == 6 || tk == 9) { FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 2.2, 0.1), 8, 0.5, 0.1, 0.5, 0.05); a.sound(SoundEvents.WARDEN_STEP, 1.5f, 0.8f); }
+            if (tk == 6 || tk == 9) { FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 2.63, 0.1), 8, 0.5, 0.1, 0.5, 0.05); a.sound(SoundEvents.WARDEN_STEP, 1.5f, 0.8f); }
             if (tk >= 13 && tk <= 33 && !a.flag) {
                 Vec3 f = FpeUtil.forward(a);
                 a.setDeltaMovement(f.x * 1.05, a.getDeltaMovement().y, f.z * 1.05);
                 a.hasImpulse = true;
                 FpeUtil.particles(a, ParticleTypes.SQUID_INK, a.position().add(0, 0.4, 0), 4, 1.2, 0.2, 1.2, 0.02);
                 if (tk % 3 == 0) a.sound(SoundEvents.SPIDER_STEP, 2f, 0.5f);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(a, FpeUtil.ahead(a, 2.0, 0), 2.4, 3, 1)) {
+                for (LivingEntity v : FpeUtil.enemiesInRadius(a, FpeUtil.ahead(a, 2.39, 0), 2.4, 3, 1)) {
                     if (a.hitIds.add(v.getId())) { FpeUtil.hit(a, v, a.dmg(1.1f), 1.8, 0.55); a.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.5f, 0.5f); }
                 }
-                if (a.horizontalCollision && tk > 15) { a.flag = true; a.sound(SoundEvents.GENERIC_EXPLODE, 1.5f, 0.7f); FpeUtil.particles(a, ParticleTypes.EXPLOSION, FpeUtil.ahead(a, 2.2, 1.2), 3, 0.6, 0.6, 0.6, 0); }
+                if (a.horizontalCollision && tk > 15) { a.flag = true; a.sound(SoundEvents.GENERIC_EXPLODE, 1.5f, 0.7f); FpeUtil.particles(a, ParticleTypes.EXPLOSION, FpeUtil.ahead(a, 2.63, 1.43), 3, 0.6, 0.6, 0.6, 0); }
             }
             if (tk == 34) a.setDeltaMovement(a.getDeltaMovement().scale(0.2));
             if (tk == 37) {
-                FpeUtil.hitCone(a, 4.6, 70, a.dmg(1.3f), 0.8, 1.1);
-                FpeCombat.slashArc(a, 4.4f, 120, -70, 0, 1.6, 0xEE080808);
+                FpeUtil.hitCone(a, 5.14, 70, a.dmg(1.3f), 0.8, 1.1);
+                FpeCombat.slashArc(a, 4.91f, 120, -70, 0, 1.91, 0xEE080808);
                 a.sound(SoundEvents.WARDEN_ATTACK_IMPACT, 2f, 0.7f);
             }
         }));
@@ -541,7 +541,7 @@ public class DangerAlice extends FpeEntity {
             if (tk == 13) { a.dashToward(t.position(), Math.max(0.5, Math.min(1.5, a.distanceTo(t) / 8.0)), 0.55); a.sound(SoundEvents.ENDER_DRAGON_FLAP, 2f, 1.2f); }
             if (!a.flag && tk >= 21 && (a.onGround() || tk == 27)) {
                 a.flag = true;
-                Vec3 p = FpeUtil.ahead(a, 1.8, 0);
+                Vec3 p = FpeUtil.ahead(a, 2.15, 0);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, p, 3.4, 3, 1)) {
                     FpeUtil.hit(a, v, a.dmg(1.6f), 0.5, 0.2);
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 3));
@@ -552,21 +552,21 @@ public class DangerAlice extends FpeEntity {
                 a.sound(SoundEvents.GENERIC_EXPLODE, 2f, 0.6f);
             }
             if (tk == 28 && a.flag) {
-                for (LivingEntity v : FpeUtil.enemiesInRadius(a, FpeUtil.ahead(a, 2.0, 1.0), 2.4, 3, 2)) { v.invulnerableTime = 0; FpeUtil.hit(a, v, a.dmg(0.6f), 0, 0); }
+                for (LivingEntity v : FpeUtil.enemiesInRadius(a, FpeUtil.ahead(a, 2.39, 1.19), 2.4, 3, 2)) { v.invulnerableTime = 0; FpeUtil.hit(a, v, a.dmg(0.6f), 0, 0); }
                 a.sound(SoundEvents.PHANTOM_BITE, 1.6f, 0.5f);
             }
         }));
         // rears half up: right rake, left rake, then both claws hammer the floor
-        out.add(q2("quad_rake", 40, 50).range(0, 6.5).weight(4).faceUntil(18).tick((e, t, tk) -> {
+        out.add(q2("quad_rake", 40, 50).range(0, 7.3).weight(4).faceUntil(18).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 4) a.sound(SoundEvents.WARDEN_ANGRY, 1.5f, 0.9f);
             if (tk == 12 || tk == 20) {
-                FpeCombat.cut(a, 5.5, 80, a.dmg(1.05f), 0.5, 0.25, 0, true);
-                FpeCombat.slashArc(a, 5.2f, 150, tk == 12 ? 50 : -50, 0, 1.6, 0xEE080808);
+                FpeCombat.cut(a, 6.14, 80, a.dmg(1.05f), 0.5, 0.25, 0, true);
+                FpeCombat.slashArc(a, 5.81f, 150, tk == 12 ? 50 : -50, 0, 1.91, 0xEE080808);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.5f);
             }
             if (tk == 28) {
-                Vec3 p = FpeUtil.ahead(a, 3.0, 0);
+                Vec3 p = FpeUtil.ahead(a, 3.58, 0);
                 FpeUtil.hitRadius(a, p, 3.0, a.dmg(1.3f), 1.3, 0.5);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 10, 5f, a.dmg(0.4f));
                 FpeUtil.particles(a, ParticleTypes.SQUID_INK, p, 25, 1.2, 0.2, 1.2, 0.15);
@@ -582,7 +582,7 @@ public class DangerAlice extends FpeEntity {
                     FpeUtil.hit(a, v, a.dmg(1.2f), 2.4, 0.5);
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
                 }
-                FpeCombat.slashArc(a, 7.2f, 360, 0, 0, 0.7, 0xEE08080B);
+                FpeCombat.slashArc(a, 8.04f, 360, 0, 0, 0.84, 0xEE08080B);
                 FpeUtil.arc(a, ParticleTypes.SQUID_INK, a.position().add(0, 0.4, 0), 0, 180, 6.5, 44);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.4f);
             }
@@ -592,7 +592,7 @@ public class DangerAlice extends FpeEntity {
             DangerAlice a = (DangerAlice) e;
             if (tk == 6) a.sound(SoundEvents.SCULK_SHRIEKER_SHRIEK, 2.5f, 0.6f);
             if (tk == 18) {
-                Vec3 p0 = FpeUtil.ahead(a, 2.6, 0);
+                Vec3 p0 = FpeUtil.ahead(a, 3.1, 0);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p0.x, a.groundY(p0.x, p0.z, a.getY()) + 0.1, p0.z), 0, 12, 6f, a.dmg(0.5f));
                 FpeUtil.particles(a, ParticleTypes.SQUID_INK, p0, 50, 1.6, 0.3, 1.6, 0.25);
                 a.sound(SoundEvents.GENERIC_EXPLODE, 2.5f, 0.5f);
@@ -612,15 +612,15 @@ public class DangerAlice extends FpeEntity {
                 for (int i = 0; i < 4; i++) { double ang = Math.PI * 0.5 * i + 0.4; a.spike(c.x + Math.cos(ang) * 2, c.z + Math.sin(ang) * 2, c.y, 8, 26, a.dmg(0.7f), 1.5f); }
                 a.sound(SoundEvents.EVOKER_FANGS_ATTACK, 2f, 0.5f);
             }
-            if (tk == 40) { FpeUtil.hitRadius(a, FpeUtil.ahead(a, 2.4, 0), 4.0, a.dmg(0.9f), 1.5, 0.6); a.sound(SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f); }
+            if (tk == 40) { FpeUtil.hitRadius(a, FpeUtil.ahead(a, 2.87, 0), 4.0, a.dmg(0.9f), 1.5, 0.6); a.sound(SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f); }
         }));
         // the grin splits wide: lunging bite that withers, shakes the victim and flings it aside
-        out.add(q2("quad_bite", 32, 45).range(0, 5.5).weight(4).faceUntil(10).tick((e, t, tk) -> {
+        out.add(q2("quad_bite", 32, 45).range(0, 6.1).weight(4).faceUntil(10).tick((e, t, tk) -> {
             DangerAlice a = (DangerAlice) e;
             if (tk == 3) a.sound(SoundEvents.WARDEN_SNIFF, 2f, 0.8f);
             if (tk == 9) a.dashForward(0.7, 0.05);
             if (tk == 11) {
-                for (LivingEntity v : FpeUtil.enemiesInRadius(a, FpeUtil.ahead(a, 2.2, 1.6), 2.6, 3, 2)) {
+                for (LivingEntity v : FpeUtil.enemiesInRadius(a, FpeUtil.ahead(a, 2.63, 1.91), 2.6, 3, 2)) {
                     FpeUtil.hit(a, v, a.dmg(1.6f), 0.2, 0.1);
                     v.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1));
                 }
@@ -628,8 +628,8 @@ public class DangerAlice extends FpeEntity {
                 a.sound(SoundEvents.PHANTOM_BITE, 2f, 0.6f);
             }
             if (tk == 18) {
-                FpeUtil.hitCone(a, 4.4, 60, a.dmg(0.7f), 1.7, 0.6);
-                FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 2.4, 1.6), 20, 0.6, 0.6, 0.6, 0.2);
+                FpeUtil.hitCone(a, 4.91, 60, a.dmg(0.7f), 1.7, 0.6);
+                FpeUtil.particles(a, ParticleTypes.SQUID_INK, FpeUtil.ahead(a, 2.87, 1.91), 20, 0.6, 0.6, 0.6, 0.2);
                 a.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2f, 0.5f);
             }
         }));
@@ -638,7 +638,7 @@ public class DangerAlice extends FpeEntity {
             DangerAlice a = (DangerAlice) e;
             if (tk == 6) a.sound(SoundEvents.CAT_HISS, 2.5f, 0.5f);
             if (tk == 18 || tk == 24 || tk == 30) {
-                Vec3 from = a.position().add(0, 2.6, 0).add(FpeUtil.forward(a).scale(0.4));
+                Vec3 from = a.position().add(0, 3.1, 0).add(FpeUtil.forward(a).scale(0.48));
                 Vec3 aim = FpeUtil.aim(from, t, 1.2, 0.4);
                 for (int i = -2; i <= 2; i++)
                     FpeUtil.projectile(a, FpeProjectile.Kind.KNIFE, from.add(FpeUtil.right(a).scale(i * 0.5)), FpeCombat.rotY(aim, i * 12 + (tk == 24 ? 6 : 0)), a.dmg(0.55f));
@@ -652,7 +652,7 @@ public class DangerAlice extends FpeEntity {
             if (tk == 3) { a.sound(SoundEvents.WARDEN_ROAR, 3f, 0.7f); a.sound(SoundEvents.SCULK_SHRIEKER_SHRIEK, 2f, 0.5f); }
             if (tk == 10 || tk == 22 || tk == 34) a.dashToward(t.position(), Math.max(0.5, Math.min(1.2, a.distanceTo(t) / 6.0)), 0.3);
             if (tk == 16 || tk == 28 || tk == 40) {
-                Vec3 p = FpeUtil.ahead(a, 2.0, 0);
+                Vec3 p = FpeUtil.ahead(a, 2.39, 0);
                 FpeUtil.hitRadius(a, p, 3.6, a.dmg(1.0f), 1.0, 0.45);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 10, 5.5f, a.dmg(0.4f));
                 Vec3 d = FpeUtil.forward(a);
@@ -661,7 +661,7 @@ public class DangerAlice extends FpeEntity {
                 a.sound(SoundEvents.GENERIC_EXPLODE, 1.2f, 0.8f);
             }
             if (tk == 52) {
-                Vec3 p = FpeUtil.ahead(a, 3.2, 0);
+                Vec3 p = FpeUtil.ahead(a, 3.82, 0);
                 FpeUtil.hitRadius(a, p, 4.8, a.dmg(2.0f), 1.8, 0.7);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 16, 11f, a.dmg(0.7f));
                 a.spikeRing(p, 4.0, 12, 3, 1.8f, 0);
@@ -672,7 +672,7 @@ public class DangerAlice extends FpeEntity {
         }));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("pommel_strike", 28, 35).range(0, 3.2).weight(3).when(e -> e.getVariant() == 0).faceUntil(8).tick((e, t, tk) -> { if (tk == 11) { com.fpe.entity.FpeUtil.hitCone(e, 3.2, 35, e.dmg(1.0f), 0.8, 0.2); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 1.1f); } }));
-        out.add(com.fpe.entity.Ability.of("spin_kick", 32, 50).range(0, 3.6).weight(3).when(e -> e.getVariant() == 0).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, e.position(), 3.6, 2, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(0.9f), 0.9, 0.35)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.arc(e, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.3, 0), 0, 180, 3.6*0.8, 10); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f); } }));
+        out.add(com.fpe.entity.Ability.of("pommel_strike", 28, 35).range(0, 3.6).weight(3).when(e -> e.getVariant() == 0).faceUntil(8).tick((e, t, tk) -> { if (tk == 11) { com.fpe.entity.FpeUtil.hitCone(e, 3.57, 35, e.dmg(1.0f), 0.8, 0.2); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 1.1f); } }));
+        out.add(com.fpe.entity.Ability.of("spin_kick", 32, 50).range(0, 4).weight(3).when(e -> e.getVariant() == 0).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, e.position(), 3.6, 2, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(0.9f), 0.9, 0.35)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.arc(e, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.3, 0), 0, 180, 3.6*0.8, 10); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f); } }));
 }
 }

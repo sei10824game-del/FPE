@@ -93,7 +93,7 @@ final class NormalAliceTactics {
     }
     private void whirl(FpeEntity e,LivingEntity t,int k) {
         if(!valid(e,t))return;
-        if(k<24 && k%4==0)mark(e,e.position().add(FpeUtil.right(e).scale(2)).add(0,3,0));
+        if(k<24 && k%4==0)mark(e,e.position().add(FpeUtil.right(e).scale(2.39)).add(0,3,0));
         if(k==24 && contact(e,t,1.2))caught=FpeUtil.hit(e,t,4,0,0);
         if(!caught)return;
         if(!e.hasLineOfSight(t) || e.distanceToSqr(t)>100){caught=false;return;}

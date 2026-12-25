@@ -99,7 +99,7 @@ public class DanielBarrel extends FpeEntity {
         Vec3 c = position();
         setDeltaMovement(0, getDeltaMovement().y, 0);
         if (t < T_FLIP) {
-            Vec3 arm = c.add(0, 2.8, 0).subtract(FpeUtil.right(this).scale(0.65));
+            Vec3 arm = c.add(0, 2.8, 0).subtract(FpeUtil.right(this).scale(0.78));
             if (t % 2 == 0) FpeUtil.particles(this, ParticleTypes.ELECTRIC_SPARK, arm, 4 + t / 10, 0.3, 0.5, 0.3, 0.2);
             if (t % 5 == 0) FpeUtil.particles(this, ParticleTypes.SMOKE, c.add(0, 2.2, 0), 6, 0.4, 0.6, 0.4, 0.02);
             if (t % 20 == 0) sound(SoundEvents.BEACON_AMBIENT, 2f, 0.6f + t / 120f);
@@ -157,9 +157,10 @@ public class DanielBarrel extends FpeEntity {
 
     /** muzzle of the weapon arm (LEFT arm) when it is levelled at the target */
     private Vec3 muzzle() {
-        double reach = getVariant() == 1 ? 3.0 : 3.75;
-        return position().add(0, 4.0, 0).subtract(FpeUtil.right(this).scale(0.6)).add(FpeUtil.forward(this).scale(reach));
+        double reach = getVariant() == 1 ? 3.6 : 4.5, lean = Math.toRadians(stoop()), cos = Math.cos(lean), sin = Math.sin(lean);
+        return position().add(0, 3.37 + 1.41 * cos - reach * sin, 0).subtract(FpeUtil.right(this).scale(0.72)).add(FpeUtil.forward(this).scale(reach * cos + 1.41 * sin));
     }
+    @Override public float stoop() { return net.minecraft.util.Mth.clamp(getXRot(), 0, 40) * 0.8f; }
 
     private void arcFx(double up, float radius, float sweep, float tilt, int color) {
         FpeFx f = FpeUtil.fx(this, FpeFx.Kind.ARC, position().add(0, up, 0), 0, 8, radius, 0).param(sweep).color(color);
@@ -200,7 +201,7 @@ public class DanielBarrel extends FpeEntity {
     }
     /** tail strike: a lash from the hips toward the target */
     private boolean tailLine(LivingEntity t, double len, double radius, float dmg, double knock, double up) {
-        Vec3 from = position().add(0, 4.5, 0).add(FpeUtil.right(this).scale(0.85)); // tail comes over the right shoulder
+        Vec3 from = position().add(0, 5.37, 0).add(FpeUtil.right(this).scale(1.01)); // tail comes over the right shoulder
         Vec3 to = from.add(chest(t).subtract(from).normalize().scale(len));
         lineParticles(ParticleTypes.SQUID_INK, from, to, 0.45);
         sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.6f);
@@ -224,12 +225,12 @@ public class DanielBarrel extends FpeEntity {
             }
         }));
         // 2. horizontal rifle-butt swing
-        out.add(p1("rifle_bash", 28, 35).range(0, 5.6).weight(3).faceUntil(9).tick((e, t, tk) -> {
+        out.add(p1("rifle_bash", 28, 35).range(0, 6.3).weight(3).faceUntil(9).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 6) a.sound(SoundEvents.ARMOR_EQUIP_IRON, 1f, 0.6f);
             if (tk == 11) {
-                if (FpeUtil.hitCone(a, 5.0, 80, a.dmg(1.25f), 1.2, 0.35) > 0) a.sound(SoundEvents.ANVIL_LAND, 0.6f, 1.6f);
-                a.arcFx(2.4, 5.2f, 150, 10, 0xCC3A3A44);
+                if (FpeUtil.hitCone(a, 5.58, 80, a.dmg(1.25f), 1.2, 0.35) > 0) a.sound(SoundEvents.ANVIL_LAND, 0.6f, 1.6f);
+                a.arcFx(2.87, 5.81f, 150, 10, 0xCC3A3A44);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
             }
         }));
@@ -244,7 +245,7 @@ public class DanielBarrel extends FpeEntity {
             }
         }));
         // 4. vampire lunge: fangs sink in, drains health, shoves the victim off
-        out.add(p1("fang_bite", 32, 80).range(0, 6.0).weight(2).faceUntil(8).start((e, t, tk) -> ((DanielBarrel) e).holding = false).tick((e, t, tk) -> {
+        out.add(p1("fang_bite", 32, 80).range(0, 6.7).weight(2).faceUntil(8).start((e, t, tk) -> ((DanielBarrel) e).holding = false).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 7) a.dashToward(t.position(), 0.75, 0.1);
             if (tk == 12 && a.inFront(t, 3.2, 55) && FpeUtil.hit(a, t, a.dmg(0.8f), 0, 0)) {
@@ -253,7 +254,7 @@ public class DanielBarrel extends FpeEntity {
                 FpeUtil.particles(a, ParticleTypes.DAMAGE_INDICATOR, chest(t), 6, 0.3, 0.3, 0.3, 0.1);
             }
             if (!a.holding) return;
-            if (tk > 12 && tk < 24) holdAt(t, FpeUtil.ahead(a, 2.1, 1.8));
+            if (tk > 12 && tk < 24) holdAt(t, FpeUtil.ahead(a, 2.51, 2.15));
             if (tk == 18) {
                 FpeUtil.hit(a, t, a.dmg(0.4f), 0, 0); a.heal(a.dmg(0.5f));
                 FpeUtil.particles(a, RED, chest(t), 12, 0.3, 0.3, 0.3, 0.05);
@@ -265,10 +266,10 @@ public class DanielBarrel extends FpeEntity {
         out.add(p1("wing_dash", 30, 60).range(5, 13).weight(2).faceUntil(7).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 7) { a.dashToward(t.position(), 1.4, 0.12); a.sound(SoundEvents.PHANTOM_SWOOP, 1.2f, 1.2f); }
-            if (tk > 7 && tk < 13) FpeUtil.particles(a, ParticleTypes.SQUID_INK, a.position().add(0, 2.2, 0), 3, 0.4, 0.8, 0.2, 0.01);
+            if (tk > 7 && tk < 13) FpeUtil.particles(a, ParticleTypes.SQUID_INK, a.position().add(0, 2.63, 0), 3, 0.4, 0.8, 0.2, 0.01);
             if (tk == 11) {
-                FpeUtil.hitCone(a, 4.4, 70, a.dmg(1.1f), 0.8, 0.25);
-                a.arcFx(2.6, 4.6f, 130, -30, 0xDD1A1720);
+                FpeUtil.hitCone(a, 4.91, 70, a.dmg(1.1f), 0.8, 0.25);
+                a.arcFx(3.1, 5.14f, 130, -30, 0xDD1A1720);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.3f);
             }
             if (tk == 14) a.setDeltaMovement(a.getDeltaMovement().scale(0.2));
@@ -306,7 +307,7 @@ public class DanielBarrel extends FpeEntity {
             if (tk == 10) a.sound(SoundEvents.BAT_TAKEOFF, 2f, 0.7f);
             if (tk == 14 || tk == 17 || tk == 20 || tk == 23) {
                 int i = (tk - 14) / 3;
-                Vec3 from = a.position().add(0, 4.3, 0).add(FpeUtil.right(a).scale(i % 2 == 0 ? 2.4 : -2.4)).subtract(FpeUtil.forward(a).scale(0.65));
+                Vec3 from = a.position().add(0, 5.13, 0).add(FpeUtil.right(a).scale(i % 2 == 0 ? 2.87 : -2.87)).subtract(FpeUtil.forward(a).scale(0.78));
                 FpeUtil.projectile(a, FpeProjectile.Kind.SHADOW_ORB, from, FpeUtil.aim(from, t, 0.6, 0.2).add(0, 0.12, 0), a.dmg(0.55f));
                 FpeUtil.particles(a, ParticleTypes.SQUID_INK, from, 8, 0.3, 0.3, 0.3, 0.05);
                 a.sound(SoundEvents.BAT_AMBIENT, 1.4f, 0.8f + i * 0.1f);
@@ -333,8 +334,8 @@ public class DanielBarrel extends FpeEntity {
             if (tk == 14) {
                 a.sound(SoundEvents.BAT_HURT, 3f, 0.4f);
                 a.sound(SoundEvents.VEX_CHARGE, 2f, 0.6f);
-                FpeUtil.particles(a, ParticleTypes.SONIC_BOOM, a.position().add(0, 3.9, 0), 1, 0, 0, 0, 0);
-                for (int r = 2; r <= 8; r += 2) FpeUtil.arc(a, ParticleTypes.NOTE, a.position().add(0, 1.4, 0), 0, 180, r, 8 + r * 3);
+                FpeUtil.particles(a, ParticleTypes.SONIC_BOOM, a.position().add(0, 4.66, 0), 1, 0, 0, 0, 0);
+                for (int r = 2; r <= 8; r += 2) FpeUtil.arc(a, ParticleTypes.NOTE, a.position().add(0, 1.67, 0), 0, 180, r, 8 + r * 3);
                 FpeUtil.hitRadius(a, a.position(), 7.5, a.dmg(0.5f), 1.8, 0.5);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 9, 3, 1)) {
                     v.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
@@ -389,7 +390,7 @@ public class DanielBarrel extends FpeEntity {
         out.add(p2("rocket_salvo", 46, 120).range(7, 24).weight(2).faceUntil(28).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk >= 14 && tk <= 29 && (tk - 14) % 3 == 0) {
-                Vec3 from = a.position().add(0, 5.2, 0).subtract(FpeUtil.right(a).scale(0.85));
+                Vec3 from = a.position().add(0, 6.21, 0).subtract(FpeUtil.right(a).scale(1.01));
                 Vec3 to = t.position().add((a.random.nextDouble() - 0.5) * 4, 0.5, (a.random.nextDouble() - 0.5) * 4);
                 Vec3 v = to.subtract(from).normalize().scale(0.9).add(0, 0.12, 0);
                 FpeUtil.projectile(a, FpeProjectile.Kind.ROCKET, from, v, a.dmg(0.8f));
@@ -401,7 +402,7 @@ public class DanielBarrel extends FpeEntity {
         out.add(p2("tail_pierce", 32, 40).range(1.5, 8.5).weight(3).faceUntil(19).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 12 || tk == 20) {
-                Vec3 from = a.position().add(0, 4.5, 0).add(FpeUtil.right(a).scale(0.85));
+                Vec3 from = a.position().add(0, 5.37, 0).add(FpeUtil.right(a).scale(1.01));
                 Vec3 to = from.add(chest(t).subtract(from).normalize().scale(9.3));
                 FpeUtil.hitLine(a, from, to, 0.8, a.dmg(0.95f), 0.5, 0.1);
                 a.lineParticles(ParticleTypes.SQUID_INK, from, to, 0.5);
@@ -409,13 +410,13 @@ public class DanielBarrel extends FpeEntity {
             }
         }));
         // 5. spinning tail sweep around him
-        out.add(p2("tail_spin", 32, 60).range(0, 6.2).weight(3).tick((e, t, tk) -> {
+        out.add(p2("tail_spin", 32, 60).range(0, 6.9).weight(3).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 11) a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.6f);
             if (tk == 14) {
                 FpeUtil.hitRadius(a, a.position(), 6.4, a.dmg(1.15f), 1.6, 0.4);
-                a.arcFx(1.4, 6.4f, 360, 0, 0xEE141218);
-                FpeUtil.arc(a, ParticleTypes.SQUID_INK, a.position().add(0, 1.4, 0), 0, 180, 6.0, 40);
+                a.arcFx(1.67, 7.14f, 360, 0, 0xEE141218);
+                FpeUtil.arc(a, ParticleTypes.SQUID_INK, a.position().add(0, 1.67, 0), 0, 180, 6.0, 40);
             }
         }));
         // 6. overhead tech-arm slam with shockwave
@@ -423,7 +424,7 @@ public class DanielBarrel extends FpeEntity {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 8) a.sound(SoundEvents.PISTON_EXTEND, 1.2f, 0.5f);
             if (tk == 18) {
-                Vec3 p = FpeUtil.ahead(a, 3.6, 0);
+                Vec3 p = FpeUtil.ahead(a, 4.3, 0);
                 FpeUtil.hitRadius(a, p, 3.6, a.dmg(1.7f), 1.2, 0.6);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 12, 7f, a.dmg(0.6f));
                 FpeUtil.particles(a, ParticleTypes.EXPLOSION, p, 2, 0.6, 0.1, 0.6, 0);
@@ -436,18 +437,18 @@ public class DanielBarrel extends FpeEntity {
         out.add(p2("jet_dash", 34, 60).range(5, 15).weight(2).faceUntil(8).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 8) { a.dashToward(t.position(), 1.5, 0.1); a.sound(SoundEvents.FIRECHARGE_USE, 1.2f, 0.6f); }
-            if (tk > 8 && tk < 14) FpeUtil.particles(a, ParticleTypes.FLAME, a.position().add(0, 3.4, 0).subtract(FpeUtil.forward(a).scale(1.3)), 3, 0.3, 0.2, 0.3, 0.02);
-            if (tk == 12) { FpeUtil.hitCone(a, 4.4, 60, a.dmg(0.9f), 0.2, 0.1); a.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.7f); }
+            if (tk > 8 && tk < 14) FpeUtil.particles(a, ParticleTypes.FLAME, a.position().add(0, 4.06, 0).subtract(FpeUtil.forward(a).scale(1.55)), 3, 0.3, 0.2, 0.3, 0.02);
+            if (tk == 12) { FpeUtil.hitCone(a, 4.91, 60, a.dmg(0.9f), 0.2, 0.1); a.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.7f); }
             if (tk == 14) a.setDeltaMovement(a.getDeltaMovement().scale(0.2));
             if (tk == 20) {
-                if (FpeUtil.hitCone(a, 4.6, 60, a.dmg(1.2f), 0.4, 1.1) > 0) a.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.6f);
-                a.arcFx(2.4, 4.8f, 120, -80, 0xEEFF6070);
+                if (FpeUtil.hitCone(a, 5.14, 60, a.dmg(1.2f), 0.4, 1.1) > 0) a.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.6f);
+                a.arcFx(2.87, 5.36f, 120, -80, 0xEEFF6070);
             }
         }));
         // 8. goggle laser: charges, then a tracking beam sweeps the target
         out.add(p2("goggle_laser", 62, 120).range(6, 24).weight(2).faceUntil(30).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
-            Vec3 eye = a.getEyePosition().add(FpeUtil.forward(a).scale(0.85));
+            Vec3 eye = a.getEyePosition().add(FpeUtil.forward(a).scale(1.01));
             if (tk < 30) {
                 if (tk % 2 == 0) FpeUtil.particles(a, RED, eye, 3, 0.4, 0.4, 0.4, 0.02);
                 if (tk == 4) a.sound(SoundEvents.BEACON_POWER_SELECT, 2f, 1.4f);
@@ -470,11 +471,11 @@ public class DanielBarrel extends FpeEntity {
         out.add(p2("emp_pulse", 36, 110).range(0, 8.5).weight(2).blind().tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 4) a.sound(SoundEvents.BEACON_ACTIVATE, 2f, 0.6f);
-            if (tk > 4 && tk < 16 && tk % 2 == 0) FpeUtil.particles(a, PINK, a.position().add(0, 3.4, 0), 6, 0.3, 0.3, 0.3, 0.05);
+            if (tk > 4 && tk < 16 && tk % 2 == 0) FpeUtil.particles(a, PINK, a.position().add(0, 4.06, 0), 6, 0.3, 0.3, 0.3, 0.05);
             if (tk == 16) {
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 14, 9.5f, a.dmg(0.5f));
                 FpeUtil.hitRadius(a, a.position(), 7.5, a.dmg(0.8f), 1.8, 0.5);
-                FpeUtil.particles(a, ParticleTypes.ELECTRIC_SPARK, a.position().add(0, 3.0, 0), 60, 2.5, 2, 2.5, 0.4);
+                FpeUtil.particles(a, ParticleTypes.ELECTRIC_SPARK, a.position().add(0, 3.58, 0), 60, 2.5, 2, 2.5, 0.4);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 9.5, 3, 1)) {
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
                     v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
@@ -487,7 +488,7 @@ public class DanielBarrel extends FpeEntity {
         out.add(p2("grenade_lob", 36, 80).range(6, 17).weight(2).faceUntil(20).tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 12 || tk == 16 || tk == 20) {
-                Vec3 from = a.position().add(0, 5.6, 0).subtract(FpeUtil.right(a).scale(0.85));
+                Vec3 from = a.position().add(0, 6.69, 0).subtract(FpeUtil.right(a).scale(1.01));
                 Vec3 to = t.position().add((a.random.nextDouble() - 0.5) * 3, 0, (a.random.nextDouble() - 0.5) * 3);
                 Vec3 d = to.subtract(from);
                 double h = Math.sqrt(d.x * d.x + d.z * d.z);
@@ -514,11 +515,11 @@ public class DanielBarrel extends FpeEntity {
         out.add(Ability.of("overdrive", 80, 260).when(e -> phase(e, 1) && e.isEnraged()).range(0, 16).weight(4).blind().tick((e, t, tk) -> {
             DanielBarrel a = (DanielBarrel) e;
             if (tk == 2) { a.sound(SoundEvents.BEACON_ACTIVATE, 3f, 0.5f); a.sound(SoundEvents.WARDEN_SONIC_CHARGE, 2f, 1.4f); }
-            if (tk < 30 && tk % 3 == 0) FpeUtil.particles(a, ParticleTypes.ELECTRIC_SPARK, a.position().add(0, 3.0, 0), 14, 1.2, 1.6, 1.2, 0.3);
+            if (tk < 30 && tk % 3 == 0) FpeUtil.particles(a, ParticleTypes.ELECTRIC_SPARK, a.position().add(0, 3.58, 0), 14, 1.2, 1.6, 1.2, 0.3);
             if (tk == 34) {
                 for (int i = 0; i < 8; i++) {
                     double ang = Math.PI * 2 * i / 8;
-                    Vec3 from = a.position().add(0, 4.7, 0);
+                    Vec3 from = a.position().add(0, 5.61, 0);
                     FpeUtil.projectile(a, FpeProjectile.Kind.ROCKET, from, new Vec3(Math.cos(ang) * 0.8, -0.4, Math.sin(ang) * 0.8), a.dmg(0.8f));
                 }
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 12, 6f, a.dmg(0.5f));
@@ -527,12 +528,12 @@ public class DanielBarrel extends FpeEntity {
             if (tk >= 41 && tk <= 59 && tk % 2 == 1) {
                 float yaw = a.getYRot() - (tk - 40) * 18f;
                 Vec3 dir = Vec3.directionFromRotation(tk % 4 == 1 ? 22 : 42, yaw);
-                Vec3 from = a.position().add(0, 3.9, 0).add(dir.scale(3.0));
+                Vec3 from = a.position().add(0, 4.66, 0).add(dir.scale(3.0));
                 FpeUtil.projectile(a, FpeProjectile.Kind.BULLET, from, dir.scale(2.0), a.dmg(0.4f));
                 a.sound(SoundEvents.GENERIC_EXPLODE, 0.3f, 2f);
             }
             if (tk == 66) {
-                Vec3 p = FpeUtil.ahead(a, 3.4, 0);
+                Vec3 p = FpeUtil.ahead(a, 4.06, 0);
                 FpeUtil.hitRadius(a, p, 6.2, a.dmg(2.0f), 2.0, 0.8);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 18, 12f, a.dmg(0.8f));
                 FpeUtil.particles(a, ParticleTypes.EXPLOSION_EMITTER, p, 1, 0, 0, 0, 0);

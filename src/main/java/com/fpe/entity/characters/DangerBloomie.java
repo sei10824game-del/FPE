@@ -37,7 +37,7 @@ public class DangerBloomie extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(100, 6, 0.27, 6, 0.4); }
 
-    @Override public double preferredDistance() { return 8.0; }
+    @Override public double preferredDistance() { return 9.2; }
 
     @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.IRON_GOLEM_HURT; }
     @Override protected SoundEvent getDeathSound() { return SoundEvents.IRON_GOLEM_DEATH; }
@@ -50,7 +50,7 @@ public class DangerBloomie extends FpeEntity {
 
     // ------------------------------------------------------------------ gun helpers
     static Vec3 muzzle(FpeEntity e) {
-        return e.position().add(0, 1.45, 0).add(FpeUtil.forward(e).scale(1.35)).add(FpeUtil.right(e).scale(-0.22));
+        return e.position().add(0, 1.81, 0).add(FpeUtil.forward(e).scale(1.69)).add(FpeUtil.right(e).scale(-0.28));
     }
 
     static Vec3 spread(FpeEntity e, Vec3 v, double deg) {
@@ -94,7 +94,7 @@ public class DangerBloomie extends FpeEntity {
                 double pitch = Math.atan2(to.y - m.y, Math.max(1, Math.hypot(to.x - m.x, to.z - m.z)));
                 Vec3 d = Vec3.directionFromRotation(0, e.getYRot() + off);
                 Vec3 v = new Vec3(d.x * Math.cos(pitch), Math.sin(pitch), d.z * Math.cos(pitch)).scale(3.0);
-                Vec3 from = e.position().add(0, 1.45, 0).add(d.scale(1.35));
+                Vec3 from = e.position().add(0, 1.81, 0).add(d.scale(1.35));
                 shot(e, from, spread(e, v, 3.0), e.dmg(0.32f), tk % 4 == 0);
             }
         }).end((e, t, tk) -> e.forceAbility("reload")));
@@ -102,7 +102,7 @@ public class DangerBloomie extends FpeEntity {
         out.add(Ability.of("grenade_launcher", 36, 100).range(7, 22).weight(3).tick((e, t, tk) -> {
             if (tk == 11) FpeUtil.sound(e, SoundEvents.CROSSBOW_LOADING_MIDDLE, 1f, 0.6f);
             if (tk == 16) {
-                Vec3 m = e.position().add(0, 1.0, 0).add(FpeUtil.forward(e).scale(1.3)).add(FpeUtil.right(e).scale(-0.22));
+                Vec3 m = e.position().add(0, 1.25, 0).add(FpeUtil.forward(e).scale(1.62)).add(FpeUtil.right(e).scale(-0.28));
                 int fl = (int) Math.max(12, Math.min(30, e.distanceTo(t) * 1.4));
                 Vec3 to = t.position().add(t.getDeltaMovement().multiply(fl, 0, fl));
                 FpeUtil.projectile(e, Kind.GRENADE, m, lob(m, to, 0.06, fl), e.dmg(1.8f));
@@ -111,34 +111,34 @@ public class DangerBloomie extends FpeEntity {
             }
         }));
         // 4. hip-fire buckshot cone (close range), recoil slides her back
-        out.add(Ability.of("shotgun", 26, 60).range(0, 6).weight(3).tick((e, t, tk) -> {
+        out.add(Ability.of("shotgun", 26, 60).range(0, 6.9).weight(3).tick((e, t, tk) -> {
             if (tk == 10) {
-                Vec3 m = e.position().add(0, 1.05, 0).add(FpeUtil.forward(e).scale(1.3)).add(FpeUtil.right(e).scale(-0.22));
+                Vec3 m = e.position().add(0, 1.31, 0).add(FpeUtil.forward(e).scale(1.62)).add(FpeUtil.right(e).scale(-0.28));
                 Vec3 base = FpeUtil.aim(m, t, 2.6, 0.2);
                 for (int i = 0; i < 8; i++) FpeUtil.projectile(e, Kind.BULLET, m, spread(e, base, 11), e.dmg(0.45f));
                 FpeUtil.particles(e, ParticleTypes.FLAME, m, 12, 0.2, 0.15, 0.2, 0.08);
                 FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, m, 6, 0.2, 0.1, 0.2, 0.04);
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXPLODE, 0.8f, 1.8f);
-                FpeUtil.hitCone(e, 2.2, 40, e.dmg(0.6f), 1.0, 0.25);
+                FpeUtil.hitCone(e, 2.53, 40, e.dmg(0.6f), 1.0, 0.25);
                 e.dashForward(-0.45, 0.05);
             }
         }));
         // 5. flip the rifle and ram the stock forward
-        out.add(Ability.of("butt_bash", 26, 40).range(0, 3.2).weight(4).tick((e, t, tk) -> {
+        out.add(Ability.of("butt_bash", 26, 40).range(0, 3.7).weight(4).tick((e, t, tk) -> {
             if (tk == 9) e.dashForward(0.4, 0.05);
             if (tk == 11) {
-                if (FpeUtil.hitCone(e, 3.2, 60, e.dmg(1.4f), 1.2, 0.35) > 0) FpeUtil.sound(e, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 0.8f, 1.3f);
+                if (FpeUtil.hitCone(e, 3.68, 60, e.dmg(1.4f), 1.2, 0.35) > 0) FpeUtil.sound(e, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 0.8f, 1.3f);
                 else FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.7f);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.5, 1.3), 8, 0.2, 0.2, 0.2, 0.2);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.88, 1.62), 8, 0.2, 0.2, 0.2, 0.2);
             }
         }));
         // 6. heel spin: the two long hazard ribbons lash everything around her twice
-        out.add(Ability.of("ribbon_whip", 34, 70).range(0, 4.5).weight(3).tick((e, t, tk) -> {
-            if (tk == 11) FpeUtil.fx(e, FpeFx.Kind.ARC, e.position().add(0, 1.5, 0), 0, 8, 4.2f, 0).param(320).color(0xFFDCC690);
-            if (tk == 15) FpeUtil.fx(e, FpeFx.Kind.ARC, e.position().add(0, 1.1, 0), 0, 8, 4.0f, 0).param(320).color(0xFF16161C);
+        out.add(Ability.of("ribbon_whip", 34, 70).range(0, 5.2).weight(3).tick((e, t, tk) -> {
+            if (tk == 11) FpeUtil.fx(e, FpeFx.Kind.ARC, e.position().add(0, 1.88, 0), 0, 8, 4.2f, 0).param(320).color(0xFFDCC690);
+            if (tk == 15) FpeUtil.fx(e, FpeFx.Kind.ARC, e.position().add(0, 1.38, 0), 0, 8, 4.0f, 0).param(320).color(0xFF16161C);
             if (tk == 12 || tk == 16) {
-                FpeUtil.hitRadius(e, e.position(), 4.0, e.dmg(tk == 12 ? 1.0f : 0.8f), 0.9, 0.3);
-                FpeUtil.arc(e, ParticleTypes.SWEEP_ATTACK, e.position().add(0, 1.4, 0), e.getYRot(), 180, 3.0, 8);
+                FpeUtil.hitRadius(e, e.position(), 4.6, e.dmg(tk == 12 ? 1.0f : 0.8f), 0.9, 0.3);
+                FpeUtil.arc(e, ParticleTypes.SWEEP_ATTACK, e.position().add(0, 1.75, 0), e.getYRot(), 180, 3.0, 8);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, tk == 12 ? 0.6f : 0.8f);
             }
         }));
@@ -157,7 +157,7 @@ public class DangerBloomie extends FpeEntity {
             if (tk == 25) FpeUtil.sound(e, SoundEvents.IRON_TRAPDOOR_CLOSE, 1f, 1.8f);
         }));
         // 9. back-flip away from melee range, snap shot on landing
-        out.add(Ability.of("backstep", 22, 70).range(0, 3.5).weight(3).tick((e, t, tk) -> {
+        out.add(Ability.of("backstep", 22, 70).range(0, 4).weight(3).tick((e, t, tk) -> {
             if (tk == 4) {
                 e.dashToward(e.position().add(e.position().subtract(t.position())), 0.85, 0.42);
                 FpeUtil.sound(e, SoundEvents.ARMOR_EQUIP_LEATHER, 1f, 0.8f);
@@ -167,7 +167,7 @@ public class DangerBloomie extends FpeEntity {
         // 10. ENRAGED: empty the drum into the sky, then the bullets hail down on the target while she keeps firing
         out.add(Ability.of("bullet_hail", 84, 240).range(0, 26).weight(4).when(FpeEntity::isEnraged).tick((e, t, tk) -> {
             if (tk >= 12 && tk <= 40 && tk % 2 == 0) {
-                Vec3 m = e.position().add(0, 2.6, 0).add(FpeUtil.forward(e).scale(0.4));
+                Vec3 m = e.position().add(0, 3.25, 0).add(FpeUtil.forward(e).scale(0.5));
                 shot(e, m, spread(e, new Vec3(0, 3.0, 0), 6), 0f, tk % 4 == 0);
             }
             if (tk == 30) FpeUtil.arc(e, ParticleTypes.CRIT, t.position().add(0, 0.1, 0), 0, 180, 3.5, 30);
@@ -180,16 +180,16 @@ public class DangerBloomie extends FpeEntity {
             if (tk >= 50 && tk <= 74 && (tk - 50) % 4 == 0) aimed(e, t, 2.5, 0.35f);
         }).end((e, t, tk) -> e.forceAbility("reload")));
         // 11. snap the bayonet on, coil low, dash and run the target through (twist = second, smaller hit)
-        out.add(Ability.of("bayonet_lunge", 30, 70).range(1.5, 6.5).weight(3).faceUntil(11).tick((e, t, tk) -> {
+        out.add(Ability.of("bayonet_lunge", 30, 70).range(1.5, 7.5).weight(3).faceUntil(11).tick((e, t, tk) -> {
             if (tk == 5) FpeUtil.sound(e, SoundEvents.ARMOR_EQUIP_IRON, 1f, 1.6f);
             if (tk == 12) { e.dashForward(0.85, 0.05); FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.4f); }
             if (tk == 14) {
-                Vec3 from = e.position().add(0, 1.0, 0);
-                if (FpeUtil.hitLine(e, from, from.add(FpeUtil.forward(e).scale(3.4)), 0.7, e.dmg(1.6f), 0.6, 0.15) > 0)
+                Vec3 from = e.position().add(0, 1.25, 0);
+                if (FpeUtil.hitLine(e, from, from.add(FpeUtil.forward(e).scale(4.25)), 0.7, e.dmg(1.6f), 0.6, 0.15) > 0)
                     FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_CRIT, 1f, 0.8f);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 2.2, 1.0), 10, 0.3, 0.2, 0.3, 0.3);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 2.75, 1.25), 10, 0.3, 0.2, 0.3, 0.3);
             }
-            if (tk == 17 && FpeUtil.hitCone(e, 3.0, 35, e.dmg(0.5f), 1.4, 0.3) > 0)
+            if (tk == 17 && FpeUtil.hitCone(e, 3.45, 35, e.dmg(0.5f), 1.4, 0.3) > 0)
                 FpeUtil.sound(e, SoundEvents.TRIDENT_HIT, 1f, 1.2f);
         }));
         // 12. kneel and slide three hazard mines (warning-triangle discs) out around the target: armed circles that burst
@@ -223,9 +223,9 @@ public class DangerBloomie extends FpeEntity {
         }));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("knee_strike", 28, 40).range(0, 3).weight(3).faceUntil(9).tick((e, t, tk) -> { if (tk == 12) { com.fpe.entity.FpeUtil.hitCone(e, 3, 40, e.dmg(1.1f), 1.0, 0.5); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.9f); } }));
-        out.add(com.fpe.entity.Ability.of("shoulder_check", 32, 50).range(1.5, 6).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 10) e.dashForward(0.95, 0.05); if (tk >= 13 && tk <= 19) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.4, 0), 2.1, e.dmg(1.0f), 1.4, 0.35); } }));
-        out.add(com.fpe.entity.Ability.of("sweep_kick", 32, 50).range(0, 3.6).weight(3).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, e.position(), 3.6, 2, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(0.9f), 0.9, 0.35)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.arc(e, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.3, 0), 0, 180, 3.6*0.8, 10); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f); } }));
+        out.add(com.fpe.entity.Ability.of("knee_strike", 28, 40).range(0, 3.4).weight(3).faceUntil(9).tick((e, t, tk) -> { if (tk == 12) { com.fpe.entity.FpeUtil.hitCone(e, 3.45, 40, e.dmg(1.1f), 1.0, 0.5); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.9f); } }));
+        out.add(com.fpe.entity.Ability.of("shoulder_check", 32, 50).range(1.5, 6.9).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 10) e.dashForward(0.95, 0.05); if (tk >= 13 && tk <= 19) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.75, 0), 2.1, e.dmg(1.0f), 1.4, 0.35); } }));
+        out.add(com.fpe.entity.Ability.of("sweep_kick", 32, 50).range(0, 4.1).weight(3).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, e.position(), 3.6, 2, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(0.9f), 0.9, 0.35)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.arc(e, net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.3, 0), 0, 180, 3.6*0.8, 10); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f); } }));
 }
 
     private static float smooth(float x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }

@@ -43,41 +43,41 @@ Resolve by keeping BOTH sides. Past crash: duplicate `e.put(X.get(), ...)` in `M
 ## 4. Characters (generated from the code)
 | id | class | faction | hitbox | abilities | model |
 |---|---|---|---|---|---|
-| miss_circle | MissCircle | MISS | 0.75x2.57 | 17 | bbmodel |
-| miss_thavel | MissThavel | MISS | 0.6x2.19 | 16 | bbmodel |
-| miss_bloomie | MissBloomie | MISS | 0.6x2.18 | 17 | bbmodel |
-| alice | Alice | ALICE | 0.7x2.51 | 8 | bbmodel |
-| red_circle | RedCircle | DANGER | 0.75x2.57 | 15 | bbmodel |
-| danger_thavel | DangerThavel | DANGER | 0.7x2.44 | 16 | bbmodel |
-| danger_bloomie | DangerBloomie | DANGER | 0.65x2.29 | 16 | bbmodel |
-| infected_bloomie | InfectedBloomie | INFECTED | 1.3x4.12 | 17 | bbmodel |
-| infected_zip | InfectedZip | INFECTED | 1.5x2.94 | 18 | bbmodel |
-| danger_alice | DangerAlice | DANGER_ALICE | 0.7x2.51 | 10 | bbmodel |
-| crazy_one | CrazyOne | WILD | 0.6x1.9 | 12 | bbmodel |
-| wild_wolf | WildWolf | WILD | 1.1x3.0 | 13 | bbmodel |
-| insanity_circle | InsanityCircle | INSANITY | 0.75x2.57 | 18 | procedural |
-| fen | Fen | STUDENT | 1.0x3.2 | 26 | bbmodel |
-| aiden | Aiden | STUDENT | 0.6x1.64 | 16 | bbmodel |
-| mutant_claire | MutantClaire | MUTANT | 0.6x1.53 | 17 | bbmodel |
-| mutant_engel | MutantEngel | MUTANT | 0.6x1.93 | 15 | bbmodel |
-| mutant_bubble | MutantBubble | MUTANT | 0.6x1.22 | 17 | bbmodel |
-| mutant_lana | MutantLana | MUTANT | 0.6x1.72 | 18 | bbmodel |
-| mutant_abbie | MutantAbbie | MUTANT | 0.6x1.5 | 16 | bbmodel |
-| green_thavel | GreenThavel | GREEN_TEACHER | 0.65x2.29 | 12 | bbmodel |
-| green_bloomie | GreenBloomie | GREEN_TEACHER | 0.65x2.29 | 16 | bbmodel |
-| green_alice | GreenAlice | GREEN_TEACHER | 0.7x2.51 | 4 | bbmodel |
-| green_circle | GreenCircle | GREEN_TEACHER | 0.75x2.62 | 16 | bbmodel |
-| hansel_juvenile | HanselJuvenile | OUTSIDER | 0.6x2.15 | 19 | bbmodel |
-| lord_hansel | LordHansel | OUTSIDER | 0.8x2.9 | 8 | bbmodel |
-| riley | Riley | STUDENT | 0.6x1.94 | 19 | bbmodel |
-| daniel_barrel | DanielBarrel | OUTSIDER | 0.75x2.58 | 4 | bbmodel |
-| paperblight | Paperblight | PAPERBLIGHT | 0.8x2.2 / 1.35x3.6 / 2.2x4.8 | 12 + 2 transforms | 3 bbmodels |
-| host_lana | PaperblightHost LANA | PAPERBLIGHT | 0.7x2.1 | 12 | bbmodel |
-| host_edward | PaperblightHost EDWARD | PAPERBLIGHT | 0.7x2.2 | 12 | bbmodel |
-| host_oliver | PaperblightHost OLIVER | PAPERBLIGHT | 0.7x2.3 | 12 | bbmodel |
-| host_thavel | PaperblightHost THAVEL | PAPERBLIGHT | 0.8x2.7 | 12 | bbmodel |
-| paperblight_claire | PaperblightHost CLAIRE | PAPERBLIGHT_CLAIRE | 0.6x1.8 | 12 | bbmodel |
-| host_zip | PaperblightHost ZIP | PAPERBLIGHT | 0.7x2.2 | 12 | bbmodel |
+| miss_circle | MissCircle | MISS | 0.95x3.75 | 17 | bbmodel |
+| miss_thavel | MissThavel | MISS | 0.87x3.2 | 16 | bbmodel |
+| miss_bloomie | MissBloomie | MISS | 0.72x2.6 | 17 | bbmodel |
+| alice | Alice | ALICE | 0.84x3 | 8 | bbmodel |
+| red_circle | RedCircle | DANGER | 0.95x3.76 | 15 | bbmodel |
+| danger_thavel | DangerThavel | DANGER | 0.95x3.43 | 16 | bbmodel |
+| danger_bloomie | DangerBloomie | DANGER | 0.78x2.73 | 16 | bbmodel |
+| infected_bloomie | InfectedBloomie | INFECTED | 1.55x4.92 | 17 | bbmodel |
+| infected_zip | InfectedZip | INFECTED | 1.79x3.51 | 18 | bbmodel |
+| danger_alice | DangerAlice | DANGER_ALICE | 0.84x3 | 10 | bbmodel |
+| crazy_one | CrazyOne | WILD | 0.72x2.27 | 12 | bbmodel |
+| wild_wolf | WildWolf | WILD | 1.31x3.58 | 13 | bbmodel |
+| insanity_circle | InsanityCircle | INSANITY | 0.95x3.75 | 18 | procedural |
+| fen | Fen | STUDENT | 1.14x3.64 | 26 | bbmodel |
+| aiden | Aiden | STUDENT | 0.72x1.96 | 16 | bbmodel |
+| mutant_claire | MutantClaire | MUTANT | 0.72x1.83 | 17 | bbmodel |
+| mutant_engel | MutantEngel | MUTANT | 0.72x2.3 | 15 | bbmodel |
+| mutant_bubble | MutantBubble | MUTANT | 0.72x1.46 | 17 | bbmodel |
+| mutant_lana | MutantLana | MUTANT | 0.72x2.05 | 18 | bbmodel |
+| mutant_abbie | MutantAbbie | MUTANT | 0.72x1.79 | 16 | bbmodel |
+| green_thavel | GreenThavel | GREEN_TEACHER | 0.86x3.03 | 12 | bbmodel |
+| green_bloomie | GreenBloomie | GREEN_TEACHER | 0.72x2.44 | 16 | bbmodel |
+| green_alice | GreenAlice | GREEN_TEACHER | 0.84x3 | 4 | bbmodel |
+| green_circle | GreenCircle | GREEN_TEACHER | 0.95x3.57 | 16 | bbmodel |
+| hansel_juvenile | HanselJuvenile | OUTSIDER | 0.78x2.75 | 19 | bbmodel |
+| lord_hansel | LordHansel | OUTSIDER | 1.85x6.63 | 8 | bbmodel |
+| riley | Riley | STUDENT | 0.72x2.32 | 19 | bbmodel |
+| daniel_barrel | DanielBarrel | OUTSIDER | 1.91x6.63 | 4 | bbmodel |
+| paperblight | Paperblight | PAPERBLIGHT | 0.95x2.63 / 1.61x4.3 / 2.63x5.73 | 12 + 2 transforms | 3 bbmodels |
+| host_lana | PaperblightHost LANA | PAPERBLIGHT | 0.84x2.51 | 12 | bbmodel |
+| host_edward | PaperblightHost EDWARD | PAPERBLIGHT | 0.84x2.63 | 12 | bbmodel |
+| host_oliver | PaperblightHost OLIVER | PAPERBLIGHT | 0.75x2.48 | 12 | bbmodel |
+| host_thavel | PaperblightHost THAVEL | PAPERBLIGHT | 0.95x3.22 | 12 | bbmodel |
+| paperblight_claire | PaperblightHost CLAIRE | PAPERBLIGHT_CLAIRE | 0.72x1.98 | 12 | bbmodel |
+| host_zip | PaperblightHost ZIP | PAPERBLIGHT | 0.84x2.63 | 12 | bbmodel |
 
 Reference art the user confirmed: `docs/ref/confirmed/*` (older `docs/ref/*.png` are partly WRONG). Heights: `docs/HEIGHTS.md`.
 
@@ -101,7 +101,7 @@ Blockbench can open and edit the generated `.bbmodel` files by hand; keep bone n
 ## 7. Known gaps / ideas (not done)
 - No in-client verification by the agents: all balance numbers (damage, ranges, cooldowns), and the look of attacks in the real client, are untested. Ask the user for play feedback.
 - Insanity Miss Circle (`InsanityCircleSpec`) is still the old procedural box model; could be rebuilt as a bbmodel like the others.
-- Boss characters with form changes (Alice, Green Alice, Daniel Barrel, Lord Hansel) have no extra melee attacks yet.
+- Shared attacks (`MotionArts`), footwork and the height scale: [ATTACKS_AND_MOVEMENT.md](ATTACKS_AND_MOVEMENT.md), [HEIGHTS.md](HEIGHTS.md).
 - Some silhouettes could be closer to the confirmed art (largest gaps: Danger Alice phase 2 stance, Red Circle hair mass, Miss Bloomie hair shape, Danger Bloomie hat size).
 
 ## 8. Prompt to paste into ChatGPT

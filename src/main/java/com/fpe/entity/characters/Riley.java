@@ -46,7 +46,7 @@ public class Riley extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(80, 6, 0.36, 2, 0.15); }
 
-    @Override public double preferredDistance() { return 1.6; }
+    @Override public double preferredDistance() { return 1.79; }
     @Override protected int restTicks() { return isEnraged() ? 4 : 10; }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.WITCH_CELEBRATE; }
@@ -71,13 +71,13 @@ public class Riley extends FpeEntity {
     private void cut(float mult, double reach, double halfAngle, double knock, int bleedTicks) {
         FpeUtil.hitCone(this, reach, halfAngle, dmg(mult), knock, 0.1);
         for (LivingEntity v : FpeUtil.enemiesInRadius(this, FpeUtil.ahead(this, reach * 0.55, 0), reach * 0.6, 2.5, 1)) bleed(v, bleedTicks);
-        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 1.3, 1.1), 8, 0.3, 0.3, 0.3, 0.2);
+        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 1.55, 1.31), 8, 0.3, 0.3, 0.3, 0.2);
         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 1.5f);
         FpeUtil.sound(this, SoundEvents.TRIDENT_HIT, 0.6f, 1.7f);
     }
 
     private void stab(float mult, double reach, int bleedTicks) {
-        FpeUtil.hitLine(this, FpeUtil.ahead(this, 0.3, 1.0), FpeUtil.ahead(this, reach, 1.0), 0.7, dmg(mult), 0.35, 0.05);
+        FpeUtil.hitLine(this, FpeUtil.ahead(this, 0.36, 1.19), FpeUtil.ahead(this, reach, 1.0), 0.7, dmg(mult), 0.35, 0.05);
         for (LivingEntity v : FpeUtil.enemiesInRadius(this, FpeUtil.ahead(this, reach * 0.7, 0), 0.9, 2.5, 1)) bleed(v, bleedTicks);
         FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, reach * 0.8, 1.0), 10, 0.15, 0.15, 0.15, 0.25);
         FpeUtil.sound(this, SoundEvents.TRIDENT_HIT, 1f, 1.4f);
@@ -86,7 +86,7 @@ public class Riley extends FpeEntity {
 
     private void giggle(float pitch) { FpeUtil.sound(this, SoundEvents.WITCH_CELEBRATE, 1.1f, pitch); }
 
-    private Vec3 hand(boolean right) { return FpeUtil.ahead(this, 0.45, 1.35).add(FpeUtil.right(this).scale(right ? 0.3 : -0.3)); }
+    private Vec3 hand(boolean right) { return FpeUtil.ahead(this, 0.54, 1.61).add(FpeUtil.right(this).scale(right ? 0.36 : -0.36)); }
 
     private void throwKnives(Vec3 from, LivingEntity t, int n, double spreadDeg, double speed, float dmg) {
         Vec3 dir = FpeUtil.aim(from, t, speed, 0.5);
@@ -126,7 +126,7 @@ public class Riley extends FpeEntity {
     protected void registerAbilities(List<Ability> out) {
         out.add(MotionArts.afterimageRush());
         // 1. Slash combo: forehand slash t7, backhand t13, thrusting stab t21
-        out.add(Ability.of("slash_combo", 32, 30).range(0, 3.2).weight(5).tick((e, t, k) -> {
+        out.add(Ability.of("slash_combo", 32, 30).range(0, 3.6).weight(5).tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k == 5 || k == 11 || k == 19) { e.snapFace(t); e.dashForward(k == 19 ? 0.4 : 0.22, 0); }
             if (k == 7 || k == 13) { t.invulnerableTime = 0; c.cut(0.7f, 2.8, 70, 0.2, 20); c.arc(2.2f, 140, k == 7 ? 8 : -8, 1.1, STEEL_ARC); }
@@ -134,13 +134,13 @@ public class Riley extends FpeEntity {
         }));
 
         // 2. Overhead stab (the art pose): knife raised overhead, trembling grin (0-13), PLUNGE t16 - heavy bleed
-        out.add(Ability.of("overhead_stab", 32, 55).range(0, 3.0).weight(4).faceUntil(13).tick((e, t, k) -> {
+        out.add(Ability.of("overhead_stab", 32, 55).range(0, 3.3).weight(4).faceUntil(13).tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k == 4) c.giggle(1.6f);
             if (k == 14) e.dashForward(0.35, 0);
             if (k == 16) {
-                FpeUtil.hitCone(e, 2.6, 45, e.dmg(1.6f), 0.2, -0.1);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.4, 0), 1.3, 2.5, 1)) {
+                FpeUtil.hitCone(e, 2.9, 45, e.dmg(1.6f), 0.2, -0.1);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.67, 0), 1.3, 2.5, 1)) {
                     c.bleed(v, 80);
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
                 }
@@ -177,7 +177,7 @@ public class Riley extends FpeEntity {
         }));
 
         // 6. Feint stab: fake overhead swing t6, side-hop t10, low gut stab from the other side t17 (bonus damage + bleed)
-        out.add(Ability.of("feint_stab", 30, 55).range(0, 3.6).weight(3).tick((e, t, k) -> {
+        out.add(Ability.of("feint_stab", 30, 55).range(0, 4).weight(3).tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k == 6) { FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_NODAMAGE, 1f, 1.4f); c.arc(1.8f, 100, 60, 1.4, STEEL_ARC); }
             if (k == 10) {
@@ -191,7 +191,7 @@ public class Riley extends FpeEntity {
         }));
 
         // 7. Tail whip: coil (0-8), full spin - the arrow-tipped tail lashes everything around t12
-        out.add(Ability.of("tail_whip", 28, 60).range(0, 3.0).weight(3).tick((e, t, k) -> {
+        out.add(Ability.of("tail_whip", 28, 60).range(0, 3.3).weight(3).tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k == 12) {
                 FpeUtil.hitRadius(e, e.position().add(0, 0.6, 0), 2.8, e.dmg(0.9f), 1.1, 0.3);
@@ -206,8 +206,8 @@ public class Riley extends FpeEntity {
             Riley c = (Riley) e;
             if (k == 2) c.giggle(1.5f);
             if (k == 10) {
-                FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, e.position().add(0, 0.8, 0), 20, 0.3, 0.5, 0.3, 0.02);
-                FpeUtil.particles(e, INK, e.position().add(0, 0.8, 0), 16, 0.3, 0.5, 0.3, 0.02);
+                FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, e.position().add(0, 0.96, 0), 20, 0.3, 0.5, 0.3, 0.02);
+                FpeUtil.particles(e, INK, e.position().add(0, 0.96, 0), 16, 0.3, 0.5, 0.3, 0.02);
                 FpeUtil.sound(e, SoundEvents.ENDERMAN_TELEPORT, 0.8f, 1.6f);
                 e.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 6, 0, false, false));
             }
@@ -219,14 +219,14 @@ public class Riley extends FpeEntity {
             }
             if (k == 16) {
                 e.snapFace(t);
-                FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, e.position().add(0, 0.8, 0), 14, 0.3, 0.5, 0.3, 0.02);
+                FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, e.position().add(0, 0.96, 0), 14, 0.3, 0.5, 0.3, 0.02);
                 FpeUtil.sound(e, SoundEvents.ENDERMAN_TELEPORT, 0.6f, 1.9f);
             }
             if (k == 20) e.snapFace(t);
             if (k == 22) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 2.6, 55, e.dmg(1.8f), 0.3, 0.05);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.2, 0), 1.3, 2.5, 1)) c.bleed(v, 80);
+                FpeUtil.hitCone(e, 2.9, 55, e.dmg(1.8f), 0.3, 0.05);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.43, 0), 1.3, 2.5, 1)) c.bleed(v, 80);
                 c.arc(1.8f, 80, 80, 1.2, DARK_ARC);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
             }
@@ -245,8 +245,8 @@ public class Riley extends FpeEntity {
             if (k == 20 || k == 27 || k == 34) {
                 t.invulnerableTime = 0;
                 float mult = k == 34 ? 1.2f : 0.7f;
-                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 0.7, 0), 1.5, e.dmg(mult), k == 34 ? 0.8 : 0.0, 0.1);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 0.7, 0), 1.5, 2.5, 1)) {
+                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 0.84, 0), 1.5, e.dmg(mult), k == 34 ? 0.8 : 0.0, 0.1);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 0.84, 0), 1.5, 2.5, 1)) {
                     c.bleed(v, 30);
                     if (k < 34) v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 14, 4));
                 }
@@ -256,7 +256,7 @@ public class Riley extends FpeEntity {
         }));
 
         // 10. Blade spin: arms flung out, spinning top - cuts t10 / t16 / t22 all around
-        out.add(Ability.of("blade_spin", 34, 70).range(0, 3.2).weight(3).moving().tick((e, t, k) -> {
+        out.add(Ability.of("blade_spin", 34, 70).range(0, 3.6).weight(3).moving().tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k == 8 || k == 14 || k == 20) e.dashToward(t.position(), 0.18, 0);
             if (k == 10 || k == 16 || k == 22) {
@@ -282,12 +282,12 @@ public class Riley extends FpeEntity {
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 120, 1));
                 e.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 120, 0));
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 12, 6f, 0);
-                FpeUtil.particles(e, INK, e.position().add(0, 1.2, 0), 30, 1.5, 0.6, 1.5, 0.05);
+                FpeUtil.particles(e, INK, e.position().add(0, 1.43, 0), 30, 1.5, 0.6, 1.5, 0.05);
             }
         }));
 
         // 12. Frenzy (enraged): six manic stabs t8..t28, final wide slash t34
-        out.add(Ability.of("frenzy", 46, 80).range(0, 3.6).weight(4).when(FpeEntity::isEnraged).tick((e, t, k) -> {
+        out.add(Ability.of("frenzy", 46, 80).range(0, 4).weight(4).when(FpeEntity::isEnraged).tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k >= 6 && k <= 26 && (k - 6) % 4 == 0) { e.snapFace(t); e.dashForward(0.18, 0); }
             if (k >= 8 && k <= 28 && (k - 8) % 4 == 0) { t.invulnerableTime = 0; c.stab(0.45f, 2.6, 20); }
@@ -296,7 +296,7 @@ public class Riley extends FpeEntity {
         }));
 
         // 13. Carve (enraged signature): claw grab t10, holds the victim, cuts t20 / t28 / deep stab t36, kicks them off t48
-        out.add(Ability.of("carve", 60, 160).range(0, 3.0).weight(4).when(FpeEntity::isEnraged).faceUntil(9)
+        out.add(Ability.of("carve", 60, 160).range(0, 3.3).weight(4).when(FpeEntity::isEnraged).faceUntil(9)
                 .start((e, t, k) -> ((Riley) e).grabbed = false).tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k == 8) e.dashForward(0.45, 0);
@@ -330,7 +330,7 @@ public class Riley extends FpeEntity {
 
         // 14. Knife pin (CC: root): reverse-grip wind-up (0-8), low dash t9, PLUNGES the knife through the victim's foot t12 and kneels
         //     on it - victim pinned in place 12-24 (twist t17), rips it out t24 -> still rooted ~2s, bleeding
-        out.add(Ability.of("knife_pin", 34, 160).range(0, 3.4).weight(2).faceUntil(9).start(this::release).end(this::release).tick((e, t, k) -> {
+        out.add(Ability.of("knife_pin", 34, 160).range(0, 3.8).weight(2).faceUntil(9).start(this::release).end(this::release).tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k == 3) c.giggle(1.7f);
             if (k == 9) e.dashForward(0.35, 0);
@@ -367,13 +367,13 @@ public class Riley extends FpeEntity {
 
         // 15. Tail snare (CC: pull + disarm + stun): tail coils overhead (0-8), LASHES out t10 and wraps the nearest enemy in a narrow
         //     line (knocks the held item loose), reels it in 11-18, trips it t19 (stunned), overhead stab on the downed victim t22
-        out.add(Ability.of("tail_snare", 34, 140).range(2.5, 6.5).weight(2).faceUntil(10).start(this::release).end(this::release).tick((e, t, k) -> {
+        out.add(Ability.of("tail_snare", 34, 140).range(2.5, 7.3).weight(2).faceUntil(10).start(this::release).end(this::release).tick((e, t, k) -> {
             Riley c = (Riley) e;
             if (k == 4) FpeUtil.sound(e, SoundEvents.PHANTOM_FLAP, 0.8f, 1.6f);
             if (k == 10) {
                 c.victim = c.pick(6.5, 22);
-                Vec3 from = FpeUtil.ahead(e, 0.4, 1.4);
-                Vec3 to = c.victim != null ? c.victim.position().add(0, c.victim.getBbHeight() * 0.4, 0) : FpeUtil.ahead(e, 6.5, 1.0);
+                Vec3 from = FpeUtil.ahead(e, 0.48, 1.67);
+                Vec3 to = c.victim != null ? c.victim.position().add(0, c.victim.getBbHeight() * 0.4, 0) : FpeUtil.ahead(e, 7.76, 1.19);
                 for (int i = 0; i <= 12; i++) FpeUtil.particles(e, INK, from.lerp(to, i / 12.0), 1, 0.02, 0.02, 0.02, 0);
                 FpeUtil.sound(e, SoundEvents.FISHING_BOBBER_THROW, 1f, 0.7f);
                 if (c.victim != null) {
@@ -386,7 +386,7 @@ public class Riley extends FpeEntity {
             LivingEntity v = c.held();
             if (v == null) return;
             if (k > 10 && k < 19) {
-                FpeUtil.pull(v, FpeUtil.ahead(e, 1.3, 0), 0.75);
+                FpeUtil.pull(v, FpeUtil.ahead(e, 1.55, 0), 0.75);
                 FpeUtil.root(v, 3);
                 if (k % 3 == 0) FpeUtil.particles(e, INK, v.position().add(0, 0.4, 0), 3, 0.15, 0.15, 0.15, 0);
             }
@@ -461,8 +461,8 @@ public class Riley extends FpeEntity {
         }));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("boot_kick", 30, 35).range(0, 3.4).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 3.4, 55, e.dmg(1.1f), 1.4, 0.3);  com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f); } }));
-        out.add(com.fpe.entity.Ability.of("elbow_drop", 34, 50).range(0, 2.6).weight(3).faceUntil(12).tick((e, t, tk) -> { if (tk == 15) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.3, 0), 2.6, 2.5, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.5f), 0.6, 0.2)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.2f, 1.2f); } }));
-        out.add(com.fpe.entity.Ability.of("shoulder_bash", 34, 55).range(2, 7).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 11) e.dashForward(0.95, 0.05); if (tk >= 14 && tk <= 20) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.4, 0), 2.1, e.dmg(1.0f), 1.5, 0.35); } }));
+        out.add(com.fpe.entity.Ability.of("boot_kick", 30, 35).range(0, 3.8).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 3.8, 55, e.dmg(1.1f), 1.4, 0.3);  com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f); } }));
+        out.add(com.fpe.entity.Ability.of("elbow_drop", 34, 50).range(0, 2.9).weight(3).faceUntil(12).tick((e, t, tk) -> { if (tk == 15) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.55, 0), 2.6, 2.5, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.5f), 0.6, 0.2)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.2f, 1.2f); } }));
+        out.add(com.fpe.entity.Ability.of("shoulder_bash", 34, 55).range(2, 7).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 11) e.dashForward(0.95, 0.05); if (tk >= 14 && tk <= 20) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.67, 0), 2.1, e.dmg(1.0f), 1.5, 0.35); } }));
 }
 }

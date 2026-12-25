@@ -23,7 +23,7 @@ public final class MissBloomieSpec {
     static final int TAN = 0xD9A064, TAN_D = 0xB57A43, BLACK = 0x17151D, GLOVE = 0x1D1A24, BROWN = 0x8A4A2A, BROWN_D = 0x5E301A;
     static final int BRASS = 0xD9A447, HAZ = 0xF2C230, SOCK_L = 0xD8C49A;
 
-    public static final ModelSpec SPEC = com.fpe.client.model.BbModel.load("miss_bloomie", 0.6f);
+    public static final ModelSpec SPEC = com.fpe.client.model.BbModel.load("miss_bloomie", 0.72f);
     static final ModelSpec PROC = build();
 
     private static ModelSpec build() {

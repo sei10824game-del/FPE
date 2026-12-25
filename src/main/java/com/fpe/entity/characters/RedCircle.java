@@ -35,7 +35,7 @@ public class RedCircle extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(170, 8, 0.31, 5, 0.5); }
 
-    @Override public double preferredDistance() { return 4.0; }
+    @Override public double preferredDistance() { return 5.12; }
     @Override protected int restTicks() { return isEnraged() ? 6 : 14; }
     @Override public boolean fireImmune() { return true; }
     @Override protected SoundEvent getHurtSound(DamageSource s) { return SoundEvents.PLAYER_HURT_ON_FIRE; }
@@ -44,7 +44,7 @@ public class RedCircle extends FpeEntity {
 
     /** flamethrower nozzle (held in the LEFT hand, aimed forward at chest height) */
     static Vec3 nozzle(FpeEntity e, double fwd) {
-        return e.position().add(0, 1.4, 0).add(FpeUtil.forward(e).scale(fwd)).add(FpeUtil.right(e).scale(-0.3));
+        return e.position().add(0, 2.05, 0).add(FpeUtil.forward(e).scale(fwd)).add(FpeUtil.right(e).scale(-0.44));
     }
 
     static void burnCone(FpeEntity e, double range, double half, float dmg, int secs) {
@@ -87,29 +87,29 @@ public class RedCircle extends FpeEntity {
             }
         }));
         // 3. crouch and blast the nozzle into the ground: fire ring (17)
-        out.add(Ability.of("flame_burst", 40, 90).range(0, 5.5).weight(3).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("flame_burst", 40, 90).range(0, 7).weight(3).faceUntil(10).tick((e, t, tk) -> {
             if (tk == 17) {
                 burnRadius(e, e.position(), 5.5, e.dmg(1.3f), 1.5, 5);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 14, 6.5f, 0).color(0xFFFF8020);
                 FpeUtil.arc(e, ParticleTypes.FLAME, e.position().add(0, 0.3, 0), 0, 180, 3, 40);
-                FpeUtil.particles(e, ParticleTypes.LAVA, e.position().add(0, 1, 0), 20, 1.5, 0.6, 1.5, 0.1);
+                FpeUtil.particles(e, ParticleTypes.LAVA, e.position().add(0, 1.47, 0), 20, 1.5, 0.6, 1.5, 0.1);
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXPLODE, 0.9f, 1.3f);
             }
         }));
         // 4. claw glove: horizontal rake (9) + overhead rake (17)
-        out.add(Ability.of("claw", 30, 40).range(0, 4).weight(4).faceUntil(16).tick((e, t, tk) -> {
+        out.add(Ability.of("claw", 30, 40).range(0, 5.1).weight(4).faceUntil(16).tick((e, t, tk) -> {
             if (tk == 9 || tk == 17) {
                 e.dashForward(0.35, 0);
-                for (LivingEntity v : FpeCombat.cone(e, 3.8, 60)) { v.invulnerableTime = 0; FpeUtil.hit(e, v, e.dmg(tk == 9 ? 0.9f : 1.2f), 0.7, 0.25); FpeCombat.bleed(e, v, 40); }
-                FpeCombat.slashArc(e, 3.8f, 110, tk == 9 ? 15 : 80, 0, 1.4, 0xE0302838);
+                for (LivingEntity v : FpeCombat.cone(e, 4.86, 60)) { v.invulnerableTime = 0; FpeUtil.hit(e, v, e.dmg(tk == 9 ? 0.9f : 1.2f), 0.7, 0.25); FpeCombat.bleed(e, v, 40); }
+                FpeCombat.slashArc(e, 4.86f, 110, tk == 9 ? 15 : 80, 0, 2.05, 0xE0302838);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.7f);
             }
         }));
         // 5. spin and lash with the floor-length hair (14, 20)
-        out.add(Ability.of("hair_whip", 32, 60).range(0, 6).weight(3).faceUntil(8).tick((e, t, tk) -> {
+        out.add(Ability.of("hair_whip", 32, 60).range(0, 7.7).weight(3).faceUntil(8).tick((e, t, tk) -> {
             if (tk == 14 || tk == 20) {
-                FpeUtil.hitRadius(e, e.position(), 5.0, e.dmg(0.9f), 1.2, 0.3);
-                FpeUtil.arc(e, ParticleTypes.SWEEP_ATTACK, e.position().add(0, 1.0, 0), tk * 15f, 180, 3.8, 8);
+                FpeUtil.hitRadius(e, e.position(), 6.39, e.dmg(0.9f), 1.2, 0.3);
+                FpeUtil.arc(e, ParticleTypes.SWEEP_ATTACK, e.position().add(0, 1.47, 0), tk * 15f, 180, 3.8, 8);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.5f);
             }
         }));
@@ -122,16 +122,16 @@ public class RedCircle extends FpeEntity {
             }
             if (tk >= 20 && tk <= 36) {
                 e.dashForward(1.2, 0);
-                jet(e, e.position().add(0, 0.9, 0).add(back.scale(0.8)), back, 3);
+                jet(e, e.position().add(0, 1.32, 0).add(back.scale(0.8)), back, 3);
                 FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, e.position().add(0, 0.4, 0), 2, 0.3, 0.1, 0.3, 0.02);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.2, 0), 1.9, 2.5, 0.5))
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.76, 0), 1.9, 2.5, 0.5))
                     if (FpeUtil.hit(e, v, e.dmg(0.9f), 1.4, 0.45)) v.setSecondsOnFire(3);
                 if (tk % 4 == 0) FpeUtil.sound(e, SoundEvents.FIRECHARGE_USE, 0.6f, 0.6f);
             }
         }));
         // 7. molotov: bottle lit on the pilot light, thrown at 14 -> burning circle at the target's feet
         out.add(Ability.of("molotov", 46, 80).range(5, 16).weight(3).faceUntil(12).tick((e, t, tk) -> {
-            if (tk == 6) FpeUtil.particles(e, ParticleTypes.FLAME, e.position().add(0, 1.3, 0).add(FpeUtil.forward(e).scale(0.6)), 6, 0.1, 0.1, 0.1, 0.01);
+            if (tk == 6) FpeUtil.particles(e, ParticleTypes.FLAME, e.position().add(0, 1.9, 0).add(FpeUtil.forward(e).scale(0.88)), 6, 0.1, 0.1, 0.1, 0.01);
             if (tk == 14) {
                 FpeUtil.fx(e, FpeFx.Kind.RING_TRAP, t.position().add(0, 0.05, 0), 24, 34, 3.6f, e.dmg(1.2f)).color(0xFFFF6A20);
                 FpeUtil.sound(e, SoundEvents.SPLASH_POTION_THROW, 1f, 0.7f);
@@ -141,7 +141,7 @@ public class RedCircle extends FpeEntity {
         }));
         // 8. ENRAGED "I am the FIRE!": gun to the sky, four expanding fire pulses (20/34/48/62)
         out.add(Ability.of("inferno", 74, 200).range(0, 14).weight(6).blind().when(FpeEntity::isEnraged).faceUntil(10).tick((e, t, tk) -> {
-            if (tk >= 18 && tk <= 64) FpeUtil.particles(e, ParticleTypes.FLAME, e.position().add(0, 3.2, 0), 4, 0.3, 0.6, 0.3, 0.04);
+            if (tk >= 18 && tk <= 64) FpeUtil.particles(e, ParticleTypes.FLAME, e.position().add(0, 4.69, 0), 4, 0.3, 0.6, 0.3, 0.04);
             if (tk >= 20 && tk <= 62 && tk % 14 == 6) {
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 18, 12f, 0).color(0xFFFF7020);
                 FpeUtil.sound(e, SoundEvents.BLAZE_SHOOT, 1.2f, 0.5f);
@@ -149,7 +149,7 @@ public class RedCircle extends FpeEntity {
             if (tk >= 20 && tk <= 66 && tk % 6 == 0) {
                 double r = 2 + (tk - 20) * 0.22;
                 FpeUtil.arc(e, ParticleTypes.FLAME, e.position().add(0, 0.2, 0), 0, 180, r, 36);
-                FpeUtil.arc(e, ParticleTypes.LARGE_SMOKE, e.position().add(0, 1.2, 0), 0, 180, r, 18);
+                FpeUtil.arc(e, ParticleTypes.LARGE_SMOKE, e.position().add(0, 1.76, 0), 0, 180, r, 18);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position(), r + 1.5, 3, 1))
                     if (FpeUtil.hit(e, v, e.dmg(0.7f), 0.8, 0.3)) v.setSecondsOnFire(5);
             }
@@ -172,7 +172,7 @@ public class RedCircle extends FpeEntity {
         // 10. napalm rain: four gouts fired into the sky (14/17/20/23), they fall around the target ~1s later
         out.add(Ability.of("napalm_rain", 50, 120).range(6, 20).weight(3).faceUntil(12).tick((e, t, tk) -> {
             if (tk == 14 || tk == 17 || tk == 20 || tk == 23) {
-                FpeUtil.particles(e, ParticleTypes.FLAME, e.position().add(0, 3.0, 0), 20, 0.3, 1.0, 0.3, 0.12);
+                FpeUtil.particles(e, ParticleTypes.FLAME, e.position().add(0, 4.4, 0), 20, 0.3, 1.0, 0.3, 0.12);
                 FpeUtil.sound(e, SoundEvents.FIRECHARGE_USE, 1f, 0.6f);
                 int n = (tk - 14) / 3;
                 Vec3 off = n == 0 ? Vec3.ZERO : FpeCombat.rotY(new Vec3(0, 0, 2.6), n * 120 + e.getRandom().nextInt(40));
@@ -188,9 +188,9 @@ public class RedCircle extends FpeEntity {
                 FpeUtil.sound(e, SoundEvents.WOLF_GROWL, 1f, 1.2f);
             }
             if (tk == 17) {
-                burnRadius(e, FpeUtil.ahead(e, 1.0, 0), 2.6, e.dmg(1.4f), 0.9, 3);
-                FpeCombat.slashArc(e, 2.8f, 120, 85, 0, 0.6, 0xE0302838);
-                FpeUtil.arc(e, ParticleTypes.FLAME, FpeUtil.ahead(e, 1.0, 0.2), 0, 180, 1.8, 20);
+                burnRadius(e, FpeUtil.ahead(e, 1.47, 0), 2.6, e.dmg(1.4f), 0.9, 3);
+                FpeCombat.slashArc(e, 3.58f, 120, 85, 0, 0.6, 0xE0302838);
+                FpeUtil.arc(e, ParticleTypes.FLAME, FpeUtil.ahead(e, 1.47, 0.2), 0, 180, 1.8, 20);
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXPLODE, 0.6f, 1.5f);
             }
         }));
@@ -199,7 +199,7 @@ public class RedCircle extends FpeEntity {
             if (tk >= 14 && tk <= 44) {
                 double yaw = (tk - 14) * 24.0;        // matches anim: 360 deg per 15 ticks, turning right
                 Vec3 d = FpeCombat.rotY(FpeUtil.right(e).scale(-1), yaw);
-                jet(e, e.position().add(0, 1.4, 0).add(d.scale(0.9)), d, 4.5);
+                jet(e, e.position().add(0, 2.05, 0).add(d.scale(0.9)), d, 4.5);
                 if (tk % 4 == 2) {
                     burnRadius(e, e.position(), 5.5, e.dmg(0.6f), 0.7, 4);
                     FpeUtil.sound(e, SoundEvents.BLAZE_SHOOT, 0.8f, 0.6f);
@@ -209,8 +209,8 @@ public class RedCircle extends FpeEntity {
         }));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("boot_kick", 30, 35).range(0, 3.4).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 3.4, 55, e.dmg(1.1f), 1.4, 0.3); for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeCombat.cone(e, 3.4, 55)) v.setSecondsOnFire(4); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f); } }));
-        out.add(com.fpe.entity.Ability.of("shoulder_bash", 34, 55).range(2, 7).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 11) e.dashForward(0.95, 0.05); if (tk >= 14 && tk <= 20) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.4, 0), 2.1, e.dmg(1.0f), 1.5, 0.35); } }));
-        out.add(com.fpe.entity.Ability.of("flame_uppercut", 36, 60).range(0, 3.6).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 14) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeCombat.cone(e, 3.6, 45)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.2f), 0.2, 0)) { v.setDeltaMovement(v.getDeltaMovement().x, 0.95, v.getDeltaMovement().z); v.hurtMarked = true; v.setSecondsOnFire(4); } } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.8f); } }));
+        out.add(com.fpe.entity.Ability.of("boot_kick", 30, 35).range(0, 4.3).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 4.35, 55, e.dmg(1.1f), 1.4, 0.3); for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeCombat.cone(e, 4.35, 55)) v.setSecondsOnFire(4); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f); } }));
+        out.add(com.fpe.entity.Ability.of("shoulder_bash", 34, 55).range(2, 7).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 11) e.dashForward(0.95, 0.05); if (tk >= 14 && tk <= 20) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 2.05, 0), 2.1, e.dmg(1.0f), 1.5, 0.35); } }));
+        out.add(com.fpe.entity.Ability.of("flame_uppercut", 36, 60).range(0, 4.6).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 14) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeCombat.cone(e, 4.6, 45)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.2f), 0.2, 0)) { v.setDeltaMovement(v.getDeltaMovement().x, 0.95, v.getDeltaMovement().z); v.hurtMarked = true; v.setSecondsOnFire(4); } } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.8f); } }));
 }
 }

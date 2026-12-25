@@ -44,7 +44,7 @@ public class MutantEngel extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(110, 8, 0.31, 4, 0.45); }
 
-    @Override public double preferredDistance() { return 2.0; }
+    @Override public double preferredDistance() { return 2.23; }
     @Override protected int restTicks() { return isEnraged() ? 6 : 14; }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.WITCH_CELEBRATE; }
@@ -62,7 +62,7 @@ public class MutantEngel extends FpeEntity {
     private void rake(float mult, double reach, double halfAngle, double knock, float tilt) {
         FpeUtil.hitCone(this, reach, halfAngle, dmg(mult), knock, 0.2);
         arc((float) reach - 0.4f, (float) halfAngle * 2, tilt, 1.2, BLACK_ARC);
-        FpeUtil.particles(this, INK, FpeUtil.ahead(this, 1.6, 1.2), 12, 0.6, 0.3, 0.6, 0.05);
+        FpeUtil.particles(this, INK, FpeUtil.ahead(this, 1.91, 1.43), 12, 0.6, 0.3, 0.6, 0.05);
         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.1f, 0.6f);
     }
 
@@ -97,29 +97,29 @@ public class MutantEngel extends FpeEntity {
     protected void registerAbilities(List<Ability> out) {
         out.add(MotionArts.inkFade());
         // 1. Claw swipe: claw cocked wide (0-9), horizontal rake t12
-        out.add(Ability.of("claw_swipe", 26, 30).range(0, 3.8).weight(5).faceUntil(10).tick((e, t, k) -> {
+        out.add(Ability.of("claw_swipe", 26, 30).range(0, 4.2).weight(5).faceUntil(10).tick((e, t, k) -> {
             MutantEngel c = (MutantEngel) e;
             if (k == 10) e.dashForward(0.3, 0);
             if (k == 12) c.rake(1.3f, 3.8, 70, 0.8f, 10);
         }));
 
         // 2. Claw combo: backhand t9, forehand t17, overhead slam t27
-        out.add(Ability.of("claw_combo", 36, 50).range(0, 3.6).weight(4).tick((e, t, k) -> {
+        out.add(Ability.of("claw_combo", 36, 50).range(0, 4).weight(4).tick((e, t, k) -> {
             MutantEngel c = (MutantEngel) e;
             if (k == 7 || k == 15 || k == 25) e.dashForward(0.22, 0);
             if (k == 9 || k == 17) { t.invulnerableTime = 0; c.rake(0.75f, 3.4, 65, 0.4, k == 9 ? -15 : 15); }
             if (k == 27) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.4, 35, e.dmg(1.3f), 0.3, 0.6);
+                FpeUtil.hitCone(e, 3.8, 35, e.dmg(1.3f), 0.3, 0.6);
                 c.arc(3.0f, 90, 85, 1.2, BLACK_ARC);
-                FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, c.ground(FpeUtil.ahead(e, 2.0, 0)).add(0, 0.05, 0), 0, 10, 2.4f, 0);
-                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 2.0, 0.2), 20, 0.6, 0.1, 0.6, 0.05);
+                FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, c.ground(FpeUtil.ahead(e, 2.39, 0)).add(0, 0.05, 0), 0, 10, 2.4f, 0);
+                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 2.39, 0.2), 20, 0.6, 0.1, 0.6, 0.05);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.6f);
             }
         }));
 
         // 3. Grab & slam (signature): reaching grab t12, hoists overhead, SLAMS into the floor t36
-        out.add(Ability.of("grab_slam", 56, 120).range(0, 3.6).weight(3).faceUntil(11)
+        out.add(Ability.of("grab_slam", 56, 120).range(0, 4).weight(3).faceUntil(11)
                 .start((e, t, k) -> ((MutantEngel) e).grabbed = false).tick((e, t, k) -> {
             MutantEngel c = (MutantEngel) e;
             if (k == 10) e.dashForward(0.55, 0);
@@ -130,14 +130,14 @@ public class MutantEngel extends FpeEntity {
             }
             if (c.grabbed && k > 12 && k < 36) {
                 double lift = Math.min(2.6, (k - 12) * 0.14);
-                Vec3 hold = FpeUtil.ahead(e, k < 28 ? 1.4 : 0.6, 0.6 + lift).add(FpeUtil.right(e).scale(-0.5));
+                Vec3 hold = FpeUtil.ahead(e, k < 28 ? 1.4 : 0.6, 0.6 + lift).add(FpeUtil.right(e).scale(-0.6));
                 t.setDeltaMovement(hold.subtract(t.position()).scale(0.5));
                 t.hurtMarked = true;
                 t.fallDistance = 0;
                 if (k % 4 == 0) FpeUtil.particles(e, INK, t.position().add(0, 1, 0), 4, 0.3, 0.3, 0.3, 0.02);
             }
             if (k == 36) {
-                Vec3 at = c.ground(FpeUtil.ahead(e, 1.8, 0));
+                Vec3 at = c.ground(FpeUtil.ahead(e, 2.15, 0));
                 if (c.grabbed) {
                     t.teleportTo(at.x, at.y + 0.1, at.z);
                     t.invulnerableTime = 0;
@@ -157,7 +157,7 @@ public class MutantEngel extends FpeEntity {
             MutantEngel c = (MutantEngel) e;
             if (k == 6) FpeUtil.sound(e, SoundEvents.CHICKEN_EGG, 1.2f, 0.6f);
             if (k == 13 || k == 21) {
-                Vec3 from = FpeUtil.ahead(e, 0.5, 2.3).add(FpeUtil.right(e).scale(0.4));
+                Vec3 from = FpeUtil.ahead(e, 0.6, 2.75).add(FpeUtil.right(e).scale(0.48));
                 c.fan(FpeProjectile.Kind.KNIFE, from, t, k == 13 ? 3 : (e.isEnraged() ? 7 : 5), 10, 1.3, e.dmg(0.5f));
                 FpeUtil.particles(e, ParticleTypes.WHITE_ASH, from, 14, 0.4, 0.3, 0.4, 0.05);
                 FpeUtil.sound(e, SoundEvents.ARROW_SHOOT, 1.1f, 1.4f);
@@ -173,9 +173,9 @@ public class MutantEngel extends FpeEntity {
                 FpeUtil.particles(e, INK, e.position(), 16, 0.4, 0.1, 0.4, 0.05);
             }
             if (k >= 10 && k <= 13) {
-                Vec3 a = e.position().add(0, 1.2, 0), b = FpeUtil.ahead(e, 3.4, 1.2);
+                Vec3 a = e.position().add(0, 1.43, 0), b = FpeUtil.ahead(e, 4.06, 1.43);
                 if (k == 13) FpeUtil.hitLine((FpeEntity) e, a, b, 0.9, e.dmg(1.4f), 1.0, 0.25);
-                FpeUtil.particles(e, INK, e.position().add(0, 1, 0), 6, 0.3, 0.3, 0.3, 0.02);
+                FpeUtil.particles(e, INK, e.position().add(0, 1.19, 0), 6, 0.3, 0.3, 0.3, 0.02);
             }
             if (k == 13) {
                 ((MutantEngel) e).arc(3.2f, 30, 0, 1.2, BLACK_ARC);
@@ -187,8 +187,8 @@ public class MutantEngel extends FpeEntity {
         out.add(Ability.of("ground_rake", 40, 80).range(2.5, 12).weight(3).faceUntil(12).tick((e, t, k) -> {
             MutantEngel c = (MutantEngel) e;
             if (k == 14) {
-                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 1.4, 0), 1.6, e.dmg(0.8f), 0.4, 0.4);
-                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 1.4, 0.2), 24, 0.6, 0.1, 0.6, 0.05);
+                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 1.67, 0), 1.6, e.dmg(0.8f), 0.4, 0.4);
+                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 1.67, 0.2), 24, 0.6, 0.1, 0.6, 0.05);
                 FpeUtil.sound(e, SoundEvents.GRAVEL_BREAK, 1.4f, 0.5f);
             }
             if (k >= 14 && k <= 28 && (k - 14) % 2 == 0) {
@@ -201,13 +201,13 @@ public class MutantEngel extends FpeEntity {
         }));
 
         // 7. Guard & counter: claw raised as a shield (t4-24, heavily resisted), then a punishing counter rake t28
-        out.add(Ability.of("guard_counter", 40, 140).range(0, 4).weight(2).tick((e, t, k) -> {
+        out.add(Ability.of("guard_counter", 40, 140).range(0, 4.5).weight(2).tick((e, t, k) -> {
             MutantEngel c = (MutantEngel) e;
             if (k == 4) {
                 e.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 22, 3, false, false));
                 FpeUtil.sound(e, SoundEvents.SHIELD_BLOCK, 1f, 0.6f);
             }
-            if (k > 4 && k < 24 && k % 6 == 0) FpeUtil.particles(e, INK, FpeUtil.ahead(e, 0.8, 1.8), 6, 0.4, 0.4, 0.4, 0.01);
+            if (k > 4 && k < 24 && k % 6 == 0) FpeUtil.particles(e, INK, FpeUtil.ahead(e, 0.96, 2.15), 6, 0.4, 0.4, 0.4, 0.01);
             if (k == 26) e.dashForward(0.4, 0);
             if (k == 28) {
                 boolean hurtRecently = e.getLastHurtByMob() != null && e.tickCount - e.getLastHurtByMobTimestamp() < 30;
@@ -217,7 +217,7 @@ public class MutantEngel extends FpeEntity {
         }));
 
         // 8. Spin kick: full turn on one leg, the long black leg sweeps everything around t12
-        out.add(Ability.of("spin_kick", 28, 45).range(0, 3.2).weight(3).faceUntil(6).tick((e, t, k) -> {
+        out.add(Ability.of("spin_kick", 28, 45).range(0, 3.6).weight(3).faceUntil(6).tick((e, t, k) -> {
             MutantEngel c = (MutantEngel) e;
             if (k == 12) {
                 FpeUtil.hitRadius(e, e.position().add(0, 0.6, 0), 3.0, e.dmg(1.0f), 1.3, 0.4);
@@ -228,17 +228,17 @@ public class MutantEngel extends FpeEntity {
         }));
 
         // 9. Ink quake: hoists the claw (fist) high, hammers the floor t17, ring of ink spikes erupts t20
-        out.add(Ability.of("ink_quake", 40, 100).range(0, 6).weight(2).tick((e, t, k) -> {
+        out.add(Ability.of("ink_quake", 40, 100).range(0, 6.7).weight(2).tick((e, t, k) -> {
             MutantEngel c = (MutantEngel) e;
             if (k == 17) {
-                Vec3 at = c.ground(FpeUtil.ahead(e, 1.6, 0));
+                Vec3 at = c.ground(FpeUtil.ahead(e, 1.91, 0));
                 FpeUtil.hitRadius(e, at, 2.6, e.dmg(1.3f), 1.0, 0.6);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, at.add(0, 0.05, 0), 0, 14, 5.0f, e.dmg(0.4f));
                 FpeUtil.particles(e, INK, at.add(0, 0.2, 0), 30, 1.2, 0.1, 1.2, 0.08);
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXPLODE, 0.9f, 0.7f);
             }
             if (k == 20) {
-                Vec3 at = FpeUtil.ahead(e, 1.6, 0);
+                Vec3 at = FpeUtil.ahead(e, 1.91, 0);
                 int n = e.isEnraged() ? 10 : 7;
                 for (int i = 0; i < n; i++) {
                     double a = i * Math.PI * 2 / n;
@@ -255,7 +255,7 @@ public class MutantEngel extends FpeEntity {
             if (k == 14) {
                 c.trapAt = c.ground(t.position());
                 FpeUtil.fx(e, FpeFx.Kind.TENTACLE, c.trapAt, 4, 26, 1.6f, e.dmg(0.4f)).param(1.0f);
-                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 1.4, 0.2), 16, 0.4, 0.1, 0.4, 0.05);
+                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 1.67, 0.2), 16, 0.4, 0.1, 0.4, 0.05);
                 FpeUtil.sound(e, SoundEvents.SCULK_BLOCK_SPREAD, 1.4f, 0.6f);
             }
             if (k == 24) {
@@ -274,7 +274,7 @@ public class MutantEngel extends FpeEntity {
             MutantEngel c = (MutantEngel) e;
             if (k == 10) FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 2.0f, 0.5f);
             if (k == 18 || k == 26 || k == 34) {
-                Vec3 from = FpeUtil.ahead(e, 0.6, 2.5).add(FpeUtil.right(e).scale(-0.8));
+                Vec3 from = FpeUtil.ahead(e, 0.72, 2.98).add(FpeUtil.right(e).scale(-0.96));
                 FpeUtil.projectile(c, FpeProjectile.Kind.SHADOW_ORB, from, FpeUtil.aim(from, t, 0.5, 0.2).add(0, 0.15, 0), e.dmg(0.8f));
                 FpeUtil.particles(e, INK, from, 10, 0.3, 0.3, 0.3, 0.05);
                 FpeUtil.sound(e, SoundEvents.WITCH_AMBIENT, 1.4f, 0.5f + k * 0.01f);
@@ -286,7 +286,7 @@ public class MutantEngel extends FpeEntity {
         }));
 
         // 12. Claw frenzy (enraged): four alternating rakes t10/16/22/28, rising double-claw uppercut t36
-        out.add(Ability.of("claw_frenzy", 48, 90).range(0, 4.5).weight(4).when(FpeEntity::isEnraged).tick((e, t, k) -> {
+        out.add(Ability.of("claw_frenzy", 48, 90).range(0, 5).weight(4).when(FpeEntity::isEnraged).tick((e, t, k) -> {
             MutantEngel c = (MutantEngel) e;
             if (k == 8 || k == 14 || k == 20 || k == 26 || k == 33) { e.snapFace(t); e.dashForward(0.35, 0); }
             if (k == 10 || k == 16 || k == 22 || k == 28) {
@@ -295,16 +295,16 @@ public class MutantEngel extends FpeEntity {
             }
             if (k == 36) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.4, 60, e.dmg(1.5f), 0.4, 1.1);
+                FpeUtil.hitCone(e, 3.8, 60, e.dmg(1.5f), 0.4, 1.1);
                 c.arc(3.0f, 120, -80, 0.8, BLACK_ARC);
-                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 1.4, 1.0), 24, 0.5, 0.8, 0.5, 0.08);
+                FpeUtil.particles(e, INK, FpeUtil.ahead(e, 1.67, 1.19), 24, 0.5, 0.8, 0.5, 0.08);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.5f);
             }
         }));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("boot_kick", 30, 35).range(0, 3.4).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 3.4, 55, e.dmg(1.1f), 1.4, 0.3);  com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f); } }));
-        out.add(com.fpe.entity.Ability.of("haymaker", 30, 40).range(0, 3.6).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 3.6, 70, e.dmg(1.3f), 1.5, 0.3); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.6f); } }));
-        out.add(com.fpe.entity.Ability.of("elbow_drop", 34, 50).range(0, 2.6).weight(3).faceUntil(12).tick((e, t, tk) -> { if (tk == 15) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.3, 0), 2.6, 2.5, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.5f), 0.6, 0.2)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.2f, 1.2f); } }));
+        out.add(com.fpe.entity.Ability.of("boot_kick", 30, 35).range(0, 3.8).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 3.8, 55, e.dmg(1.1f), 1.4, 0.3);  com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f); } }));
+        out.add(com.fpe.entity.Ability.of("haymaker", 30, 40).range(0, 4).weight(3).faceUntil(10).tick((e, t, tk) -> { if (tk == 13) { com.fpe.entity.FpeUtil.hitCone(e, 4.02, 70, e.dmg(1.3f), 1.5, 0.3); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.6f); } }));
+        out.add(com.fpe.entity.Ability.of("elbow_drop", 34, 50).range(0, 2.9).weight(3).faceUntil(12).tick((e, t, tk) -> { if (tk == 15) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeUtil.enemiesInRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.55, 0), 2.6, 2.5, 1)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.5f), 0.6, 0.2)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2)); } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.2f, 1.2f); } }));
 }
 }

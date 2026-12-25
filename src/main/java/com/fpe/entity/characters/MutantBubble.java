@@ -48,7 +48,7 @@ public class MutantBubble extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(80, 6, 0.33, 2, 0.2); }
 
-    @Override public double preferredDistance() { return 3.0; }
+    @Override public double preferredDistance() { return 3.35; }
     @Override protected int restTicks() { return isEnraged() ? 6 : 12; }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT; }
@@ -60,7 +60,7 @@ public class MutantBubble extends FpeEntity {
     @Override
     public boolean hurt(DamageSource s, float amount) {
         if (shielded && !s.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            FpeUtil.particles(this, ParticleTypes.BUBBLE_POP, position().add(0, 0.7, 0), 8, 0.5, 0.5, 0.5, 0.05);
+            FpeUtil.particles(this, ParticleTypes.BUBBLE_POP, position().add(0, 0.84, 0), 8, 0.5, 0.5, 0.5, 0.05);
             FpeUtil.sound(this, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1f, 1.4f);
             amount *= 0.25f;
         }
@@ -92,9 +92,9 @@ public class MutantBubble extends FpeEntity {
         v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, amp));
     }
 
-    private Vec3 mouth() { return FpeUtil.ahead(this, 0.45, 0.85); }
+    private Vec3 mouth() { return FpeUtil.ahead(this, 0.54, 1.01); }
 
-    private Vec3 hand() { return FpeUtil.ahead(this, 0.5, 0.75).add(FpeUtil.right(this).scale(-0.3)); }
+    private Vec3 hand() { return FpeUtil.ahead(this, 0.6, 0.9).add(FpeUtil.right(this).scale(-0.36)); }
 
     private void fan(Vec3 from, LivingEntity t, int n, double spreadDeg, double speed, float dmg) {
         Vec3 dir = FpeUtil.aim(from, t, speed, 0.3);
@@ -135,36 +135,36 @@ public class MutantBubble extends FpeEntity {
     protected void registerAbilities(List<Ability> out) {
         out.add(MotionArts.craterDrop());
         // 1. Foam slap: right sleeve cocks back, slaps t8; left sleeve slaps t15 (soapy sleeves slow)
-        out.add(Ability.of("foam_slap", 26, 30).range(0, 2.8).weight(5).tick((e, t, k) -> {
+        out.add(Ability.of("foam_slap", 26, 30).range(0, 3.1).weight(5).tick((e, t, k) -> {
             MutantBubble b = (MutantBubble) e;
             if (k == 7 || k == 14) e.dashForward(0.2, 0);
             if (k == 8 || k == 15) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 2.6, 75, e.dmg(0.8f), 0.5, 0.15);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.2, 0), 1.3, 2, 1)) soak(v, 30, 0);
+                FpeUtil.hitCone(e, 2.9, 75, e.dmg(0.8f), 0.5, 0.15);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.43, 0), 1.3, 2, 1)) soak(v, 30, 0);
                 b.arc(1.8f, 140, k == 8 ? -15 : 15, 0.7);
-                b.foamBurst(FpeUtil.ahead(e, 1.1, 0.8), 10, 0.3);
+                b.foamBurst(FpeUtil.ahead(e, 1.31, 0.96), 10, 0.3);
                 FpeUtil.sound(e, SoundEvents.SLIME_ATTACK, 1f, 1.5f);
             }
         }));
 
         // 2. Bubble bonk: squashes down, hops t9-10, slams its big foam head down t12
-        out.add(Ability.of("bubble_bonk", 28, 50).range(0, 3.6).weight(4).faceUntil(9).tick((e, t, k) -> {
+        out.add(Ability.of("bubble_bonk", 28, 50).range(0, 4).weight(4).faceUntil(9).tick((e, t, k) -> {
             MutantBubble b = (MutantBubble) e;
             if (k == 4) FpeUtil.sound(e, SoundEvents.SLIME_SQUISH_SMALL, 1f, 1.2f);
             if (k == 9) e.dashToward(t.position(), Mth.clamp(e.distanceTo(t) * 0.18, 0.25, 0.6), 0.35);
             if (k == 12) {
-                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 0.9, 0), 1.6, e.dmg(1.3f), 0.6, 0.45);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 0.9, 0), 1.6, 2, 1))
+                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 1.07, 0), 1.6, e.dmg(1.3f), 0.6, 0.45);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.07, 0), 1.6, 2, 1))
                     v.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0));
-                b.foamBurst(FpeUtil.ahead(e, 0.9, 0.2), 18, 0.5);
+                b.foamBurst(FpeUtil.ahead(e, 1.07, 0.2), 18, 0.5);
                 FpeUtil.sound(e, SoundEvents.SLIME_JUMP, 1.2f, 0.8f);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, 1.4f);
             }
         }));
 
         // 3. Soap spray: inhales (0-8), sprays a sweeping jet of soapy foam t10-26 (stinging eyes, slippery)
-        out.add(Ability.of("soap_spray", 36, 60).range(0, 5.5).weight(4).faceUntil(10).tick((e, t, k) -> {
+        out.add(Ability.of("soap_spray", 36, 60).range(0, 6.1).weight(4).faceUntil(10).tick((e, t, k) -> {
             MutantBubble b = (MutantBubble) e;
             if (k == 3) FpeUtil.sound(e, SoundEvents.GENERIC_DRINK, 1f, 1.6f);
             if (k >= 10 && k <= 26) {
@@ -255,7 +255,7 @@ public class MutantBubble extends FpeEntity {
                 e.hurtMarked = true;
                 b.puff(FOAM, e.position().add(0, 0.15, 0), 6, 0.3);
                 if (k % 2 == 0) {
-                    for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 0.6, 0), 1.1, 1.5, 1)) {
+                    for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 0.72, 0), 1.1, 1.5, 1)) {
                         if (FpeUtil.hit(b, v, e.dmg(1.0f), 0.9, 0.5)) soak(v, 40, 1);
                     }
                 }
@@ -268,13 +268,13 @@ public class MutantBubble extends FpeEntity {
             MutantBubble b = (MutantBubble) e;
             if (k == 6) FpeUtil.sound(e, SoundEvents.ITEM_PICKUP, 1f, 1.8f);
             if (k == 16) {
-                Vec3 from = FpeUtil.ahead(e, 0.4, 1.3);
+                Vec3 from = FpeUtil.ahead(e, 0.48, 1.55);
                 Vec3 dir = FpeUtil.aim(from, t, 0.7, 0.3);
                 FpeUtil.projectile(b, FpeProjectile.Kind.BOMBLET, from, dir.add(0, 0.25, 0), e.dmg(1.2f));
                 FpeUtil.sound(e, SoundEvents.SNOWBALL_THROW, 1f, 1.5f);
                 FpeUtil.sound(e, SoundEvents.CHICKEN_AMBIENT, 1f, 1.8f);
             }
-            if (k == 26) b.puff(ParticleTypes.BUBBLE_POP, e.position().add(0, 1.3, 0), 6, 0.2);
+            if (k == 26) b.puff(ParticleTypes.BUBBLE_POP, e.position().add(0, 1.55, 0), 6, 0.2);
         }));
 
         // 9. Swirl gaze: the pink swirl eye spins up (0-12), hypnotic stare t14-24 - nausea, slowness, drags the victim in
@@ -282,7 +282,7 @@ public class MutantBubble extends FpeEntity {
             MutantBubble b = (MutantBubble) e;
             if (k == 6) FpeUtil.sound(e, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.6f);
             if (k >= 14 && k <= 24) {
-                Vec3 eye = FpeUtil.ahead(e, 0.3, 0.95);
+                Vec3 eye = FpeUtil.ahead(e, 0.36, 1.13);
                 Vec3 to = t.position().add(0, t.getBbHeight() * 0.6, 0);
                 for (int i = 1; i <= 6; i++) b.puff(PINK, eye.lerp(to, i / 7.0), 1, 0.05);
                 if (k % 5 == 4 && e.hasLineOfSight(t) && e.distanceTo(t) < 12) {
@@ -299,7 +299,7 @@ public class MutantBubble extends FpeEntity {
         }));
 
         // 10. Bubble shield: curls up, shell blooms t8 (damage -75 % until t32), BURST t32 shoves everything away
-        out.add(Ability.of("bubble_shield", 40, 160).range(0, 6).weight(2).blind()
+        out.add(Ability.of("bubble_shield", 40, 160).range(0, 6.7).weight(2).blind()
                 .start((e, t, k) -> ((MutantBubble) e).shielded = false)
                 .end((e, t, k) -> ((MutantBubble) e).shielded = false).tick((e, t, k) -> {
             MutantBubble b = (MutantBubble) e;
@@ -310,7 +310,7 @@ public class MutantBubble extends FpeEntity {
             if (b.shielded && k % 4 == 0) FpeUtil.arc(e, ParticleTypes.BUBBLE_POP, e.position().add(0, 0.6, 0), e.getYRot(), 180, 0.75, 10);
             if (k == 32) {
                 b.shielded = false;
-                FpeUtil.hitRadius(e, e.position(), 2.6, e.dmg(0.9f), 1.6, 0.4);
+                FpeUtil.hitRadius(e, e.position(), 2.9, e.dmg(0.9f), 1.6, 0.4);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 10, 3.5f, 0);
                 b.foamBurst(e.position().add(0, 0.6, 0), 30, 0.9);
                 b.pop(1.6f, 0.6f);
@@ -319,7 +319,7 @@ public class MutantBubble extends FpeEntity {
 
         // 13. Sleeve bind (GRAB): crouch 0-8, lunge-snatch t10, the long straitjacket sleeves wrap and lift the victim,
         //     SQUEEZE t20 / t28 / t36, spins with it 38-44 and flings it away t44 (dizzy)
-        out.add(Ability.of("sleeve_bind", 56, 160).range(0, 2.4).weight(2).faceUntil(10)
+        out.add(Ability.of("sleeve_bind", 56, 160).range(0, 2.7).weight(2).faceUntil(10)
                 .start((e, t, k) -> ((MutantBubble) e).held = null)
                 .end((e, t, k) -> ((MutantBubble) e).held = null).tick((e, t, k) -> {
             MutantBubble b = (MutantBubble) e;
@@ -334,7 +334,7 @@ public class MutantBubble extends FpeEntity {
             if (k <= 10 || k > 44) return;
             if (!b.holding()) { b.held = null; return; }
             LivingEntity v = b.held;
-            if (k < 38) b.safeHold(v, FpeUtil.ahead(e, 0.8, 0.25));
+            if (k < 38) b.safeHold(v, FpeUtil.ahead(e, 0.96, 0.25));
             else {                                   // orbit around her during the spin (turns toward her left like the model)
                 double a = Math.toRadians((k - 38) / 6.0 * 360);
                 Vec3 off = FpeUtil.forward(e).scale(Math.cos(a) * 0.9).subtract(FpeUtil.right(e).scale(Math.sin(a) * 0.9));
@@ -367,7 +367,7 @@ public class MutantBubble extends FpeEntity {
             if (k == 4) FpeUtil.sound(e, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 1.2f, 0.8f);
             if (k == 12) {
                 b.held = b.pickVictim(8.5, 35);
-                Vec3 to = b.held != null ? b.held.position().add(0, b.held.getBbHeight() * 0.5, 0) : FpeUtil.ahead(e, 6, 0.8);
+                Vec3 to = b.held != null ? b.held.position().add(0, b.held.getBbHeight() * 0.5, 0) : FpeUtil.ahead(e, 7.16, 0.96);
                 for (int i = 1; i <= 8; i++) b.puff(ParticleTypes.BUBBLE_POP, b.mouth().lerp(to, i / 8.0), 2, 0.1);
                 FpeUtil.sound(e, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 1.3f, 1.3f);
                 if (b.held != null) b.heldFrom = b.held.position();
@@ -375,13 +375,13 @@ public class MutantBubble extends FpeEntity {
             if (k <= 12 || k > 50) return;
             if (!b.holding()) { b.held = null; return; }
             LivingEntity v = b.held;
-            Vec3 top = FpeUtil.ahead(e, 0.9, 1.35);
+            Vec3 top = FpeUtil.ahead(e, 1.07, 1.61);
             Vec3 p;
             if (k <= 20) { double s = (k - 12) / 8.0; p = b.heldFrom.lerp(top, s * s * (3 - 2 * s)); }
             else if (k < 46) {
                 double ph = k < 26 ? 0 : ((k - 26) % 10) / 10.0;   // pushed up at 26 and 36, falls back by the next push
                 p = top.add(0, k < 26 ? 0.08 * Math.sin(k) : 0.65 * Math.sin(Math.PI * ph), 0);
-            } else { double s = (k - 46) / 4.0; p = top.lerp(FpeUtil.ahead(e, 1.5, 0), s * s); }
+            } else { double s = (k - 46) / 4.0; p = top.lerp(FpeUtil.ahead(e, 1.79, 0), s * s); }
             b.safeHold(v, p);
             if (k % 5 == 3) FpeUtil.stun(v, 8);
             if (k % 3 == 0) FpeUtil.arc(e, ParticleTypes.BUBBLE_POP, v.position().add(0, v.getBbHeight() * 0.5, 0), 0, 180, 1.0, 12);
@@ -434,10 +434,10 @@ public class MutantBubble extends FpeEntity {
         }));
 
         // 11. Pop storm (enraged): bubbles swell while it spins, three ever-wider bursts t16 / t24 / t32
-        out.add(Ability.of("pop_storm", 44, 100).range(0, 6).weight(4).when(FpeEntity::isEnraged).blind().tick((e, t, k) -> {
+        out.add(Ability.of("pop_storm", 44, 100).range(0, 6.7).weight(4).when(FpeEntity::isEnraged).blind().tick((e, t, k) -> {
             MutantBubble b = (MutantBubble) e;
             if (k == 4) FpeUtil.sound(e, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, 1.5f, 1.2f);
-            if (k < 16 && k % 3 == 0) FpeUtil.arc(e, ParticleTypes.BUBBLE, e.position().add(0, 1.0, 0), 0, 180, 1.2, 14);
+            if (k < 16 && k % 3 == 0) FpeUtil.arc(e, ParticleTypes.BUBBLE, e.position().add(0, 1.19, 0), 0, 180, 1.2, 14);
             if (k == 16 || k == 24 || k == 32) {
                 float r = 2.0f + (k - 16) * 0.12f;
                 for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position(), r, 2.5, 1)) {
@@ -482,7 +482,7 @@ public class MutantBubble extends FpeEntity {
         }));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("shoulder_bash", 34, 55).range(2, 7).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 11) e.dashForward(0.95, 0.05); if (tk >= 14 && tk <= 20) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.4, 0), 2.1, e.dmg(1.0f), 1.5, 0.35); } }));
-        out.add(com.fpe.entity.Ability.of("headbutt", 26, 40).range(0, 2.8).weight(3).faceUntil(8).tick((e, t, tk) -> { if (tk == 11) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeCombat.cone(e, 2.8, 40)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.1f), 0.8, 0.25)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, 3)); } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.2f, 1.5f); } }));
+        out.add(com.fpe.entity.Ability.of("shoulder_bash", 34, 55).range(2, 7).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 11) e.dashForward(0.95, 0.05); if (tk >= 14 && tk <= 20) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.67, 0), 2.1, e.dmg(1.0f), 1.5, 0.35); } }));
+        out.add(com.fpe.entity.Ability.of("headbutt", 26, 40).range(0, 3.1).weight(3).faceUntil(8).tick((e, t, tk) -> { if (tk == 11) { for (net.minecraft.world.entity.LivingEntity v : com.fpe.entity.FpeCombat.cone(e, 3.13, 40)) { if (com.fpe.entity.FpeUtil.hit(e, v, e.dmg(1.1f), 0.8, 0.25)) v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, 3)); } com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.ANVIL_LAND, 1.2f, 1.5f); } }));
 }
 }

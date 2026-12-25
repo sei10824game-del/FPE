@@ -100,7 +100,7 @@ public final class PaperblightHost extends FpeEntity {
 
     @Override protected void registerAbilities(List<Ability> out) {
         if (role == Role.LANA) {
-            out.add(Ability.of("puppet_crossbite", 44, 108).range(1, 2.6).weight(4).faceUntil(0)
+            out.add(Ability.of("puppet_crossbite", 44, 108).range(1, 2.9).weight(4).faceUntil(0)
                     .tick((e, target, tick) -> puppetCrossbite(target, tick)));
         }
         out.add(Ability.of("sweep", 34, 48).range(0, reach(3.5)).weight(4).faceUntil(10).tick((e, target, tick) -> {
@@ -162,7 +162,7 @@ public final class PaperblightHost extends FpeEntity {
         Vec3 forward = Vec3.directionFromRotation(0, getYRot());
         Vec3 left = new Vec3(forward.z, 0, -forward.x);
         int side = tick < 18 ? 1 : -1;
-        Vec3 tip = position().add(0, 1.2, 0).add(forward.scale(1.8)).add(left.scale(side * .9));
+        Vec3 tip = position().add(0, 1.43, 0).add(forward.scale(1.8)).add(left.scale(side * .9));
         if ((tick <= 12 || (tick >= 18 && tick <= 24)) && tick % 3 == 0) {
             FpeUtil.particles(this, side == 1 ? ParticleTypes.END_ROD : ParticleTypes.SQUID_INK,
                     tip, side == 1 ? 3 : 6, .09, side == 1 ? .25 : .08, .09, .008);
@@ -175,7 +175,7 @@ public final class PaperblightHost extends FpeEntity {
         // The short capsule is the snapping mouth, rather than the entire arm.
         Vec3 from = tip.subtract(forward.scale(.22));
         Vec3 end = clippedEnd(from, forward, .44);
-        Vec3 shoulder = position().add(0, 1.55, 0);
+        Vec3 shoulder = position().add(0, 1.85, 0);
         if (clippedEnd(shoulder, from.subtract(shoulder).normalize(), shoulder.distanceTo(from)).distanceToSqr(from) > .01) return;
         strikeSegment(from, end, .24, .85f, 0, 0, true);
         FpeUtil.particles(this, ParticleTypes.CRIT, tip, 9, .12, .12, .12, .02);

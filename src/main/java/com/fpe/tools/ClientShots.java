@@ -33,6 +33,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * Dev only: drives a real client and saves screenshots to run/screenshots/fpe.
  * ./gradlew runClient -Pshots="miss_circle:sweep,alice:#death,fen:#idle"   (headless: xvfb-run -a ./gradlew ...)
  * Each entry spawns the character on a flat world and shoots every other tick of the ability; #idle, #walk, #fight and #death are built in.
+ * "fen+alice+riley:#line" stands them next to a husk (1.95 blocks) before a wall with one stripe per block, to compare heights.
  */
 public final class ClientShots {
     private static final List<String[]> SCENES = new ArrayList<>();
@@ -51,7 +52,7 @@ public final class ClientShots {
         if (e.phase != TickEvent.Phase.END) return;
         if (!asked) { if (mc.screen instanceof TitleScreen) { asked = true; open(mc); } return; }
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
-        if (!ready) { if (++warm == 1) mc.setScreen(null); if (warm < 60) return; ready = true; mc.setScreen(null); mc.options.pauseOnLostFocus = false; mc.options.renderDistance().set(4); mc.gui.getChat().clearMessages(false); mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); prepare(mc.getSingleplayerServer()); return; }
+        if (!ready) { if (++warm == 1) mc.setScreen(null); if (warm < 60) return; ready = true; mc.setScreen(null); mc.options.pauseOnLostFocus = false; mc.options.hideGui = true; mc.options.renderDistance().set(4); mc.gui.getChat().clearMessages(false); mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); prepare(mc.getSingleplayerServer()); return; }
         if (scene >= SCENES.size()) { mc.stop(); return; }
         String what = SCENES.get(scene)[1];
         clock++;
@@ -95,7 +96,13 @@ public final class ClientShots {
         List<Entity> old = new ArrayList<>();
         l.getAllEntities().forEach(old::add);
         for (Entity x : old) if (!(x instanceof net.minecraft.world.entity.player.Player)) x.discard();
-        FpeEntity f = (FpeEntity) BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(FpeMod.MODID, who)).create(l);
+        run(s, "fill -16 -60 -3 16 -48 -3 minecraft:air");
+        boolean line = what.equals("#line");
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(line ? 30 : 70));
+        if (line) { line(s, l, who.split("\\+")); return; }
+        FpeEntity f = (FpeEntity) make(l, who);
+        float k = Math.max(1, f.getBbHeight() / 3); // step back for giants
+        run(s, String.format("tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", 3.7 * k, -60 + 2 * k, 3.9 * k, 0.1 * k, -60 + 1.3 * k, 0.9 * k));
         boolean walk = what.equals("#walk"), fight = what.equals("#fight");
         f.moveTo(walk ? -2 : 0, -60, walk ? 2.4 : 0, 0, 0);
         f.setNoAi(!walk && !fight);
@@ -109,6 +116,35 @@ public final class ClientShots {
         dummy.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         if (walk || fight || !what.startsWith("#")) { l.addFreshEntity(dummy); f.setTarget(dummy); }
     }
+
+    private static void run(MinecraftServer s, String command) { s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), command); }
+
+    private static void line(MinecraftServer s, ServerLevel l, String[] who) {
+        List<Mob> row = new ArrayList<>();
+        row.add(EntityType.HUSK.create(l));
+        for (String w : who) row.add(make(l, w));
+        double wide = 0, x = 0;
+        for (Mob m : row) wide += gap(m);
+        for (Mob m : row) {
+            m.moveTo(x + gap(m) / 2 - wide / 2, -60, 0, 0, 0); m.setYHeadRot(0); m.setYBodyRot(0); x += gap(m);
+            m.setNoAi(true); l.addFreshEntity(m);
+        }
+        for (int y = 0; y < 12; y++) run(s, "fill -16 " + (y - 60) + " -3 16 " + (y - 60) + " -3 minecraft:" + (y % 2 == 0 ? "light_blue" : "cyan") + "_concrete");
+        double far = Math.max(wide, 9) * 1.1;
+        double eye = -60 + far * 0.24 - 1.62;
+        run(s, String.format("tp @a 0 %.2f %.2f facing 0 %.2f 0", eye, far, eye));
+        length = 4;
+    }
+
+    /** "id" or "id@form" */
+    private static Mob make(ServerLevel l, String who) {
+        String[] p = who.split("@");
+        Mob m = (Mob) BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(FpeMod.MODID, p[0])).create(l);
+        if (p.length > 1) { ((FpeEntity) m).setVariant(Integer.parseInt(p[1])); m.refreshDimensions(); }
+        return m;
+    }
+
+    private static double gap(Mob m) { return Math.max(1.7, m.getBbHeight() * 0.62); }
 
     private static boolean moves(String what) { return what.equals(MotionArts.RUSH) || what.equals(MotionArts.DROP); }
 

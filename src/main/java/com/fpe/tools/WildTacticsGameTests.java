@@ -63,7 +63,7 @@ public final class WildTacticsGameTests {
         for(int y=2;y<=7;y++)for(int z=1;z<=12;z++)h.setBlock(new BlockPos(4,y,z),Blocks.STONE);
         e.setNoAi(false);e.setNoGravity(false);Vec3 start=e.position();
         h.assertTrue(e.forceAbility("wall_run_pounce"),"Wall run must start through server controller");
-        h.runAtTickTime(18,()->{h.assertTrue(e.getY()>start.y+0.35 && e.getZ()>start.z+0.35,"Wall run must physically ascend diagonally: "+e.position());h.assertTrue(h.getLevel().noCollision(e,e.getBoundingBox()),"Wall run cannot enter blocks");});
+        h.runAtTickTime(18,()->{h.assertTrue(e.getY()>start.y+0.35 && e.getZ()>start.z+0.35,"Wall run must physically ascend diagonally: "+e.position()+" target="+e.getTarget()+" victim="+v+" hurtBy="+e.getLastHurtByMob());h.assertTrue(h.getLevel().noCollision(e,e.getBoundingBox()),"Wall run cannot enter blocks");});
         h.runAtTickTime(58,()->{h.assertTrue(e.getY()<start.y+2,"Wall pounce must return under ordinary gravity");h.assertTrue(h.getLevel().noCollision(e,e.getBoundingBox()),"Pounce cannot enter blocks");e.discard();v.discard();h.succeed();});
     }
     @GameTest(template="combat_empty")
@@ -134,7 +134,7 @@ public final class WildTacticsGameTests {
         h.assertTrue(arrival.getHealth()==200,"A push after hitting a wall must not revive pounce damage");
         h.succeed();
     }
-    private static FpeEntity actor(GameTestHelper h,boolean wolf){FpeEntity e=(wolf?h.spawn(ModEntities.WILD_WOLF.get(),5,2,2):h.spawn(ModEntities.CRAZY_ONE.get(),5,2,2));if(wolf)e.setPos(e.getX()+0.1,e.getY(),e.getZ());e.setNoAi(true);e.setNoGravity(true);e.setOnGround(true);e.setYRot(0);return e;}
+    private static FpeEntity actor(GameTestHelper h,boolean wolf){FpeEntity e=(wolf?h.spawn(ModEntities.WILD_WOLF.get(),5,2,2):h.spawn(ModEntities.CRAZY_ONE.get(),5,2,2));if(wolf)e.setPos(e.getX()+e.getBbWidth()/2-.45,e.getY(),e.getZ());e.setNoAi(true);e.setNoGravity(true);e.setOnGround(true);e.setYRot(0);return e;}
     private static Zombie victim(GameTestHelper h,int x,int z){Zombie v=h.spawn(EntityType.ZOMBIE,x,2,z);v.setNoAi(true);v.setNoGravity(true);v.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);v.setHealth(200);return v;}
     private static Ability ability(FpeEntity e,String id){return e.abilities().stream().filter(a->a.id.equals(id)).findFirst().orElseThrow(()->new AssertionError("Missing "+id));}
 }

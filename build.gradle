@@ -97,6 +97,7 @@ minecraft {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', mod_id
+            args '--world', 'gametest' // its own world; its mobs are removed below
         }
 
         data {
@@ -211,6 +212,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 // headless model/animation preview:  ./gradlew preview -Pspec=miss_circle   (or -Pspec=all|proj|fx)  -> build/preview/*.png
+// Mobs left in a kept world load beside the next run's fixtures and draw their aggro.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { doFirst { delete 'run/gametest/entities' } }
+
 tasks.register('preview', JavaExec) {
     dependsOn 'classes'
     classpath = sourceSets.main.runtimeClasspath

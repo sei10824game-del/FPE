@@ -38,7 +38,7 @@ public final class PaperblightGameTests {
             h.assertTrue(restored instanceof Paperblight, "Saved boss must reload");
             Paperblight loaded = (Paperblight) restored;
             h.assertTrue(loaded.getVariant() == phase && !loaded.isEcho(), "Saved form must remain intact");
-            h.assertTrue(Math.abs(loaded.getBbHeight() - new float[] {2.2f, 3.6f, 4.8f}[phase]) < .01,
+            h.assertTrue(Math.abs(loaded.getBbHeight() - new float[] {2.63f, 4.3f, 5.73f}[phase]) < .01,
                     "Each form needs its matching dimensions");
         }
         h.succeed();

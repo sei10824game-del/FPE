@@ -82,7 +82,7 @@ public final class NormalAliceTacticsGameTests {
         for(int x=0;x<12;x++)for(int z=0;z<14;z++)h.setBlock(new net.minecraft.core.BlockPos(x,1,z),net.minecraft.world.level.block.Blocks.STONE);
         for(int y=2;y<14;y++)for(int z=0;z<14;z++)h.setBlock(new net.minecraft.core.BlockPos(7,y,z),net.minecraft.world.level.block.Blocks.STONE);
         // Start at a collision-free clearance beside the wall.
-        a.setPos(h.absolutePos(new net.minecraft.core.BlockPos(5,2,3)).getX(),a.getY(),a.getZ());
+        a.setPos(h.absolutePos(new net.minecraft.core.BlockPos(7,2,3)).getX()-a.getBbWidth()/2-.25,a.getY(),a.getZ());
         a.setNoAi(false);a.setNoGravity(false);a.setTarget(v);Vec3Start(a,h);
     }
     private static void Vec3Start(FpeEntity a,GameTestHelper h) {

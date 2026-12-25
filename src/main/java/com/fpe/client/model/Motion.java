@@ -88,7 +88,7 @@ public final class Motion {
     private String clip;
     private float blendFrom, blendLen, time = Float.NaN, pitch, bank;
     // footwork
-    private float phase, lastLimb = Float.NaN, hip, ready, tuck, squat, squatVel, fall;
+    private float phase, lastLimb = Float.NaN, hip, ready, tuck, squat, squatVel, fall, lean;
     // afterimages: position, yaw, time and pose of the last few dash frames
     private static final int GHOSTS = 6;
     private static final float GHOST_LIFE = 9f;
@@ -132,7 +132,7 @@ public final class Motion {
     /** fighting stance, sidestepping legs, knees that give on landing and tuck in the air */
     private void stance(FpeEntity e, AnimCtx c, float dt, boolean fresh, float life) {
         if (rig.upper <= 0) return;
-        if (fresh) { ready = tuck = squat = squatVel = fall = 0; }
+        if (fresh) { ready = tuck = squat = squatVel = fall = lean = 0; }
         boolean free = c.ability.isEmpty() && c.stance == 0, air = !e.onGround();
         float ease = 1 - (float) Math.exp(-0.22f * dt), still = 1 - c.walk();
         ready += ((free && e.isAggressive() ? 1 : 0) - ready) * ease;
@@ -141,6 +141,7 @@ public final class Motion {
         else { if (fall < -0.2f) squatVel += Math.min(0.2f, -fall * 0.3f); fall = 0; }
         int steps = Math.max(1, (int) Math.ceil(dt / 0.25f));
         for (int s = 0; s < steps; s++) { float h = dt / steps; squatVel += (-0.25f * squat - 0.5f * squatVel) * h; squat = Math.max(0, squat + squatVel * h); }
+        lean += (e.stoop() * RAD * (c.ability.isEmpty() ? 0.4f * ready : 1) - lean) * (1 - (float) Math.exp(-0.4f * dt));
         List<BoneMesh.Bone> bones = rig.mesh.bones;
         float beat = Mth.sin(c.age * 0.3f + e.getId()), on = ready * life * (1 - tuck);
         // knees: with both feet kept where they are, the thighs lean by a and the shins make up for it by b
@@ -157,11 +158,11 @@ public final class Motion {
         }
         if (rig.chest >= 0) {
             ModelPart p = bones.get(rig.chest).part;
-            p.xRot += 0.08f * on + 0.5f * squat * life; p.yRot += (0.13f + 0.04f * Mth.sin(c.age * 0.11f) * still) * on - side * 0.2f;
+            p.xRot += 0.08f * on + 0.5f * squat * life + lean * life; p.yRot += (0.13f + 0.04f * Mth.sin(c.age * 0.11f) * still) * on - side * 0.2f;
         }
         if (rig.head >= 0) {
             ModelPart p = bones.get(rig.head).part;
-            p.xRot -= 0.08f * on + 0.3f * squat * life; p.yRot -= 0.13f * on - side * 0.2f;
+            p.xRot -= 0.08f * on + 0.3f * squat * life + (c.ability.isEmpty() ? lean * life : 0); p.yRot -= 0.13f * on - side * 0.2f;
         }
     }
 

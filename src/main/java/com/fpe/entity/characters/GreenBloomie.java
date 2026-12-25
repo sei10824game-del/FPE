@@ -51,7 +51,7 @@ public class GreenBloomie extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(100, 7, 0.31, 3, 0.3); }
 
-    @Override public double preferredDistance() { return 2.0; }
+    @Override public double preferredDistance() { return 2.08; }
     @Override protected int restTicks() { return isEnraged() ? 8 : 16; }
 
     // ------------------------------------------------------------------ helpers
@@ -114,7 +114,7 @@ public class GreenBloomie extends FpeEntity {
 
     /** needle tip position (syringe held forward at chest height) */
     static Vec3 tip(FpeEntity e, double reach) {
-        return FpeUtil.ahead(e, reach, 1.25).add(FpeUtil.right(e).scale(-0.25));
+        return FpeUtil.ahead(e, reach, 1.25).add(FpeUtil.right(e).scale(-0.27));
     }
 
     @Override
@@ -145,7 +145,7 @@ public class GreenBloomie extends FpeEntity {
     protected void registerAbilities(List<Ability> out) {
         out.add(MotionArts.afterimageRush());
         // 1. Needle jab: pulls the syringe back (0-6), lunging stab t9, retract
-        out.add(Ability.of("needle_jab", 24, 40).range(0, 3.8).weight(4).faceUntil(7).tick((e, t, tk) -> {
+        out.add(Ability.of("needle_jab", 24, 40).range(0, 3.9).weight(4).faceUntil(7).tick((e, t, tk) -> {
             if (tk == 3) FpeUtil.sound(e, SoundEvents.GLASS_HIT, 0.8f, 1.6f);
             if (tk == 7) e.dashForward(0.3, 0);
             if (tk == 9) {
@@ -156,30 +156,30 @@ public class GreenBloomie extends FpeEntity {
         }));
 
         // 2. Needle sweep: winds the syringe across her body (0-10), wide backhand sweep t13
-        out.add(Ability.of("needle_sweep", 30, 55).range(0, 4.0).weight(3).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("needle_sweep", 30, 55).range(0, 4.2).weight(3).faceUntil(10).tick((e, t, tk) -> {
             if (tk == 11) e.dashForward(0.2, 0);
             if (tk == 13) {
-                FpeUtil.hitCone(e, 4.0, 75, e.dmg(1.2f), 0.8, 0.2);
+                FpeUtil.hitCone(e, 4.15, 75, e.dmg(1.2f), 0.8, 0.2);
                 arc(e, 3.4f, 150, 4, 1.1, GREEN_ARC);
-                FpeUtil.arc(e, TOXIC, e.position().add(0, 1.1, 0), e.getYRot(), 70, 3.0, 16);
+                FpeUtil.arc(e, TOXIC, e.position().add(0, 1.17, 0), e.getYRot(), 70, 3.0, 16);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
             }
         }));
 
         // 3. Briefcase bash: swings the case back (0-9), rising uppercut swing t12 (launch + slow)
-        out.add(Ability.of("case_bash", 28, 60).range(0, 3.2).weight(3).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("case_bash", 28, 60).range(0, 3.3).weight(3).faceUntil(10).tick((e, t, tk) -> {
             if (tk == 10) e.dashForward(0.25, 0);
             if (tk == 12) {
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.6, 0), 1.7, 2.5, 1))
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.7, 0), 1.7, 2.5, 1))
                     if (FpeUtil.hit(e, v, e.dmg(1.3f), 1.1, 0.5)) dose(v, MobEffects.MOVEMENT_SLOWDOWN, 40, 1);
                 arc(e, 2.4f, 110, 70, 1.0, GREY_ARC);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.6, 1.4), 10, 0.3, 0.3, 0.3, 0.2);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.7, 1.49), 10, 0.3, 0.3, 0.3, 0.2);
                 FpeUtil.sound(e, SoundEvents.ANVIL_PLACE, 0.6f, 1.6f);
             }
         }));
 
         // 4. Inoculate: two quick jabs t8 / t15, then drives the needle in and empties the plunger t26 (strong poison + weakness)
-        out.add(Ability.of("inoculate", 44, 90).range(0, 3.4).weight(3).faceUntil(14).tick((e, t, tk) -> {
+        out.add(Ability.of("inoculate", 44, 90).range(0, 3.5).weight(3).faceUntil(14).tick((e, t, tk) -> {
             if (tk == 6 || tk == 13 || tk == 23) e.dashForward(0.2, 0);
             if (tk == 8 || tk == 15) {
                 stab(e, 3.5, 30, 0.55f, 0.1, 0, 0, 0);
@@ -197,23 +197,23 @@ public class GreenBloomie extends FpeEntity {
         }));
 
         // 5. Heel kick: raises the stiletto boot high (0-8), axe-kick chop down t11
-        out.add(Ability.of("heel_kick", 26, 50).range(0, 3.0).weight(3).faceUntil(8).tick((e, t, tk) -> {
+        out.add(Ability.of("heel_kick", 26, 50).range(0, 3.1).weight(3).faceUntil(8).tick((e, t, tk) -> {
             if (tk == 9) e.dashForward(0.2, 0);
             if (tk == 11) {
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.5, 0), 1.5, 2.5, 1))
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.59, 0), 1.5, 2.5, 1))
                     if (FpeUtil.hit(e, v, e.dmg(1.15f), 0.5, -0.2)) dose(v, MobEffects.MOVEMENT_SLOWDOWN, 30, 2);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.5, 0.3), 10, 0.3, 0.1, 0.3, 0.2);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.59, 0.3), 10, 0.3, 0.1, 0.3, 0.2);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 1.1f);
             }
         }));
 
         // 6. Plunger slam: hoists the syringe overhead (0-14), slams the needle into the ground t18 (blast + gas puddle), yanks it out t26
-        out.add(Ability.of("plunger_slam", 38, 90).range(1.0, 4.6).weight(2).faceUntil(14).tick((e, t, tk) -> {
+        out.add(Ability.of("plunger_slam", 38, 90).range(1.0, 4.8).weight(2).faceUntil(14).tick((e, t, tk) -> {
             if (tk == 16) e.dashForward(0.2, 0);
             if (tk == 18) {
-                Vec3 at = FpeUtil.ahead(e, 2.6, 0.05);
+                Vec3 at = FpeUtil.ahead(e, 2.76, 0.05);
                 FpeUtil.hitRadius(e, at, 1.8, e.dmg(1.5f), 0.5, 0.45);
-                FpeUtil.hitLine(e, e.position().add(0, 1, 0), at.add(0, 1, 0), 0.5, e.dmg(0.5f), 0.2, 0.1);
+                FpeUtil.hitLine(e, e.position().add(0, 1.06, 0), at.add(0, 1, 0), 0.5, e.dmg(0.5f), 0.2, 0.1);
                 ((GreenBloomie) e).cloud(at, 2.2, 60, 0.3);
                 puff(e, at, 20, 0.7);
                 FpeUtil.particles(e, ParticleTypes.EXPLOSION, at, 1, 0, 0, 0, 0);
@@ -238,19 +238,19 @@ public class GreenBloomie extends FpeEntity {
         }));
 
         // 8. Syringe spin: coils (0-6), whirls three full turns with syringe + case held out, hits t10 / t18 / t26, dizzy wobble
-        out.add(Ability.of("syringe_spin", 36, 80).range(0, 3.6).weight(2).faceUntil(6).tick((e, t, tk) -> {
+        out.add(Ability.of("syringe_spin", 36, 80).range(0, 3.7).weight(2).faceUntil(6).tick((e, t, tk) -> {
             if (tk == 10 || tk == 18 || tk == 26) {
                 for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position(), 3.2, 2.5, 1)) {
                     v.invulnerableTime = 0;
                     if (FpeUtil.hit(e, v, e.dmg(0.7f), 0.6, 0.15)) dose(v, MobEffects.POISON, 40, 0);
                 }
-                FpeUtil.arc(e, TOXIC, e.position().add(0, 1.1, 0), 0, 180, 2.8, 24);
+                FpeUtil.arc(e, TOXIC, e.position().add(0, 1.17, 0), 0, 180, 2.8, 24);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.9f + tk * 0.01f);
             }
         }));
 
         // 9. Gas vent: hunches and exhales through the respirator - pulses t12 / t20 / t28, leaves a lingering cloud around her
-        out.add(Ability.of("gas_vent", 44, 140).range(0, 5.0).weight(2).blind().tick((e, t, tk) -> {
+        out.add(Ability.of("gas_vent", 44, 140).range(0, 5.2).weight(2).blind().tick((e, t, tk) -> {
             if (tk == 6) FpeUtil.sound(e, SoundEvents.PLAYER_BREATH, 1f, 0.5f);
             if (tk == 12) ((GreenBloomie) e).cloud(e.position(), 3.4, 80, 0.35);
             if (tk == 12 || tk == 20 || tk == 28) {
@@ -261,7 +261,7 @@ public class GreenBloomie extends FpeEntity {
                         if (tk == 28) dose(v, MobEffects.CONFUSION, 100, 0);
                     }
                 }
-                puff(e, FpeUtil.ahead(e, 1.2, 1.6), 30, 1.2);
+                puff(e, FpeUtil.ahead(e, 1.28, 1.7), 30, 1.2);
                 FpeUtil.sound(e, SoundEvents.FIRE_EXTINGUISH, 1f, 0.5f);
             }
         }));
@@ -271,7 +271,7 @@ public class GreenBloomie extends FpeEntity {
             GreenBloomie g = (GreenBloomie) e;
             if (tk == 13) FpeUtil.sound(e, SoundEvents.CHEST_OPEN, 0.8f, 1.6f);
             if (tk == 14) {
-                Vec3 from = e.position().add(0, 1.3, 0).add(FpeUtil.right(e).scale(0.45)).add(FpeUtil.forward(e).scale(0.5));
+                Vec3 from = e.position().add(0, 1.38, 0).add(FpeUtil.right(e).scale(0.48)).add(FpeUtil.forward(e).scale(0.53));
                 Vec3 to = t.position();
                 double flight = 16, dx = to.x - from.x, dz = to.z - from.z;
                 double vx = dx / (flight * 0.86), vz = dz / (flight * 0.86);
@@ -292,7 +292,7 @@ public class GreenBloomie extends FpeEntity {
         out.add(Ability.of("needle_spray", 34, 140).range(3.0, 8.0).weight(1).faceUntil(12).tick((e, t, tk) -> {
             if (tk == 8) FpeUtil.sound(e, SoundEvents.BREWING_STAND_BREW, 1f, 1.2f);
             if (tk == 14 || tk == 18 || tk == 22) {
-                Vec3 a = tip(e, 2.6), b = a.add(FpeUtil.forward(e).scale(6.5)).add(0, -0.4, 0);
+                Vec3 a = tip(e, 2.6), b = a.add(FpeUtil.forward(e).scale(6.91)).add(0, -0.4, 0);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position(), 9.5, 3, 2)) {
                     if (v.getBoundingBox().inflate(0.7).clip(a, b).isPresent()) {
                         v.invulnerableTime = 0;
@@ -310,8 +310,8 @@ public class GreenBloomie extends FpeEntity {
 
         // 12. Overdose (ENRAGED): stabs the syringe into the floor t16, hammers the plunger with the briefcase t22 / t28 / t34 -
         //     toxic shockwaves ripple out, the last one huge (poison II + nausea) and the ground keeps fuming
-        out.add(Ability.of("overdose", 50, 160).range(0, 6.0).weight(3).when(FpeEntity::isEnraged).faceUntil(14).tick((e, t, tk) -> {
-            Vec3 at = FpeUtil.ahead(e, 1.6, 0.05);
+        out.add(Ability.of("overdose", 50, 160).range(0, 6.2).weight(3).when(FpeEntity::isEnraged).faceUntil(14).tick((e, t, tk) -> {
+            Vec3 at = FpeUtil.ahead(e, 1.7, 0.05);
             if (tk == 16) {
                 FpeUtil.hitRadius(e, at, 1.3, e.dmg(0.8f), 0.3, 0.3);
                 puff(e, at, 10, 0.3);
@@ -338,7 +338,7 @@ public class GreenBloomie extends FpeEntity {
 
         // 13. Lethal dose (ENRAGED signature): dash t8, impales the target t12 and hoists it (12-30), slams the plunger home
         //     with the briefcase t30 (huge damage + wither + poison II), flings the body off the needle t40
-        out.add(Ability.of("lethal_dose", 60, 220).range(0, 5.0).weight(3).when(FpeEntity::isEnraged).faceUntil(10)
+        out.add(Ability.of("lethal_dose", 60, 220).range(0, 5.2).weight(3).when(FpeEntity::isEnraged).faceUntil(10)
                 .start((e, t, tk) -> ((GreenBloomie) e).impaled = false).tick((e, t, tk) -> {
             GreenBloomie g = (GreenBloomie) e;
             if (tk == 2) FpeUtil.sound(e, SoundEvents.PLAYER_BREATH, 1f, 0.4f);
@@ -376,7 +376,7 @@ public class GreenBloomie extends FpeEntity {
 
         // ---------------------------------------------------------- crowd control
         // 14. Paralytic jab (STUN): dart-grip aim (0-8), needle into the neck t11, empties the paralytic 11-17 -> victim frozen
-        out.add(Ability.of("paralytic_jab", 30, 140).range(0, 3.4).weight(2).faceUntil(9).tick((e, t, tk) -> {
+        out.add(Ability.of("paralytic_jab", 30, 140).range(0, 3.5).weight(2).faceUntil(9).tick((e, t, tk) -> {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.BREWING_STAND_BREW, 0.8f, 1.8f);
             if (tk == 9) e.dashForward(0.3, 0);
             if (tk == 11) {
@@ -395,25 +395,25 @@ public class GreenBloomie extends FpeEntity {
 
         // 15. Knockout gas (DAZE): turns side-on, lid bursts open t12, three pumps of gas t14 / t20 / t26 in a cone (nausea + blindness),
         //     a lingering cloud where it pooled; lid snaps shut t32
-        out.add(Ability.of("knockout_gas", 42, 160).range(1.5, 6.0).weight(2).faceUntil(12).tick((e, t, tk) -> {
+        out.add(Ability.of("knockout_gas", 42, 160).range(1.5, 6.2).weight(2).faceUntil(12).tick((e, t, tk) -> {
             if (tk == 9) FpeUtil.sound(e, SoundEvents.IRON_TRAPDOOR_OPEN, 0.8f, 1.6f);
             if (tk == 12) FpeUtil.sound(e, SoundEvents.CHEST_OPEN, 1f, 1.4f);
             if (tk == 14 || tk == 20 || tk == 26) {
-                for (LivingEntity v : FpeCombat.cone(e, 5.5, 35)) {
+                for (LivingEntity v : FpeCombat.cone(e, 5.71, 35)) {
                     if (!FpeUtil.canHurt(e, v)) continue;
                     v.invulnerableTime = 0;
                     if (FpeUtil.hit(e, v, e.dmg(0.2f), 0.1, 0) && tk == 14) FpeUtil.daze(v, 90);
                 }
-                for (int i = 1; i <= 5; i++) puff(e, FpeUtil.ahead(e, i * 1.0, 1.2).add(FpeUtil.right(e).scale(0.4)), 6, 0.2 + i * 0.12);
+                for (int i = 1; i <= 5; i++) puff(e, FpeUtil.ahead(e, i * 1.0, 1.2).add(FpeUtil.right(e).scale(0.43)), 6, 0.2 + i * 0.12);
                 FpeUtil.sound(e, SoundEvents.FIRE_EXTINGUISH, 1f, 0.8f);
             }
-            if (tk == 26) ((GreenBloomie) e).cloud(FpeUtil.ahead(e, 3.2, 0.05), 2.0, 50, 0.2);
+            if (tk == 26) ((GreenBloomie) e).cloud(FpeUtil.ahead(e, 3.4, 0.05), 2.0, 50, 0.2);
             if (tk == 32) FpeUtil.sound(e, SoundEvents.CHEST_CLOSE, 1f, 1.4f);
         }));
 
         // 16. Specimen grab (GRAB + DISARM): drops the briefcase, snatches the victim by the collar t10 (weapon knocked away), hoists it up,
         //     injects it three times t20 / t28 / t36 (paralytic), heaves it overhead and slams it down t44 (stunned), picks the case back up
-        out.add(Ability.of("specimen_grab", 64, 200).range(0, 3.0).weight(2).faceUntil(9)
+        out.add(Ability.of("specimen_grab", 64, 200).range(0, 3.1).weight(2).faceUntil(9)
                 .start((e, t, tk) -> ((GreenBloomie) e).held = null)
                 .end((e, t, tk) -> ((GreenBloomie) e).held = null).tick((e, t, tk) -> {
             GreenBloomie g = (GreenBloomie) e;

@@ -84,7 +84,7 @@ public final class GunMuzzleGameTests {
             double forward=GunMuzzles.position(owner,"volley",18).orElseThrow().z-owner.getZ();
             double paneZ=h.absolutePos(new BlockPos(5,3,6)).getZ();
             owner.setPos(owner.getX(),owner.getY(),paneZ+.77-forward);
-            BlockPos pane=h.absolutePos(new BlockPos(5,3,6));
+            BlockPos pane=BlockPos.containing(owner.getX(),GunMuzzles.position(owner,"volley",18).orElseThrow().y,paneZ+.5);
             h.getLevel().setBlockAndUpdate(pane,Blocks.GLASS_PANE.defaultBlockState()
                 .setValue(BlockStateProperties.EAST,true).setValue(BlockStateProperties.WEST,true));
             Vec3 muzzle=GunMuzzles.position(owner,"volley",18).orElseThrow();

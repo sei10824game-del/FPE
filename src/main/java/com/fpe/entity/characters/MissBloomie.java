@@ -56,7 +56,7 @@ public class MissBloomie extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(90, 7, 0.30, 4, 0.3); }
 
-    @Override public double preferredDistance() { return 2.5; }
+    @Override public double preferredDistance() { return 2.79; }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.WITCH_CELEBRATE; }
     @Override protected SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource s) { return SoundEvents.WITCH_HURT; }
@@ -73,46 +73,46 @@ public class MissBloomie extends FpeEntity {
         out.add(TerrainCombat.wallSlam());
         out.add(TerrainCombat.wallRebound());
         // 1. claws: downward rake + backhand return rake
-        out.add(Ability.of("claw_rake", 28, 40).range(0, 3.2).weight(4).faceUntil(15).tick((e, t, tk) -> {
+        out.add(Ability.of("claw_rake", 28, 40).range(0, 3.6).weight(4).faceUntil(15).tick((e, t, tk) -> {
             if (tk == 7) e.dashForward(0.3, 0.02);
             if (tk == 9 || tk == 17) {
-                FpeCombat.slashArc(e, 2.6f, 120, tk == 9 ? 70 : -20, tk == 9 ? 0 : 10, 1.3, FpeCombat.SLASH);
-                FpeCombat.cut(e, 3.0, 65, e.dmg(tk == 9 ? 1.0f : 1.2f), 0.5, 0.2, tk == 17 ? 40 : 0, true);
+                FpeCombat.slashArc(e, 2.9f, 120, tk == 9 ? 70 : -20, tk == 9 ? 0 : 10, 1.55, FpeCombat.SLASH);
+                FpeCombat.cut(e, 3.35, 65, e.dmg(tk == 9 ? 1.0f : 1.2f), 0.5, 0.2, tk == 17 ? 40 : 0, true);
                 swish(e, tk == 9 ? 1.4f : 1.1f);
             }
         }));
         // 2. the big striped box-cutter: wide horizontal sweep
-        out.add(Ability.of("cleaver_slash", 34, 70).range(0, 4.2).weight(3).faceUntil(12).tick((e, t, tk) -> {
+        out.add(Ability.of("cleaver_slash", 34, 70).range(0, 4.7).weight(3).faceUntil(12).tick((e, t, tk) -> {
             if (tk == 8) FpeUtil.sound(e, SoundEvents.ARMOR_EQUIP_IRON, 1f, 0.6f);
             if (tk == 13) e.dashForward(0.35, 0.02);
             if (tk == 15) {
-                FpeCombat.slashArc(e, 4.4f, 200, 0, 0, 1.0, FpeCombat.SLASH);
-                FpeCombat.cut(e, 4.4, 100, e.dmg(1.6f), 1.1, 0.3, 0, false);
+                FpeCombat.slashArc(e, 4.91f, 200, 0, 0, 1.19, FpeCombat.SLASH);
+                FpeCombat.cut(e, 4.91, 100, e.dmg(1.6f), 1.1, 0.3, 0, false);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.6f);
             }
         }));
         // 3. canon: crouching sweep at the ankles -> hamstrung (heavy slow) + bleeding
-        out.add(Ability.of("leg_slash", 26, 60).range(0, 3.6).weight(4).faceUntil(9).tick((e, t, tk) -> {
+        out.add(Ability.of("leg_slash", 26, 60).range(0, 4).weight(4).faceUntil(9).tick((e, t, tk) -> {
             if (tk == 8) e.dashForward(0.4, 0.0);
             if (tk == 11) {
-                FpeCombat.slashArc(e, 3.2f, 150, 8, 0, 0.35, FpeCombat.SLASH_RED);
-                for (LivingEntity v : FpeCombat.cone(e, 3.3, 75)) {
+                FpeCombat.slashArc(e, 3.57f, 150, 8, 0, 0.35, FpeCombat.SLASH_RED);
+                for (LivingEntity v : FpeCombat.cone(e, 3.68, 75)) {
                     if (FpeUtil.hit(e, v, e.dmg(1.1f), 0.2, 0.05)) {
                         slow(v, 70, 2);
                         FpeCombat.bleed(e, v, 50);
                     }
                 }
                 swish(e, 1.6f);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.6, 0.3), 12, 0.6, 0.1, 0.6, 0.2);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.91, 0.3), 12, 0.6, 0.1, 0.6, 0.2);
             }
         }));
         // 4. box-cutter: click the blade out three segments, then a long reaching thrust
-        out.add(Ability.of("blade_extend", 34, 90).range(2.5, 6).weight(3).faceUntil(17).tick((e, t, tk) -> {
+        out.add(Ability.of("blade_extend", 34, 90).range(2.5, 6.7).weight(3).faceUntil(17).tick((e, t, tk) -> {
             if (tk == 6 || tk == 9 || tk == 12) FpeUtil.sound(e, SoundEvents.CROSSBOW_LOADING_MIDDLE, 1f, 1.4f + tk * 0.03f);
             if (tk == 16) e.dashForward(0.3, 0.0);
             if (tk == 18) {
-                Vec3 from = e.position().add(0, 1.2, 0);
-                Vec3 to = from.add(FpeUtil.forward(e).scale(5.8));
+                Vec3 from = e.position().add(0, 1.43, 0);
+                Vec3 to = from.add(FpeUtil.forward(e).scale(6.93));
                 for (LivingEntity v : FpeUtil.enemiesInRadius(e, from.lerp(to, 0.5), 3.2, 1.2, 1.2)) {
                     Vec3 p = v.position().add(0, v.getBbHeight() * 0.5, 0);
                     Vec3 seg = to.subtract(from);
@@ -133,16 +133,16 @@ public class MissBloomie extends FpeEntity {
                 FpeUtil.particles(e, ParticleTypes.CLOUD, e.position().add(0, 0.1, 0), 8, 0.3, 0.05, 0.3, 0.02);
             }
             if (tk == 16) {
-                FpeCombat.slashArc(e, 2.4f, 40, 0, 0, 1.2, FpeCombat.SLASH);
-                FpeCombat.cut(e, 2.8, 35, e.dmg(1.7f), 0.9, 0.15, 60, false);
+                FpeCombat.slashArc(e, 2.68f, 40, 0, 0, 1.43, FpeCombat.SLASH);
+                FpeCombat.cut(e, 3.13, 35, e.dmg(1.7f), 0.9, 0.15, 60, false);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.9f);
             }
         }));
         // 6. heel stomp: ground shock ring around her feet
-        out.add(Ability.of("stomp", 32, 70).range(0, 3.5).weight(3).tick((e, t, tk) -> {
+        out.add(Ability.of("stomp", 32, 70).range(0, 3.9).weight(3).tick((e, t, tk) -> {
             if (tk == 9) e.setDeltaMovement(e.getDeltaMovement().add(0, 0.25, 0));
             if (tk == 13) {
-                Vec3 foot = e.position().add(FpeUtil.forward(e).scale(0.3)).add(0, 0.1, 0);
+                Vec3 foot = e.position().add(FpeUtil.forward(e).scale(0.36)).add(0, 0.1, 0);
                 FpeUtil.particles(e, ParticleTypes.CRIT, foot, 20, 0.8, 0.1, 0.8, 0.3);
                 FpeUtil.particles(e, ParticleTypes.CLOUD, foot, 10, 0.8, 0.05, 0.8, 0.05);
                 FpeUtil.sound(e, SoundEvents.ANVIL_LAND, 0.9f, 0.7f);
@@ -151,17 +151,17 @@ public class MissBloomie extends FpeEntity {
             }
         }));
         // 7. hop-in high roundhouse with her stilt leg: big knockback
-        out.add(Ability.of("kick_back", 38, 60).range(0, 3.2).weight(3).faceUntil(14).tick((e, t, tk) -> {
+        out.add(Ability.of("kick_back", 38, 60).range(0, 3.6).weight(3).faceUntil(14).tick((e, t, tk) -> {
             if (tk == 12) e.dashForward(0.3, 0.05);
             if (tk == 16) {
-                FpeCombat.slashArc(e, 2.6f, 110, -30, 0, 1.4, FpeCombat.SLASH);
-                FpeUtil.hitCone(e, 2.8, 60, e.dmg(1.2f), 1.8, 0.55);
+                FpeCombat.slashArc(e, 2.9f, 110, -30, 0, 1.67, FpeCombat.SLASH);
+                FpeUtil.hitCone(e, 3.13, 60, e.dmg(1.2f), 1.8, 0.55);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.8f);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.4, 1.4), 10, 0.3, 0.3, 0.3, 0.3);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.67, 1.67), 10, 0.3, 0.3, 0.3, 0.3);
             }
         }));
         // 8. claw grab: snatch, hoist and squeeze, then slam into the floor (stunned)
-        out.add(Ability.of("claw_grab", 40, 130).range(0, 3.2).weight(2).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("claw_grab", 40, 130).range(0, 3.6).weight(2).faceUntil(10).tick((e, t, tk) -> {
             MissBloomie b = (MissBloomie) e;
             if (tk == 8) e.dashForward(0.35, 0.0);
             if (tk == 10) {
@@ -191,30 +191,30 @@ public class MissBloomie extends FpeEntity {
             if (tk >= 25) b.held = null;
         }).end((e, t, tk) -> ((MissBloomie) e).held = null));
         // 9. slice flurry: four fast alternating box-cutter cuts, finished by an X-cut
-        out.add(Ability.of("slice_flurry", 36, 70).range(0, 3.4).weight(3).faceUntil(26).tick((e, t, tk) -> {
+        out.add(Ability.of("slice_flurry", 36, 70).range(0, 3.8).weight(3).faceUntil(26).tick((e, t, tk) -> {
             if (tk == 9 || tk == 13 || tk == 17 || tk == 21) {
                 int i = (tk - 9) / 4;
                 e.dashForward(0.15, 0.0);
-                FpeCombat.slashArc(e, 2.8f, 130, i % 2 == 0 ? 35 : -35, 0, 1.2, FpeCombat.SLASH);
-                FpeCombat.cut(e, 3.0, 60, e.dmg(0.55f), 0.1, 0.05, 0, true);
+                FpeCombat.slashArc(e, 3.13f, 130, i % 2 == 0 ? 35 : -35, 0, 1.43, FpeCombat.SLASH);
+                FpeCombat.cut(e, 3.35, 60, e.dmg(0.55f), 0.1, 0.05, 0, true);
                 swish(e, 1.3f + i * 0.1f);
             }
             if (tk == 27) {
                 e.dashForward(0.3, 0.0);
-                FpeCombat.slashArc(e, 3.0f, 140, 55, 0, 1.2, FpeCombat.SLASH_RED);
-                FpeCombat.slashArc(e, 3.0f, 140, -55, 0, 1.2, FpeCombat.SLASH_RED);
-                FpeCombat.cut(e, 3.2, 60, e.dmg(1.3f), 0.9, 0.25, 60, true);
+                FpeCombat.slashArc(e, 3.35f, 140, 55, 0, 1.43, FpeCombat.SLASH_RED);
+                FpeCombat.slashArc(e, 3.35f, 140, -55, 0, 1.43, FpeCombat.SLASH_RED);
+                FpeCombat.cut(e, 3.57, 60, e.dmg(1.3f), 0.9, 0.25, 60, true);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.8f);
             }
         }));
         // 10. two-handed overhead chop: blade bites into the floor, cracks the ground just in front
-        out.add(Ability.of("overhead_chop", 36, 70).range(0, 4).weight(3).faceUntil(16).tick((e, t, tk) -> {
+        out.add(Ability.of("overhead_chop", 36, 70).range(0, 4.5).weight(3).faceUntil(16).tick((e, t, tk) -> {
             if (tk == 10) FpeUtil.sound(e, SoundEvents.TRIDENT_RETURN, 1f, 0.7f);
             if (tk == 16) e.dashForward(0.3, 0.0);
             if (tk == 18) {
-                FpeCombat.slashArc(e, 3.0f, 140, 90, 0, 1.2, FpeCombat.SLASH);
-                FpeCombat.cut(e, 3.4, 30, e.dmg(2.0f), 0.4, 0.2, 40, false);
-                Vec3 at = FpeUtil.ahead(e, 2.0, 0.1);
+                FpeCombat.slashArc(e, 3.35f, 140, 90, 0, 1.43, FpeCombat.SLASH);
+                FpeCombat.cut(e, 3.8, 30, e.dmg(2.0f), 0.4, 0.2, 40, false);
+                Vec3 at = FpeUtil.ahead(e, 2.39, 0.1);
                 FpeUtil.hitRadius(e, at, 1.4, e.dmg(0.9f), 0.5, 0.4);
                 FpeUtil.particles(e, ParticleTypes.CRIT, at, 18, 0.5, 0.1, 0.5, 0.25);
                 FpeUtil.particles(e, ParticleTypes.CLOUD, at, 6, 0.4, 0.05, 0.4, 0.02);
@@ -223,15 +223,15 @@ public class MissBloomie extends FpeEntity {
             if (tk == 28) FpeUtil.sound(e, SoundEvents.ITEM_BREAK, 0.6f, 1.6f);
         }));
         // 11. pirouette cut: three spinning 360 slashes that glide her into the target
-        out.add(Ability.of("pirouette_cut", 40, 100).range(0, 6).weight(3).faceUntil(8).tick((e, t, tk) -> {
+        out.add(Ability.of("pirouette_cut", 40, 100).range(0, 6.7).weight(3).faceUntil(8).tick((e, t, tk) -> {
             if (tk == 10 || tk == 17 || tk == 24) {
                 e.dashToward(t.position(), 0.45, 0.04);
-                FpeCombat.slashArc(e, 3.0f, 360, 0, 0, 1.0, FpeCombat.SLASH);
-                FpeUtil.hitRadius(e, e.position().add(0, 1, 0), 2.9, e.dmg(0.8f), 0.3, 0.1);
+                FpeCombat.slashArc(e, 3.35f, 360, 0, 0, 1.19, FpeCombat.SLASH);
+                FpeUtil.hitRadius(e, e.position().add(0, 1.19, 0), 2.9, e.dmg(0.8f), 0.3, 0.1);
                 swish(e, 1.0f + (tk - 10) * 0.03f);
             }
             if (tk == 31) {
-                FpeCombat.cut(e, 3.0, 70, e.dmg(1.1f), 0.8, 0.2, 40, true);
+                FpeCombat.cut(e, 3.35, 70, e.dmg(1.1f), 0.8, 0.2, 40, true);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 1.1f);
             }
         }));
@@ -244,21 +244,21 @@ public class MissBloomie extends FpeEntity {
                 FpeUtil.sound(e, SoundEvents.GOAT_LONG_JUMP, 1f, 1.2f);
             }
             if (tk == 27) {
-                Vec3 at = FpeUtil.ahead(e, 0.8, 0.1);
+                Vec3 at = FpeUtil.ahead(e, 0.96, 0.1);
                 FpeUtil.hitRadius(e, at, 2.6, e.dmg(1.8f), 0.8, 0.4);
-                FpeCombat.cut(e, 2.6, 50, e.dmg(0.6f), 0.2, 0.1, 50, true);
+                FpeCombat.cut(e, 2.9, 50, e.dmg(0.6f), 0.2, 0.1, 50, true);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, at, 0, 8, 2.8f, e.dmg(0.6f));
                 FpeUtil.particles(e, ParticleTypes.CRIT, at, 20, 0.6, 0.1, 0.6, 0.3);
                 FpeUtil.sound(e, SoundEvents.ANVIL_LAND, 0.9f, 1.0f);
             }
         }));
         // 13. ENRAGED: three spinning cleaver slashes walking forward, then a leaping blade plunge
-        out.add(Ability.of("massacre_dance", 52, 180).range(0, 5).weight(3).when(FpeEntity::isEnraged).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("massacre_dance", 52, 180).range(0, 5.6).weight(3).when(FpeEntity::isEnraged).faceUntil(10).tick((e, t, tk) -> {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1.4f, 1.2f);
             if (tk == 12 || tk == 20 || tk == 28) {
                 e.dashToward(t.position(), 0.35, 0.05);
-                FpeCombat.slashArc(e, 3.4f, 360, 0, 0, 1.0, FpeCombat.SLASH_RED);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position().add(0, 1, 0), 3.3, 1.5, 1.5)) {
+                FpeCombat.slashArc(e, 3.8f, 360, 0, 0, 1.19, FpeCombat.SLASH_RED);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position().add(0, 1.19, 0), 3.3, 1.5, 1.5)) {
                     v.invulnerableTime = 0;
                     if (FpeUtil.hit(e, v, e.dmg(0.9f), 0.4, 0.15)) FpeCombat.bleed(e, v, 30);
                 }
@@ -266,7 +266,7 @@ public class MissBloomie extends FpeEntity {
             }
             if (tk == 34) { e.dashToward(t.position(), 0.3, 0.42); FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1.2f, 1.6f); }
             if (tk == 40) {
-                Vec3 at = FpeUtil.ahead(e, 0.6, 0.1);
+                Vec3 at = FpeUtil.ahead(e, 0.72, 0.1);
                 FpeUtil.hitRadius(e, at, 3.2, e.dmg(1.9f), 1.3, 0.6);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, at, 0, 10, 4.0f, e.dmg(0.8f));
                 FpeUtil.particles(e, ParticleTypes.CRIT, at, 30, 1.0, 0.1, 1.0, 0.35);
@@ -276,13 +276,13 @@ public class MissBloomie extends FpeEntity {
         }));
         // 15. CC - blade pin: hop in, plunge the box-cutter through the victim's foot into the floor; it is nailed in place,
         //     she twists the blade (20) and rips it out (30); stays rooted a little longer after
-        out.add(Ability.of("blade_pin", 44, 150).range(0, 3.4).weight(2).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("blade_pin", 44, 150).range(0, 3.8).weight(2).faceUntil(10).tick((e, t, tk) -> {
             MissBloomie b = (MissBloomie) e;
             if (tk == 4) FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1f, 1.6f);
             if (tk == 8) e.dashForward(0.4, 0.12);
             if (tk == 12) {
                 b.held = pick(e, t, 2.6, 45);
-                Vec3 at = b.held != null ? b.held.position() : FpeUtil.ahead(e, 1.2, 0);
+                Vec3 at = b.held != null ? b.held.position() : FpeUtil.ahead(e, 1.43, 0);
                 b.pinAt = at;
                 FpeUtil.particles(e, ParticleTypes.CRIT, at.add(0, 0.1, 0), 16, 0.3, 0.05, 0.3, 0.25);
                 FpeUtil.sound(e, SoundEvents.TRIDENT_HIT_GROUND, 1.2f, 0.7f);
@@ -313,7 +313,7 @@ public class MissBloomie extends FpeEntity {
         }).end((e, t, tk) -> ((MissBloomie) e).held = null));
         // 16. CC - choke lift: claw seizes the throat (weapon knocked away), hoists the victim overhead, three box-cutter
         //     cuts while it dangles (22/30/38), then hurls it away dazed and stunned (44)
-        out.add(Ability.of("choke_lift", 56, 200).range(0, 3.0).weight(2).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("choke_lift", 56, 200).range(0, 3.3).weight(2).faceUntil(10).tick((e, t, tk) -> {
             MissBloomie b = (MissBloomie) e;
             if (tk == 8) e.dashForward(0.4, 0.0);
             if (tk == 10) {
@@ -332,7 +332,7 @@ public class MissBloomie extends FpeEntity {
                     b.held.invulnerableTime = 0;
                     FpeUtil.hit(e, b.held, e.dmg(tk == 38 ? 0.9f : 0.6f), 0, 0);
                     if (tk == 38) FpeCombat.bleed(e, b.held, 50);
-                    FpeCombat.slashArc(e, 2.0f, 110, tk == 30 ? -40 : 40, 0, 1.4, FpeCombat.SLASH_RED);
+                    FpeCombat.slashArc(e, 2.23f, 110, tk == 30 ? -40 : 40, 0, 1.67, FpeCombat.SLASH_RED);
                     swish(e, 1.2f + (tk - 22) * 0.02f);
                 }
             }
@@ -354,15 +354,15 @@ public class MissBloomie extends FpeEntity {
         out.add(Ability.of("terror_grin", 34, 140).range(0, 7).weight(2).faceUntil(16).tick((e, t, tk) -> {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.ITEM_BREAK, 0.6f, 0.5f);
             if (tk == 16) {
-                for (LivingEntity v : FpeCombat.cone(e, 7.0, 55)) {
+                for (LivingEntity v : FpeCombat.cone(e, 7.81, 55)) {
                     FpeUtil.daze(v, 60);
                     FpeUtil.stun(v, 14);
                     if (!(v instanceof net.minecraft.world.entity.player.Player)) FpeUtil.knock(v, e.position(), 0.6, 0.1);
                 }
                 FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1.6f, 0.5f);
                 FpeUtil.sound(e, SoundEvents.ELDER_GUARDIAN_CURSE, 0.5f, 1.6f);
-                FpeUtil.particles(e, ParticleTypes.SMOKE, FpeUtil.ahead(e, 1.5, 1.6), 30, 1.2, 0.4, 1.2, 0.04);
-                FpeUtil.arc(e, ParticleTypes.SQUID_INK, e.position().add(0, 1.2, 0), e.getYRot(), 55, 3.5, 24);
+                FpeUtil.particles(e, ParticleTypes.SMOKE, FpeUtil.ahead(e, 1.79, 1.91), 30, 1.2, 0.4, 1.2, 0.04);
+                FpeUtil.arc(e, ParticleTypes.SQUID_INK, e.position().add(0, 1.43, 0), e.getYRot(), 55, 3.5, 24);
             }
         }));
         // 14. ENRAGED signature: the chase - three relentless dash-cuts in a row, the last one a hamstring
@@ -375,7 +375,7 @@ public class MissBloomie extends FpeEntity {
             if (tk == 14 || tk == 30 || tk == 46) {
                 boolean last = tk == 46;
                 FpeCombat.slashArc(e, 3.0f, 160, last ? 10 : (tk == 14 ? 40 : -40), 0, last ? 0.5 : 1.2, FpeCombat.SLASH_RED);
-                for (LivingEntity v : FpeCombat.cone(e, 3.1, 65)) {
+                for (LivingEntity v : FpeCombat.cone(e, 3.46, 65)) {
                     v.invulnerableTime = 0;
                     if (FpeUtil.hit(e, v, e.dmg(last ? 1.4f : 1.0f), last ? 0.3 : 0.6, 0.15)) {
                         FpeCombat.bleed(e, v, 40);

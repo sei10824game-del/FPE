@@ -47,7 +47,7 @@ public class Fen extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(260, 11, 0.33, 8, 0.6); }
 
-    @Override public double preferredDistance() { return 1.8; }
+    @Override public double preferredDistance() { return 1.95; }
     @Override protected int restTicks() { return isEnraged() ? 7 : 13; }
 
     @Override
@@ -57,7 +57,7 @@ public class Fen extends FpeEntity {
         if (level().isClientSide || !isAlive()) return;
         if (getStance() != 0) setStance(0); // old saves from the removed monster form
         if (guarding && !"guard".equals(currentAbilityId())) guarding = false;
-        if (isEnraged() && tickCount % 5 == 0) FpeUtil.particles(this, ParticleTypes.SQUID_INK, position().add(0, 1.8, 0), 1, 0.3, 0.8, 0.3, 0.01);
+        if (isEnraged() && tickCount % 5 == 0) FpeUtil.particles(this, ParticleTypes.SQUID_INK, position().add(0, 2.05, 0), 1, 0.3, 0.8, 0.3, 0.01);
     }
 
     @Override
@@ -66,7 +66,7 @@ public class Fen extends FpeEntity {
             Vec3 to = s.getEntity().position().subtract(position());
             if (to.horizontalDistanceSqr() > 1e-4 && to.normalize().dot(FpeUtil.forward(this)) > 0.1) {
                 FpeUtil.sound(this, SoundEvents.SHIELD_BLOCK, 1f, 0.6f);
-                FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 0.8, 1.8), 8, 0.3, 0.4, 0.3, 0.2);
+                FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 0.91, 2.05), 8, 0.3, 0.4, 0.3, 0.2);
                 amount *= 0.15f;
             }
         }
@@ -86,7 +86,7 @@ public class Fen extends FpeEntity {
     }
 
     private Vec3 hand(boolean right, double fwd, double y) {
-        return FpeUtil.ahead(this, fwd, y).add(FpeUtil.right(this).scale(right ? 0.6 : -0.6));
+        return FpeUtil.ahead(this, fwd, y).add(FpeUtil.right(this).scale(right ? 0.68 : -0.68));
     }
 
     private void pull(LivingEntity v, double fwd, double k) {
@@ -119,21 +119,21 @@ public class Fen extends FpeEntity {
     protected void registerAbilities(List<Ability> out) {
         out.add(MotionArts.hangingCut());
         // scythe - both arms become mantis scythes: X-cross sweep 14, double overhead chop 24
-        out.add(Ability.of("scythe", 40, 60).range(0, 5.5).weight(4)
+        out.add(Ability.of("scythe", 40, 60).range(0, 6).weight(4)
                 .tick((e, t, k) -> {
                     if (k == 2) FpeUtil.sound(this, SoundEvents.ARMOR_EQUIP_NETHERITE, 1.2f, 0.5f);
                     if (k == 13) dashForward(0.35, getDeltaMovement().y);
                     if (k == 14) {
-                        FpeUtil.hitCone(this, 5.2, 100, dmg(1.3f), 0.7, 0.2);
-                        slashArc(0.8, 1.8, 4.4f, 200, RED, 20);
-                        slashArc(0.8, 1.6, 4.2f, 200, DARK, -20);
+                        FpeUtil.hitCone(this, 5.63, 100, dmg(1.3f), 0.7, 0.2);
+                        slashArc(0.91, 2.05, 4.76f, 200, RED, 20);
+                        slashArc(0.91, 1.82, 4.55f, 200, DARK, -20);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.5f);
                     }
                     if (k == 24) {
-                        FpeUtil.hitCone(this, 5.0, 50, dmg(1.6f), 0.3, 0.8);
-                        slashArc(1.0, 1.2, 3.8f, 160, RED, 88);
+                        FpeUtil.hitCone(this, 5.41, 50, dmg(1.6f), 0.3, 0.8);
+                        slashArc(1.14, 1.37, 4.11f, 160, RED, 88);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_STRONG, 1.3f, 0.5f);
-                        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 2.5, 0.3), 18, 0.6, 0.2, 0.6, 0.3);
+                        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 2.84, 0.3), 18, 0.6, 0.2, 0.6, 0.3);
                     }
                 }));
         // lash - right arm becomes a long whip: crack at 13 (line 9 blocks, yanks the target), sweeping lash 22
@@ -141,7 +141,7 @@ public class Fen extends FpeEntity {
                 .tick((e, t, k) -> {
                     if (k == 3) FpeUtil.sound(this, SoundEvents.SLIME_SQUISH, 1f, 0.5f);
                     if (k == 13) {
-                        Vec3 from = position().add(0, 2.2, 0);
+                        Vec3 from = position().add(0, 2.5, 0);
                         Vec3 to = from.add(t.getEyePosition().subtract(from).normalize().scale(9));
                         FpeUtil.hitLine(this, from, to, 0.9, dmg(1.1f), 0, 0);
                         if (distanceTo(t) < 9.5 && hasLineOfSight(t)) pull(t, 2.2, 0.35);
@@ -150,8 +150,8 @@ public class Fen extends FpeEntity {
                         for (int i = 1; i <= 9; i++) FpeUtil.particles(this, ParticleTypes.SQUID_INK, from.lerp(to, i / 9.0), 2, 0.1, 0.1, 0.1, 0.01);
                     }
                     if (k == 22) {
-                        FpeUtil.hitCone(this, 7.5, 70, dmg(0.9f), 1.0, 0.3);
-                        FpeUtil.arc(this, ParticleTypes.SQUID_INK, position().add(0, 1.5, 0), getYRot(), 70, 6.0, 26);
+                        FpeUtil.hitCone(this, 8.12, 70, dmg(0.9f), 1.0, 0.3);
+                        FpeUtil.arc(this, ParticleTypes.SQUID_INK, position().add(0, 1.71, 0), getYRot(), 70, 6.0, 26);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, 0.8f);
                     }
                 }));
@@ -163,7 +163,7 @@ public class Fen extends FpeEntity {
                     if (k == 18) { fan(FpeProjectile.Kind.KNIFE, hand(false, 1.0, 2.0), t, 5, 9, 1.4, dmg(0.6f)); FpeUtil.sound(this, SoundEvents.TRIDENT_THROW, 1.2f, 1.5f); }
                     if (k == 24) {
                         int n = isEnraged() ? 9 : 5;
-                        fan(FpeProjectile.Kind.KNIFE, FpeUtil.ahead(this, 1.0, 2.0), t, n, 7, 1.5, dmg(0.55f));
+                        fan(FpeProjectile.Kind.KNIFE, FpeUtil.ahead(this, 1.14, 2.28), t, n, 7, 1.5, dmg(0.55f));
                         FpeUtil.sound(this, SoundEvents.TRIDENT_RIPTIDE_1, 1.2f, 1.2f);
                     }
                 }));
@@ -188,54 +188,54 @@ public class Fen extends FpeEntity {
                     if (k == 28) {
                         FpeUtil.hitRadius(this, position().add(0, 0.6, 0), 2.8, dmg(1.5f), 1.0, 0.5);
                         FpeUtil.fx(this, FpeFx.Kind.RING_SHOCK, position().add(0, 0.1, 0), 0, 10, 3.2f, 0);
-                        slashArc(0.6, 0.6, 3.0f, 180, DARK, 0);
+                        slashArc(0.68, 0.6, 3.25f, 180, DARK, 0);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_STRONG, 1.3f, 0.5f);
                         FpeUtil.particles(this, ParticleTypes.POOF, position(), 16, 0.8, 0.05, 0.8, 0.06);
                     }
                 }));
         // guard - wing-shields wrap in front (frontal damage -85 %) 6-26, then burst open 28 (knock back)
-        out.add(Ability.of("guard", 40, 140).range(0, 6).weight(2)
+        out.add(Ability.of("guard", 40, 140).range(0, 6.5).weight(2)
                 .start((e, t, k) -> guarding = false)
                 .tick((e, t, k) -> {
                     if (k == 5) { guarding = true; FpeUtil.sound(this, SoundEvents.ARMOR_EQUIP_NETHERITE, 1.2f, 0.4f); }
                     if (k == 27) guarding = false;
                     if (k == 28) {
-                        FpeUtil.hitRadius(this, position().add(0, 1.4, 0), 4.0, dmg(1.2f), 1.6, 0.5);
-                        FpeUtil.arc(this, ParticleTypes.SQUID_INK, position().add(0, 1.6, 0), getYRot(), 180, 3.2, 30);
+                        FpeUtil.hitRadius(this, position().add(0, 1.59, 0), 4.0, dmg(1.2f), 1.6, 0.5);
+                        FpeUtil.arc(this, ParticleTypes.SQUID_INK, position().add(0, 1.82, 0), getYRot(), 180, 3.2, 30);
                         FpeUtil.sound(this, SoundEvents.PHANTOM_FLAP, 1.6f, 0.4f);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.5f);
                     }
                 })
                 .end((e, t, k) -> guarding = false));
         // hammer - right arm swells into a spiked mace: overhead SLAM 20 (shockwave + spike line)
-        out.add(Ability.of("hammer", 42, 90).range(0, 5.5).weight(3)
+        out.add(Ability.of("hammer", 42, 90).range(0, 6).weight(3)
                 .tick((e, t, k) -> {
                     if (k == 3) FpeUtil.sound(this, SoundEvents.ANVIL_PLACE, 0.8f, 0.5f);
                     if (k == 19) dashForward(0.3, getDeltaMovement().y);
                     if (k == 20) {
-                        FpeUtil.hitCone(this, 4.8, 60, dmg(1.9f), 0.6, 0.9);
-                        FpeUtil.fx(this, FpeFx.Kind.RING_SHOCK, FpeUtil.ahead(this, 2.6, 0.1), 0, 12, 4.5f, dmg(0.6f));
+                        FpeUtil.hitCone(this, 5.2, 60, dmg(1.9f), 0.6, 0.9);
+                        FpeUtil.fx(this, FpeFx.Kind.RING_SHOCK, FpeUtil.ahead(this, 2.96, 0.1), 0, 12, 4.5f, dmg(0.6f));
                         FpeUtil.sound(this, SoundEvents.GENERIC_EXPLODE, 1f, 0.6f);
-                        FpeUtil.particles(this, ParticleTypes.EXPLOSION, FpeUtil.ahead(this, 2.6, 0.2), 2, 0.3, 0.1, 0.3, 0);
+                        FpeUtil.particles(this, ParticleTypes.EXPLOSION, FpeUtil.ahead(this, 2.96, 0.2), 2, 0.3, 0.1, 0.3, 0);
                     }
                     if (k >= 22 && k <= 28 && (k - 22) % 3 == 0) spikeLine(1 + (k - 22) / 3, 0.9f, dmg(0.8f));
                 }));
         // spider - six spider arms burst from the back: flurry 12-28, all-arm pin 34 (slows)
-        out.add(Ability.of("spider", 46, 120).range(0, 5).weight(2)
+        out.add(Ability.of("spider", 46, 120).range(0, 5.4).weight(2)
                 .tick((e, t, k) -> {
                     if (k == 3) FpeUtil.sound(this, SoundEvents.SPIDER_AMBIENT, 1.4f, 0.5f);
                     if (k >= 12 && k <= 28 && k % 4 == 0) {
-                        FpeUtil.hitCone(this, 4.0, 90, dmg(0.45f), 0.1, 0.05);
+                        FpeUtil.hitCone(this, 4.33, 90, dmg(0.45f), 0.1, 0.05);
                         FpeUtil.sound(this, SoundEvents.SPIDER_STEP, 1.2f, 0.6f + k * 0.02f);
-                        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 2, 1.6), 6, 0.6, 0.6, 0.6, 0.2);
+                        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 2.28, 1.82), 6, 0.6, 0.6, 0.6, 0.2);
                     }
                     if (k == 34) {
-                        for (LivingEntity v : FpeUtil.enemiesInRadius(this, FpeUtil.ahead(this, 2.2, 0), 2.6, 2, 1)) {
+                        for (LivingEntity v : FpeUtil.enemiesInRadius(this, FpeUtil.ahead(this, 2.5, 0), 2.6, 2, 1)) {
                             FpeUtil.hit(this, v, dmg(1.2f), 0.1, 0);
                             v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
                         }
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.6f);
-                        FpeUtil.particles(this, ParticleTypes.POOF, FpeUtil.ahead(this, 2.2, 0.1), 12, 0.8, 0.05, 0.8, 0.05);
+                        FpeUtil.particles(this, ParticleTypes.POOF, FpeUtil.ahead(this, 2.5, 0.1), 12, 0.8, 0.05, 0.8, 0.05);
                     }
                 }));
         // hook - hooked chain arm thrown 10 (reach 12), yanks the victim in 14-20, right claw slash 22
@@ -245,8 +245,8 @@ public class Fen extends FpeEntity {
                     if (k == 6) FpeUtil.sound(this, SoundEvents.CHAIN_PLACE, 1.2f, 0.6f);
                     if (k == 10) FpeUtil.sound(this, SoundEvents.FISHING_BOBBER_THROW, 1.4f, 0.5f);
                     if (k == 12) {
-                        Vec3 from = position().add(0, 2.2, 0);
-                        Vec3 to = from.add(FpeUtil.forward(this).scale(12));
+                        Vec3 from = position().add(0, 2.5, 0);
+                        Vec3 to = from.add(FpeUtil.forward(this).scale(13.66));
                         if (t.getBoundingBox().inflate(0.9).clip(from, to).isPresent() && FpeUtil.hit(this, t, dmg(0.6f), 0, 0)) {
                             grabbed = t;
                             FpeUtil.sound(this, SoundEvents.CHAIN_HIT, 1.4f, 0.6f);
@@ -256,15 +256,15 @@ public class Fen extends FpeEntity {
                     LivingEntity g = grabbed;
                     if (g != null && g.isAlive() && k >= 14 && k <= 20) pull(g, 1.8, 0.45);
                     if (k == 22) {
-                        FpeUtil.hitCone(this, 3.8, 80, dmg(1.3f), 0.9, 0.3);
-                        slashArc(1.0, 1.8, 3.2f, 150, DARK, 15);
+                        FpeUtil.hitCone(this, 4.11, 80, dmg(1.3f), 0.9, 0.3);
+                        slashArc(1.14, 2.05, 3.46f, 150, DARK, 15);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.7f);
                         grabbed = null;
                     }
                 })
                 .end((e, t, k) -> grabbed = null));
         // maw - right arm opens into a fanged jaw: lunge bite 10 grabs, chomps 18 / 26 / 34, flings 39
-        out.add(Ability.of("maw", 44, 120).range(0, 3.8).weight(2)
+        out.add(Ability.of("maw", 44, 120).range(0, 4.1).weight(2)
                 .start((e, t, k) -> grabbed = null)
                 .tick((e, t, k) -> {
                     if (k == 4) FpeUtil.sound(this, SoundEvents.RAVAGER_ROAR, 0.8f, 1.5f);
@@ -282,7 +282,7 @@ public class Fen extends FpeEntity {
                     if (k == 18 || k == 26 || k == 34) {
                         if (FpeUtil.canHurt(this, g)) { g.invulnerableTime = 0; g.hurt(damageSources().mobAttack(this), dmg(0.75f)); }
                         FpeUtil.sound(this, SoundEvents.EVOKER_FANGS_ATTACK, 1.2f, 0.5f + k * 0.01f);
-                        FpeUtil.particles(this, ParticleTypes.DAMAGE_INDICATOR, g.position().add(0, 1, 0), 6, 0.3, 0.3, 0.3, 0.1);
+                        FpeUtil.particles(this, ParticleTypes.DAMAGE_INDICATOR, g.position().add(0, 1.14, 0), 6, 0.3, 0.3, 0.3, 0.1);
                     }
                     if (k == 39) { FpeUtil.knock(g, position(), 2.0, 0.7); grabbed = null; FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.5f); }
                 })
@@ -296,33 +296,33 @@ public class Fen extends FpeEntity {
                         dashToward(t.position(), Math.min(1.6, Math.max(0.6, distanceTo(t) * 0.15)), 0.55);
                         FpeUtil.particles(this, ParticleTypes.CLOUD, position(), 8, 0.3, 0.05, 0.3, 0.05);
                     }
-                    if (k >= 11 && k <= 18 && !struck && FpeUtil.hitCone(this, 2.8, 75, dmg(1.5f), 0.9, 0.35) > 0) {
+                    if (k >= 11 && k <= 18 && !struck && FpeUtil.hitCone(this, 3.03, 75, dmg(1.5f), 0.9, 0.35) > 0) {
                         struck = true;
                         FpeUtil.sound(this, SoundEvents.PHANTOM_BITE, 1f, 0.7f);
                     }
                     if (k == 15) {
-                        slashArc(0.8, 0.6, 3.0f, 150, DARK, 70);
+                        slashArc(0.91, 0.6, 3.25f, 150, DARK, 70);
                         FpeUtil.particles(this, ParticleTypes.POOF, position(), 10, 0.6, 0.05, 0.6, 0.05);
                     }
                 }));
         // ================================================================== feral attacks (formerly the monster form)
         // m_frenzy - six savage alternating slashes 10..35, crossing finisher 42
-        out.add(Ability.of("m_frenzy", 48, 90).range(0, 5).weight(4).when(FpeEntity::isEnraged)
+        out.add(Ability.of("m_frenzy", 48, 90).range(0, 5.4).weight(4).when(FpeEntity::isEnraged)
                 .tick((e, t, k) -> {
                     if (k == 1) FpeUtil.sound(this, SoundEvents.RAVAGER_ROAR, 1f, 1.4f);
                     for (int i = 0; i < 6; i++) {
                         int pk = 10 + 5 * i;
                         if (k == pk - 1) dashForward(0.32, getDeltaMovement().y);
                         if (k == pk) {
-                            FpeUtil.hitCone(this, 4.0, 75, dmg(0.5f), 0.15, 0.05);
+                            FpeUtil.hitCone(this, 4.33, 75, dmg(0.5f), 0.15, 0.05);
                             slashArc(1.0, 1.4 + (i % 3) * 0.2, 3.2f, 140, i % 2 == 0 ? BLOOD : DARK, i % 2 == 0 ? 25 : -25);
                             FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 0.8f + i * 0.08f);
                         }
                     }
                     if (k == 42) {
-                        FpeUtil.hitCone(this, 4.6, 70, dmg(1.7f), 1.4, 0.5);
-                        slashArc(1.0, 1.4, 4.0f, 160, BLOOD, 50);
-                        slashArc(1.0, 1.4, 4.0f, 160, BLOOD, -50);
+                        FpeUtil.hitCone(this, 4.98, 70, dmg(1.7f), 1.4, 0.5);
+                        slashArc(1.14, 1.59, 4.33f, 160, BLOOD, 50);
+                        slashArc(1.14, 1.59, 4.33f, 160, BLOOD, -50);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_STRONG, 1.4f, 0.4f);
                     }
                 }));
@@ -331,9 +331,9 @@ public class Fen extends FpeEntity {
                 .tick((e, t, k) -> {
                     if (k == 6) FpeUtil.sound(this, SoundEvents.WARDEN_ROAR, 0.8f, 1.4f);
                     if (k == 14) {
-                        FpeUtil.hitCone(this, 2.8, 80, dmg(1.0f), 0.4, 0.5);
+                        FpeUtil.hitCone(this, 3.03, 80, dmg(1.0f), 0.4, 0.5);
                         FpeUtil.sound(this, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 1.2f, 0.5f);
-                        FpeUtil.particles(this, ParticleTypes.POOF, FpeUtil.ahead(this, 1.4, 0.1), 14, 0.6, 0.05, 0.6, 0.06);
+                        FpeUtil.particles(this, ParticleTypes.POOF, FpeUtil.ahead(this, 1.59, 0.1), 14, 0.6, 0.05, 0.6, 0.06);
                     }
                     if (k >= 16 && k <= 31 && (k - 16) % 3 == 0) {
                         int i = (k - 16) / 3;
@@ -350,11 +350,11 @@ public class Fen extends FpeEntity {
                     if (k == 3) FpeUtil.sound(this, SoundEvents.FOX_SCREECH, 1.4f, 0.5f);
                     if (k == 9) dashToward(t.position(), Math.min(1.9, Math.max(0.8, distanceTo(t) * 0.16)), 0.35);
                     if (k >= 10 && k <= 20) {
-                        if (k % 2 == 0) FpeUtil.particles(this, ParticleTypes.SQUID_INK, position().add(0, 0.8, 0), 3, 0.3, 0.3, 0.3, 0.02);
-                        if (!struck && FpeUtil.hitCone(this, 2.6, 80, dmg(1.6f), 1.3, 0.4) > 0) {
+                        if (k % 2 == 0) FpeUtil.particles(this, ParticleTypes.SQUID_INK, position().add(0, 0.91, 0), 3, 0.3, 0.3, 0.3, 0.02);
+                        if (!struck && FpeUtil.hitCone(this, 2.82, 80, dmg(1.6f), 1.3, 0.4) > 0) {
                             struck = true;
                             FpeUtil.sound(this, SoundEvents.PHANTOM_BITE, 1.3f, 0.5f);
-                            FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 1.2, 1.2), 16, 0.4, 0.4, 0.4, 0.3);
+                            FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 1.37, 1.37), 16, 0.4, 0.4, 0.4, 0.3);
                         }
                     }
                     if (k == 22) setDeltaMovement(getDeltaMovement().scale(0.2));
@@ -365,7 +365,7 @@ public class Fen extends FpeEntity {
                     if (k == 2) FpeUtil.sound(this, SoundEvents.WARDEN_HEARTBEAT, 2f, 0.7f);
                     if (k == 14) {
                         FpeUtil.sound(this, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 0.8f);
-                        FpeUtil.hitRadius(this, position().add(0, 1, 0), 3.5, dmg(1.0f), 1.2, 0.5);
+                        FpeUtil.hitRadius(this, position().add(0, 1.14, 0), 3.5, dmg(1.0f), 1.2, 0.5);
                         int n = isEnraged() ? 10 : 7;
                         for (int i = 0; i < n; i++) {
                             double a = Math.PI * 2 * i / n;
@@ -375,27 +375,27 @@ public class Fen extends FpeEntity {
                         FpeUtil.fx(this, FpeFx.Kind.TENTACLE, t.position(), 6, 40, 1.3f, dmg(0.6f));
                     }
                     if (k >= 18 && k <= 30 && k % 4 == 2) {
-                        FpeUtil.hitRadius(this, position().add(0, 1.5, 0), 4.5, dmg(0.45f), 0.6, 0.2);
-                        FpeUtil.arc(this, ParticleTypes.SQUID_INK, position().add(0, 2, 0), getYRot() + k * 30, 180, 4.0, 24);
+                        FpeUtil.hitRadius(this, position().add(0, 1.71, 0), 4.5, dmg(0.45f), 0.6, 0.2);
+                        FpeUtil.arc(this, ParticleTypes.SQUID_INK, position().add(0, 2.28, 0), getYRot() + k * 30, 180, 4.0, 24);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
                     }
                 }));
         // m_reap - black scythes, two full spins: hits 12 and 20 all around
-        out.add(Ability.of("m_reap", 36, 80).range(0, 5.5).weight(3)
+        out.add(Ability.of("m_reap", 36, 80).range(0, 6).weight(3)
                 .tick((e, t, k) -> {
                     if (k == 2) FpeUtil.sound(this, SoundEvents.ARMOR_EQUIP_NETHERITE, 1.2f, 0.4f);
                     if (k == 11 || k == 19) dashForward(0.4, getDeltaMovement().y);
                     if (k == 12 || k == 20) {
-                        FpeUtil.hitRadius(this, position().add(0, 1.2, 0), 4.8, dmg(1.25f), 1.0, 0.3);
-                        FpeUtil.arc(this, ParticleTypes.SWEEP_ATTACK, position().add(0, 1.4, 0), getYRot(), 180, 3.8, 14);
-                        slashArc(0, 1.4, 4.6f, 359, BLOOD, 0);
+                        FpeUtil.hitRadius(this, position().add(0, 1.37, 0), 4.8, dmg(1.25f), 1.0, 0.3);
+                        FpeUtil.arc(this, ParticleTypes.SWEEP_ATTACK, position().add(0, 1.59, 0), getYRot(), 180, 3.8, 14);
+                        slashArc(0.0, 1.59, 4.98f, 359, BLOOD, 0);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.5f + (k - 12) * 0.03f);
                     }
                 }));
 
         // ================================================================== shape-shift arsenal
         // drill - right arm twists into a drill: dash THRUST 10, grinding multi-hits 12-22, burst 24 (launch)
-        out.add(Ability.of("drill", 36, 80).range(0, 6).weight(3).closer().faceUntil(10)
+        out.add(Ability.of("drill", 36, 80).range(0, 6.5).weight(3).closer().faceUntil(10)
                 .tick((e, t, k) -> {
                     if (k == 2) FpeUtil.sound(this, SoundEvents.GRINDSTONE_USE, 1.2f, 0.6f);
                     if (k == 9) dashForward(0.9, getDeltaMovement().y);
@@ -415,7 +415,7 @@ public class Fen extends FpeEntity {
                     }
                 }));
         // crusher - both arms become crushing pincers: CLAMP 12 grabs, lift, CRUSH 20, overhead SLAM 28
-        out.add(Ability.of("crusher", 40, 110).range(0, 4.8).weight(2)
+        out.add(Ability.of("crusher", 40, 110).range(0, 5.2).weight(2)
                 .start((e, t, k) -> grabbed = null)
                 .tick((e, t, k) -> {
                     if (k == 2) FpeUtil.sound(this, SoundEvents.ARMOR_EQUIP_NETHERITE, 1.2f, 0.5f);
@@ -430,11 +430,11 @@ public class Fen extends FpeEntity {
                     if (k == 20 && g != null && g.isAlive()) {
                         g.invulnerableTime = 0;
                         FpeUtil.hit(this, g, dmg(0.9f), 0, 0);
-                        FpeUtil.particles(this, ParticleTypes.DAMAGE_INDICATOR, g.position().add(0, 1, 0), 8, 0.3, 0.3, 0.3, 0.1);
+                        FpeUtil.particles(this, ParticleTypes.DAMAGE_INDICATOR, g.position().add(0, 1.14, 0), 8, 0.3, 0.3, 0.3, 0.1);
                         FpeUtil.sound(this, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1f, 0.6f);
                     }
                     if (k == 28) {
-                        Vec3 p = FpeUtil.ahead(this, 2.2, 0.1);
+                        Vec3 p = FpeUtil.ahead(this, 2.5, 0.1);
                         if (g != null && g.isAlive()) {
                             FpeUtil.holdAt(g, p);
                             g.invulnerableTime = 0;
@@ -453,7 +453,7 @@ public class Fen extends FpeEntity {
         out.add(Ability.of("lattice", 38, 90).range(2, 9).weight(3)
                 .tick((e, t, k) -> {
                     if (k == 3) FpeUtil.sound(this, SoundEvents.CHAIN_PLACE, 1.2f, 1.6f);
-                    Vec3 from = position().add(0, 2.2, 0);
+                    Vec3 from = position().add(0, 2.5, 0);
                     if (k == 13) {
                         for (int i = -2; i <= 2; i++) {
                             Vec3 dir = FpeUtil.forward(this).yRot((float) Math.toRadians(i * 18));
@@ -465,9 +465,9 @@ public class Fen extends FpeEntity {
                     if (k == 22) {
                         for (int i = -1; i <= 1; i++) {
                             Vec3 s = FpeUtil.right(this).scale(i * 0.9);
-                            FpeUtil.hitLine(this, from.add(0, 1.4, 0).add(s), FpeUtil.ahead(this, 8, 0.2).add(s), 0.5, dmg(0.9f), 0.3, 0.2);
+                            FpeUtil.hitLine(this, from.add(0, 1.4, 0).add(s), FpeUtil.ahead(this, 9.1, 0.2).add(s), 0.5, dmg(0.9f), 0.3, 0.2);
                         }
-                        slashArc(1.2, 1.6, 4.5f, 120, RED, 88);
+                        slashArc(1.37, 1.82, 4.87f, 120, RED, 88);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 1.3f);
                     }
                     if (k == 28) {
@@ -475,7 +475,7 @@ public class Fen extends FpeEntity {
                             if (v.position().subtract(position()).multiply(1, 0, 1).normalize().dot(FpeUtil.forward(this)) < 0.3) continue;
                             v.invulnerableTime = 0;
                             FpeUtil.hit(this, v, dmg(0.6f), 0, 0);
-                            FpeUtil.pull(v, FpeUtil.ahead(this, 1.6, 0), 1.3);
+                            FpeUtil.pull(v, FpeUtil.ahead(this, 1.82, 0), 1.3);
                             v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
                         }
                         FpeUtil.sound(this, SoundEvents.FISHING_BOBBER_RETRIEVE, 1.5f, 1.2f);
@@ -488,20 +488,20 @@ public class Fen extends FpeEntity {
                     if (k >= 6 && k <= 12 && k % 2 == 0) FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_NODAMAGE, 1f, 0.6f + k * 0.04f);
                     if (k == 13 || k == 21) dashForward(0.45, getDeltaMovement().y);
                     if (k == 14 || k == 22) {
-                        FpeUtil.hitCone(this, 8.0, 80, dmg(1.0f), 0.6, 0.2);
-                        FpeUtil.arc(this, ParticleTypes.SWEEP_ATTACK, position().add(0, 1.6, 0), getYRot(), 80, 6.0, 12);
-                        slashArc(1.0, 1.6, 6.5f, 160, k == 14 ? RED : DARK, k == 14 ? 10 : -10);
+                        FpeUtil.hitCone(this, 8.66, 80, dmg(1.0f), 0.6, 0.2);
+                        FpeUtil.arc(this, ParticleTypes.SWEEP_ATTACK, position().add(0, 1.82, 0), getYRot(), 80, 6.0, 12);
+                        slashArc(1.14, 1.82, 7.04f, 160, k == 14 ? RED : DARK, k == 14 ? 10 : -10);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, k == 14 ? 0.7f : 0.9f);
                     }
                     if (k == 30) {
-                        Vec3 from = position().add(0, 3.0, 0);
-                        FpeUtil.hitLine(this, from, FpeUtil.ahead(this, 8.5, 0.3), 1.0, dmg(1.4f), 0.3, 0.5);
-                        slashArc(2.0, 1.2, 4.8f, 140, RED, 88);
-                        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 7.5, 0.3), 14, 0.5, 0.2, 0.5, 0.3);
+                        Vec3 from = position().add(0, 3.41, 0);
+                        FpeUtil.hitLine(this, from, FpeUtil.ahead(this, 9.67, 0.3), 1.0, dmg(1.4f), 0.3, 0.5);
+                        slashArc(2.28, 1.37, 5.2f, 140, RED, 88);
+                        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 8.54, 0.3), 14, 0.5, 0.2, 0.5, 0.3);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_STRONG, 1.3f, 0.6f);
                     }
                     if (k == 34 && distanceTo(t) < 9.5 && hasLineOfSight(t)) {
-                        FpeUtil.pull(t, FpeUtil.ahead(this, 2.0, 0), 1.4);
+                        FpeUtil.pull(t, FpeUtil.ahead(this, 2.28, 0), 1.4);
                         FpeUtil.sound(this, SoundEvents.FISHING_BOBBER_RETRIEVE, 1.4f, 0.6f);
                     }
                 }));
@@ -517,7 +517,7 @@ public class Fen extends FpeEntity {
                             FpeUtil.hit(this, t, dmg(0.5f), 0, 0);
                             FpeUtil.sound(this, SoundEvents.CHAIN_HIT, 1.4f, 0.6f);
                         } else anchor = FpeUtil.ahead(this, Math.min(10, distanceTo(t)), 0);
-                        Vec3 from = position().add(0, 2.4, 0);
+                        Vec3 from = position().add(0, 2.73, 0);
                         for (int i = 1; i <= 12; i++) FpeUtil.particles(this, ParticleTypes.SMOKE, from.lerp(anchor.add(0, 1, 0), i / 12.0), 1, 0.05, 0.05, 0.05, 0);
                     }
                     Vec3 a = anchor;
@@ -533,7 +533,7 @@ public class Fen extends FpeEntity {
                     }
                     if (k == 20) {
                         rake(3.4, 80, dmg(1.5f), 1.2, 0.4);
-                        slashArc(0.8, 1.4, 3.4f, 150, DARK, 60);
+                        slashArc(0.91, 1.59, 3.68f, 150, DARK, 60);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, 0.6f);
                     }
                     if (k == 21) setDeltaMovement(getDeltaMovement().scale(0.3));
@@ -553,12 +553,12 @@ public class Fen extends FpeEntity {
                     }
                     if (k >= 14 && k <= 23 && (k - 14) % 3 == 0) {
                         rake(2.8, 180, dmg(0.5f), 0.3, 0.1);
-                        slashArc(0, 1.2, 3.0f, 120, DARK, 0);
+                        slashArc(0.0, 1.37, 3.25f, 120, DARK, 0);
                         FpeUtil.sound(this, SoundEvents.PHANTOM_FLAP, 1.1f, 1.2f);
                     }
                     if (k == 28) {
-                        FpeUtil.hitRadius(this, position().add(0, 1.0, 0), 3.6, dmg(1.3f), 1.2, 0.4);
-                        slashArc(0, 1.1, 4.0f, 359, RED, 0);
+                        FpeUtil.hitRadius(this, position().add(0, 1.14, 0), 3.6, dmg(1.3f), 1.2, 0.4);
+                        slashArc(0.0, 1.25, 4.33f, 359, RED, 0);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.5f);
                     }
                     if (k == 30) setDeltaMovement(getDeltaMovement().x * 0.4, -0.6, getDeltaMovement().z * 0.4);
@@ -573,7 +573,7 @@ public class Fen extends FpeEntity {
                     if (k == 4) FpeUtil.sound(this, SoundEvents.WARDEN_ROAR, 0.7f, 1.6f);
                     if (k == 12) {
                         rake(3.0, 70, dmg(0.9f), 0.3, 0.6);
-                        FpeUtil.particles(this, ParticleTypes.POOF, FpeUtil.ahead(this, 1.4, 0.1), 14, 0.6, 0.05, 0.6, 0.06);
+                        FpeUtil.particles(this, ParticleTypes.POOF, FpeUtil.ahead(this, 1.59, 0.1), 14, 0.6, 0.05, 0.6, 0.06);
                         FpeUtil.sound(this, SoundEvents.ROOTED_DIRT_BREAK, 1.5f, 0.5f);
                     }
                     if (k == 14) {
@@ -597,7 +597,7 @@ public class Fen extends FpeEntity {
                     }
                 }));
         // barrage - eight ink arms burst from her back: rapid punches 10-30 (every 2 ticks), all-arm finisher 34
-        out.add(Ability.of("barrage", 44, 100).range(0, 5).weight(3)
+        out.add(Ability.of("barrage", 44, 100).range(0, 5.4).weight(3)
                 .tick((e, t, k) -> {
                     if (k == 2) FpeUtil.sound(this, SoundEvents.SPIDER_AMBIENT, 1.4f, 0.4f);
                     if (k == 10 || k == 20) dashForward(0.25, getDeltaMovement().y);
@@ -608,7 +608,7 @@ public class Fen extends FpeEntity {
                     }
                     if (k == 34) {
                         rake(4.8, 70, dmg(1.4f), 1.8, 0.5);
-                        slashArc(1.0, 2.2, 3.6f, 120, DARK, 0);
+                        slashArc(1.14, 2.5, 3.9f, 120, DARK, 0);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4f, 0.5f);
                     }
                 }));
@@ -624,7 +624,7 @@ public class Fen extends FpeEntity {
                     if (k == 16) dashToward(t.position(), Math.min(1.3, distanceTo(t) * 0.13), 0.2);
                     if (k == 24) {
                         rake(3.8, 80, dmg(1.3f), 0.9, 0.3);
-                        slashArc(0.9, 1.8, 3.4f, 160, DARK, -15);
+                        slashArc(1.02, 2.05, 3.68f, 160, DARK, -15);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, 0.8f);
                     }
                     if (k == 32) FpeUtil.sound(this, SoundEvents.ITEM_PICKUP, 1.2f, 0.5f);
@@ -641,31 +641,31 @@ public class Fen extends FpeEntity {
                         Vec3 v = getDeltaMovement();
                         setDeltaMovement(v.x, Math.max(v.y, -0.02), v.z);
                         fallDistance = 0;
-                        FpeUtil.particles(this, ParticleTypes.SQUID_INK, FpeUtil.ahead(this, 2.0, 1.6), 2, 0.3, 0.3, 0.3, 0.05);
+                        FpeUtil.particles(this, ParticleTypes.SQUID_INK, FpeUtil.ahead(this, 2.28, 1.82), 2, 0.3, 0.3, 0.3, 0.05);
                         if (k % 2 == 1) rake(3.0, 50, dmg(0.3f), 0.15, 0.05);
                     }
                     if (k == 22) {
                         rake(3.6, 70, dmg(1.3f), 1.8, 0.5);
-                        FpeUtil.fx(this, FpeFx.Kind.RING_SHOCK, FpeUtil.ahead(this, 1.5, 0.3), 0, 10, 3.0f, 0);
+                        FpeUtil.fx(this, FpeFx.Kind.RING_SHOCK, FpeUtil.ahead(this, 1.71, 0.3), 0, 10, 3.0f, 0);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4f, 0.5f);
                         setDeltaMovement(getDeltaMovement().scale(0.2));
                     }
                 }));
         // hairwhip - spinning mane lash 13 (all around), the ahoge hardens into a blade: head-stab 24
-        out.add(Ability.of("hairwhip", 40, 80).range(0, 6).weight(3)
+        out.add(Ability.of("hairwhip", 40, 80).range(0, 6.5).weight(3)
                 .tick((e, t, k) -> {
                     if (k == 2) FpeUtil.sound(this, SoundEvents.CAT_HISS, 1.3f, 0.6f);
                     if (k == 13) {
-                        FpeUtil.hitRadius(this, position().add(0, 1.5, 0), 4.6, dmg(1.0f), 1.0, 0.3);
-                        FpeUtil.arc(this, ParticleTypes.FLAME, position().add(0, 1.8, 0), getYRot(), 180, 3.6, 30);
-                        slashArc(0, 1.8, 4.6f, 359, HAIRC, 0);
+                        FpeUtil.hitRadius(this, position().add(0, 1.71, 0), 4.6, dmg(1.0f), 1.0, 0.3);
+                        FpeUtil.arc(this, ParticleTypes.FLAME, position().add(0, 2.05, 0), getYRot(), 180, 3.6, 30);
+                        slashArc(0.0, 2.05, 4.98f, 359, HAIRC, 0);
                         FpeUtil.sound(this, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.2f);
                     }
                     if (k == 17) FpeUtil.sound(this, SoundEvents.TRIDENT_RETURN, 1.2f, 1.4f);
                     if (k == 23) dashForward(0.55, getDeltaMovement().y);
                     if (k == 24) {
-                        FpeUtil.hitLine(this, position().add(0, 3.2, 0), FpeUtil.ahead(this, 5.2, 1.4), 0.9, dmg(1.4f), 1.2, 0.3);
-                        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 3.5, 1.8), 12, 0.3, 0.3, 0.3, 0.3);
+                        FpeUtil.hitLine(this, position().add(0, 3.64, 0), FpeUtil.ahead(this, 5.92, 1.59), 0.9, dmg(1.4f), 1.2, 0.3);
+                        FpeUtil.particles(this, ParticleTypes.CRIT, FpeUtil.ahead(this, 3.98, 2.05), 12, 0.3, 0.3, 0.3, 0.3);
                         FpeUtil.sound(this, SoundEvents.TRIDENT_HIT, 1.4f, 0.7f);
                     }
                 }));

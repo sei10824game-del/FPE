@@ -5,5 +5,5 @@ import com.fpe.client.model.ModelSpec;
 
 public final class MutantAbbieSpec {
     private MutantAbbieSpec() {}
-    public static final ModelSpec SPEC = BbModel.load("mutant_abbie", 0.5f);
+    public static final ModelSpec SPEC = BbModel.load("mutant_abbie", 0.6f);
 }

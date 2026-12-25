@@ -74,11 +74,11 @@ public class GreenAlice extends FpeEntity {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return getVariant() == 1 ? EntityDimensions.scalable(4.36f, 6.55f) : super.getDimensions(pose);
+        return getVariant() == 1 ? EntityDimensions.scalable(5.21f, 7.82f) : super.getDimensions(pose);
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions d) { return d.height * (d.height > 3 ? 0.84f : 0.86f); }
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions d) { return d.height * (d.height > 4 ? 0.84f : 0.86f); }
 
     @Override
     public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
@@ -231,7 +231,7 @@ public class GreenAlice extends FpeEntity {
     }
     /** world position of a phase-2 front leg tip (approximate: high, out to the side, ahead) */
     private Vec3 legTip(int side, double up, double out) {
-        return position().add(0, up, 0).add(FpeUtil.right(this).scale(side * out)).add(FpeUtil.forward(this).scale(1.5));
+        return position().add(0, up, 0).add(FpeUtil.right(this).scale(side * out)).add(FpeUtil.forward(this).scale(1.79));
     }
 
     boolean tacticsReady() { return getVariant() == 1 && transformT == 0; }
@@ -243,11 +243,11 @@ public class GreenAlice extends FpeEntity {
         GreenAliceTactics.register(out, this);
         // ======================= PHASE 1 =======================
         // two pairs of spider legs burst from her back and lance forward, right pair then left pair
-        out.add(p1("leg_lance", 36, 50).range(0, 6.5).weight(3).faceUntil(20).tick((e, t, tk) -> {
+        out.add(p1("leg_lance", 36, 50).range(0, 7.3).weight(3).faceUntil(20).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 4) a.sound(SoundEvents.SPIDER_AMBIENT, 1f, 1.6f);
             if (tk == 12 || tk == 22) {
-                Vec3 from = a.position().add(0, 1.4, 0).add(FpeUtil.right(a).scale(tk == 12 ? 0.5 : -0.5));
+                Vec3 from = a.position().add(0, 1.67, 0).add(FpeUtil.right(a).scale(tk == 12 ? 0.6 : -0.6));
                 Vec3 to = from.add(chest(t).subtract(from).normalize().scale(6.0));
                 FpeUtil.hitLine(a, from, to, 0.6, a.dmg(0.9f), 0.5, 0.15);
                 a.lineParticles(ParticleTypes.SQUID_INK, from, to, 0.5);
@@ -255,13 +255,13 @@ public class GreenAlice extends FpeEntity {
             }
         }));
         // spins with the legs held out flat: lab-coat cyclone
-        out.add(p1("coat_whirl", 32, 70).range(0, 4.5).weight(2).faceUntil(10).tick((e, t, tk) -> {
+        out.add(p1("coat_whirl", 32, 70).range(0, 5).weight(2).faceUntil(10).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 10) a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
             if (tk == 15) {
-                FpeUtil.hitRadius(a, a.position(), 4.3, a.dmg(1.3f), 1.2, 0.4);
-                a.arcFx(1.1, 4.3f, 360, 0, 0, 0xEE101016);
-                FpeUtil.arc(a, TOXIC, a.position().add(0, 1.1, 0), 0, 180, 3.6, 28);
+                FpeUtil.hitRadius(a, a.position(), 4.8, a.dmg(1.3f), 1.2, 0.4);
+                a.arcFx(1.31, 4.8f, 360, 0, 0, 0xEE101016);
+                FpeUtil.arc(a, TOXIC, a.position().add(0, 1.31, 0), 0, 180, 3.6, 28);
             }
         }));
         // web line shot out of her palm: damage + heavy slow
@@ -269,7 +269,7 @@ public class GreenAlice extends FpeEntity {
             GreenAlice a = (GreenAlice) e;
             if (tk == 6) a.sound(SoundEvents.SPIDER_AMBIENT, 0.8f, 1.8f);
             if (tk == 13) {
-                a.webLine(t, a.position().add(0, 1.45, 0).add(FpeUtil.right(a).scale(-0.4)), 16, a.dmg(0.6f));
+                a.webLine(t, a.position().add(0, 1.73, 0).add(FpeUtil.right(a).scale(-0.48)), 16, a.dmg(0.6f));
                 a.sound(SoundEvents.FISHING_BOBBER_THROW, 1.2f, 0.8f);
             }
         }));
@@ -278,7 +278,7 @@ public class GreenAlice extends FpeEntity {
             GreenAlice a = (GreenAlice) e;
             if (tk == 5) a.sound(SoundEvents.BOTTLE_FILL, 1f, 0.8f);
             if (tk == 14) {
-                Vec3 from = a.position().add(0, 2.0, 0).add(FpeUtil.right(a).scale(0.4));
+                Vec3 from = a.position().add(0, 2.39, 0).add(FpeUtil.right(a).scale(0.48));
                 a.mark = t.position().add(t.getDeltaMovement().scale(8));
                 FpeUtil.projectile(a, FpeProjectile.Kind.BOMBLET, from, FpeUtil.aim(from, t, 0.7, 0.3).add(0, 0.18, 0), a.dmg(0.6f));
                 a.sound(SoundEvents.SPLASH_POTION_THROW, 1.2f, 0.7f);
@@ -317,15 +317,15 @@ public class GreenAlice extends FpeEntity {
             GreenAlice a = (GreenAlice) e;
             if (tk == 7) { a.dashToward(t.position(), 1.3, 0.15); a.sound(SoundEvents.SPIDER_STEP, 1.2f, 1.4f); }
             if (tk > 7 && tk < 15) FpeUtil.particles(a, ParticleTypes.SQUID_INK, a.position().add(0, 0.4, 0), 2, 0.2, 0.2, 0.2, 0.01);
-            if (tk == 15) { FpeUtil.hitCone(a, 3.0, 55, a.dmg(1.1f), 0.8, 0.25); a.sound(SoundEvents.SPIDER_HURT, 1f, 1.4f); }
+            if (tk == 15) { FpeUtil.hitCone(a, 3.35, 55, a.dmg(1.1f), 0.8, 0.25); a.sound(SoundEvents.SPIDER_HURT, 1f, 1.4f); }
         }));
         // low sweeping arc with all four legs: trips (knock up) everything in front
-        out.add(p1("leg_sweep", 34, 60).range(0, 5).weight(2).faceUntil(10).tick((e, t, tk) -> {
+        out.add(p1("leg_sweep", 34, 60).range(0, 5.6).weight(2).faceUntil(10).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 8) a.sound(SoundEvents.SPIDER_AMBIENT, 1f, 1.2f);
             if (tk == 14) {
-                FpeUtil.hitCone(a, 4.8, 100, a.dmg(1.0f), 0.6, 0.6);
-                a.arcFx(0.5, 4.6f, 200, 0, 0, 0xEE0E120C);
+                FpeUtil.hitCone(a, 5.36, 100, a.dmg(1.0f), 0.6, 0.6);
+                a.arcFx(0.5, 5.14f, 200, 0, 0, 0xEE0E120C);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.8f);
             }
         }));
@@ -335,19 +335,19 @@ public class GreenAlice extends FpeEntity {
             if (tk == 4) a.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1f, 1.4f);
             if (tk == 12 || tk == 16 || tk == 20 || tk == 24) {
                 int i = (tk - 12) / 4;
-                Vec3 from = a.position().add(0, 2.4 + (i / 2) * 0.3, 0).add(FpeUtil.right(a).scale(i % 2 == 0 ? 1.0 : -1.0)).subtract(FpeUtil.forward(a).scale(0.3));
+                Vec3 from = a.position().add(0, 2.87 + (i / 2) * 0.3, 0).add(FpeUtil.right(a).scale(i % 2 == 0 ? 1.19 : -1.19)).subtract(FpeUtil.forward(a).scale(0.36));
                 FpeUtil.projectile(a, FpeProjectile.Kind.SHADOW_ORB, from, FpeUtil.aim(from, t, 0.55, 0.2), a.dmg(0.6f));
                 FpeUtil.particles(a, TOXIC, from, 8, 0.1, 0.1, 0.1, 0.05);
                 a.sound(SoundEvents.LLAMA_SPIT, 1f, 0.8f);
             }
         }));
         // pounces, clamps the victim with arms + legs, bites twice and hurls it
-        out.add(p1("grab_bite", 48, 90).grabAt(11).range(0, 3.2).weight(2).faceUntil(12).start((e, t, tk) -> ((GreenAlice) e).holding = false).tick((e, t, tk) -> {
+        out.add(p1("grab_bite", 48, 90).grabAt(11).range(0, 3.6).weight(2).faceUntil(12).start((e, t, tk) -> ((GreenAlice) e).holding = false).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 8) a.dashToward(t.position(), 0.6, 0.1);
             if (tk == 11 && a.inFront(t, 2.4, 50) && FpeUtil.hit(a, t, a.dmg(0.5f), 0, 0)) { a.holding = true; a.sound(SoundEvents.SPIDER_AMBIENT, 1f, 0.8f); }
             if (!a.holding) return;
-            if (tk > 11 && tk < 38) holdAt(t, FpeUtil.ahead(a, 1.2, 0.1));
+            if (tk > 11 && tk < 38) holdAt(t, FpeUtil.ahead(a, 1.43, 0.1));
             if (tk == 18 || tk == 28) {
                 FpeUtil.hit(a, t, a.dmg(0.55f), 0, 0);
                 t.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
@@ -363,10 +363,10 @@ public class GreenAlice extends FpeEntity {
         out.add(p1("web_pull", 34, 60).range(3, 11).weight(2).faceUntil(12).start((e, t, tk) -> ((GreenAlice) e).flag = false).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 12) {
-                a.flag = a.webLine(t, a.position().add(0, 1.5, 0).add(FpeUtil.right(a).scale(-0.4)), 11, a.dmg(0.5f));
+                a.flag = a.webLine(t, a.position().add(0, 1.79, 0).add(FpeUtil.right(a).scale(-0.48)), 11, a.dmg(0.5f));
                 a.sound(SoundEvents.FISHING_BOBBER_THROW, 1.2f, 0.6f);
             }
-            if (tk > 12 && tk < 23 && a.flag && tk % 2 == 0) a.lineParticles(WEB, a.position().add(0, 1.5, 0), chest(t), 0.8);
+            if (tk > 12 && tk < 23 && a.flag && tk % 2 == 0) a.lineParticles(WEB, a.position().add(0, 1.79, 0), chest(t), 0.8);
             if (tk == 23 && a.flag) {
                 Vec3 d = a.position().subtract(t.position());
                 Vec3 v = new Vec3(d.x, 0, d.z).normalize().scale(Math.min(1.7, d.length() * 0.24));
@@ -376,14 +376,14 @@ public class GreenAlice extends FpeEntity {
             }
         }));
         // shrieking blast: knockback, nausea, weakness
-        out.add(p1("shriek", 36, 110).range(0, 6).weight(1).tick((e, t, tk) -> {
+        out.add(p1("shriek", 36, 110).range(0, 6.7).weight(1).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 14) {
                 a.sound(SoundEvents.GHAST_SCREAM, 2f, 1.6f);
                 a.sound(SoundEvents.SPIDER_AMBIENT, 2f, 0.6f);
-                FpeUtil.particles(a, ParticleTypes.SONIC_BOOM, a.position().add(0, 1.5, 0), 1, 0, 0, 0, 0);
-                for (int r = 2; r <= 6; r += 2) FpeUtil.arc(a, TOXIC, a.position().add(0, 1, 0), 0, 180, r, 10 + r * 4);
-                FpeUtil.hitRadius(a, a.position(), 6, a.dmg(0.5f), 1.7, 0.5);
+                FpeUtil.particles(a, ParticleTypes.SONIC_BOOM, a.position().add(0, 1.79, 0), 1, 0, 0, 0, 0);
+                for (int r = 2; r <= 6; r += 2) FpeUtil.arc(a, TOXIC, a.position().add(0, 1.19, 0), 0, 180, r, 10 + r * 4);
+                FpeUtil.hitRadius(a, a.position(), 6.7, a.dmg(0.5f), 1.7, 0.5);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 7, 3, 1)) {
                     v.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
                     v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
@@ -400,7 +400,7 @@ public class GreenAlice extends FpeEntity {
             if (tk == 6) a.sound(SoundEvents.SPIDER_AMBIENT, 2f, 0.5f);
             if (tk == 14 || tk == 22) a.mark = t.position();
             if (tk == 16 || tk == 24) {
-                Vec3 p = a.mark.add(FpeUtil.right(a).scale(tk == 16 ? 0.6 : -0.6));
+                Vec3 p = a.mark.add(FpeUtil.right(a).scale(tk == 16 ? 0.72 : -0.72));
                 FpeUtil.hitRadius(a, p, 2.0, a.dmg(1.5f), 0.6, 0.5);
                 a.spike(p.x, p.z, p.y, 0, 22, a.dmg(0.5f), 1.5f);
                 FpeUtil.particles(a, ParticleTypes.SQUID_INK, p, 20, 0.6, 0.2, 0.6, 0.15);
@@ -427,7 +427,7 @@ public class GreenAlice extends FpeEntity {
             GreenAlice a = (GreenAlice) e;
             if (tk == 6) a.sound(SoundEvents.SPIDER_AMBIENT, 2f, 0.9f);
             if (tk == 18) {
-                Vec3 from = a.position().add(0, 2.2, 0).add(FpeUtil.forward(a).scale(2.5));
+                Vec3 from = a.position().add(0, 2.63, 0).add(FpeUtil.forward(a).scale(2.98));
                 Vec3 c = t.position();
                 a.lineParticles(WEB, from, c.add(0, 1, 0), 0.6);
                 FpeUtil.particles(a, WEB, c.add(0, 1, 0), 60, 2, 1, 2, 0.1);
@@ -471,8 +471,8 @@ public class GreenAlice extends FpeEntity {
         out.add(p2("scythe_sweep", 46, 70).range(0, 9).weight(3).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 15 || tk == 27) {
-                FpeUtil.hitCone(a, 8.5, 100, a.dmg(1.3f), 1.4, 0.4);
-                a.arcFx(2.4, 8.5f, 200, tk == 15 ? 12 : -12, 0, 0xEE0A0A0E);
+                FpeUtil.hitCone(a, 9.49, 100, a.dmg(1.3f), 1.4, 0.4);
+                a.arcFx(2.87, 9.49f, 200, tk == 15 ? 12 : -12, 0, 0xEE0A0A0E);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.5f);
                 a.sound(SoundEvents.SPIDER_HURT, 1f, 0.6f);
             }
@@ -482,7 +482,7 @@ public class GreenAlice extends FpeEntity {
             GreenAlice a = (GreenAlice) e;
             if (tk == 6) a.sound(SoundEvents.SPIDER_AMBIENT, 2.5f, 0.4f);
             if (tk == 21) {
-                Vec3 p = FpeUtil.ahead(a, 3.5, 0);
+                Vec3 p = FpeUtil.ahead(a, 4.18, 0);
                 FpeUtil.hitRadius(a, p, 3.6, a.dmg(1.9f), 1.2, 0.7);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 14, 8f, a.dmg(0.7f));
                 FpeUtil.particles(a, ParticleTypes.EXPLOSION, p, 4, 1, 0.2, 1, 0);
@@ -491,12 +491,12 @@ public class GreenAlice extends FpeEntity {
             }
         }));
         // front legs snap shut on the target, she hoists it and wraps it in silk, squeezes twice, then slams it down
-        out.add(p2("web_cocoon", 56, 120).grabAt(16).range(0, 6.5).weight(2).faceUntil(16).start((e, t, tk) -> ((GreenAlice) e).holding = false).tick((e, t, tk) -> {
+        out.add(p2("web_cocoon", 56, 120).grabAt(16).range(0, 7.3).weight(2).faceUntil(16).start((e, t, tk) -> ((GreenAlice) e).holding = false).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 16 && a.inFront(t, 6.0, 45) && FpeUtil.hit(a, t, a.dmg(0.6f), 0, 0)) { a.holding = true; a.sound(SoundEvents.SPIDER_AMBIENT, 2f, 0.6f); }
             if (!a.holding) return;
             if (tk > 16 && tk < 46) {
-                holdAt(t, a.position().add(FpeUtil.forward(a).scale(3.0)).add(0, 2.5 + 2.2 * Math.min(1, (tk - 16) / 10.0), 0));
+                holdAt(t, a.position().add(FpeUtil.forward(a).scale(3.58)).add(0, 2.5 + 2.2 * Math.min(1, (tk - 16) / 10.0), 0));
                 if (tk % 3 == 0) FpeUtil.particles(a, WEB, chest(t), 8, 0.4, 0.6, 0.4, 0.02);
             }
             if (tk == 26 || tk == 36) {
@@ -509,7 +509,7 @@ public class GreenAlice extends FpeEntity {
                 a.holding = false;
                 t.setDeltaMovement(0, -1.5, 0); t.hurtMarked = true;
                 FpeUtil.hit(a, t, a.dmg(1.3f), 1.4, 0.3);
-                Vec3 p = FpeUtil.ahead(a, 3.0, 0);
+                Vec3 p = FpeUtil.ahead(a, 3.58, 0);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 10, 5f, a.dmg(0.4f));
                 a.sound(SoundEvents.GENERIC_EXPLODE, 1.5f, 0.7f);
             }
@@ -519,7 +519,7 @@ public class GreenAlice extends FpeEntity {
             GreenAlice a = (GreenAlice) e;
             if (tk == 6) a.sound(SoundEvents.WARDEN_SONIC_CHARGE, 2f, 1.3f);
             if (tk >= 14 && tk <= 38 && (tk - 14) % 3 == 0) {
-                Vec3 from = a.position().add(0, 5.4, 0).add(FpeUtil.forward(a).scale(0.8));
+                Vec3 from = a.position().add(0, 6.45, 0).add(FpeUtil.forward(a).scale(0.96));
                 Vec3 v = FpeUtil.aim(from, t, 0.5, 0.2).add((a.random.nextDouble() - 0.5) * 0.3, a.random.nextDouble() * 0.15, (a.random.nextDouble() - 0.5) * 0.3);
                 FpeUtil.projectile(a, FpeProjectile.Kind.SHADOW_ORB, from, v, a.dmg(0.5f));
                 FpeUtil.particles(a, BLOOD, from, 4, 0.2, 0.2, 0.2, 0.05);
@@ -532,9 +532,9 @@ public class GreenAlice extends FpeEntity {
             if (tk == 18) {
                 a.sound(SoundEvents.WARDEN_ROAR, 4f, 0.9f);
                 a.sound(SoundEvents.SPIDER_AMBIENT, 4f, 0.4f);
-                FpeUtil.particles(a, ParticleTypes.SONIC_BOOM, a.position().add(0, 5, 0).add(FpeUtil.forward(a).scale(2)), 3, 1, 0.5, 1, 0);
+                FpeUtil.particles(a, ParticleTypes.SONIC_BOOM, a.position().add(0, 5.97, 0).add(FpeUtil.forward(a).scale(2.39)), 3, 1, 0.5, 1, 0);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 16, 12f, a.dmg(0.6f));
-                FpeUtil.hitRadius(a, a.position(), 6, a.dmg(0.6f), 2.3, 0.6);
+                FpeUtil.hitRadius(a, a.position(), 6.7, a.dmg(0.6f), 2.3, 0.6);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 16, 6, 4)) {
                     v.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0));
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
@@ -550,7 +550,7 @@ public class GreenAlice extends FpeEntity {
             }
             if (!a.flag && tk >= 22 && (a.onGround() || tk == 40)) {
                 a.flag = true;
-                FpeUtil.hitRadius(a, a.position(), 5, a.dmg(1.7f), 1.6, 0.7);
+                FpeUtil.hitRadius(a, a.position(), 5.58, a.dmg(1.7f), 1.6, 0.7);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 16, 10f, a.dmg(0.6f));
                 a.spikeRing(a.position(), 3.8, 10, 3, 1.6f, 0);
                 FpeUtil.particles(a, ParticleTypes.EXPLOSION, a.position(), 6, 2, 0.2, 2, 0);
@@ -577,16 +577,16 @@ public class GreenAlice extends FpeEntity {
                 }
             }
             if (tk == 40) {
-                FpeUtil.hitRadius(a, a.position(), 4.5, a.dmg(0.9f), 1.6, 0.6);
+                FpeUtil.hitRadius(a, a.position(), 5.02, a.dmg(0.9f), 1.6, 0.6);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 10, 5f, 0);
                 a.sound(SoundEvents.WARDEN_ATTACK_IMPACT, 2f, 0.6f);
             }
         }));
         // quick double front-leg stomp for targets under her
-        out.add(p2("stomp", 30, 40).range(0, 5).weight(3).tick((e, t, tk) -> {
+        out.add(p2("stomp", 30, 40).range(0, 5.6).weight(3).tick((e, t, tk) -> {
             GreenAlice a = (GreenAlice) e;
             if (tk == 12) {
-                FpeUtil.hitRadius(a, FpeUtil.ahead(a, 1.5, 0), 3.4, a.dmg(1.2f), 1.3, 0.5);
+                FpeUtil.hitRadius(a, FpeUtil.ahead(a, 1.79, 0), 3.4, a.dmg(1.2f), 1.3, 0.5);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 10, 5f, a.dmg(0.4f));
                 a.sound(SoundEvents.SPIDER_STEP, 3f, 0.4f);
                 a.sound(SoundEvents.GENERIC_EXPLODE, 1f, 0.8f);
@@ -606,7 +606,7 @@ public class GreenAlice extends FpeEntity {
             if (tk == 42) a.spikeRing(a.position(), 6.8, 18, 3, 1.9f, 0.5f);
             if (tk == 50) a.spikeRing(a.position(), 9.8, 26, 3, 2.2f, 0.25f);
             if (tk == 66) {
-                Vec3 p = FpeUtil.ahead(a, 3.5, 0);
+                Vec3 p = FpeUtil.ahead(a, 4.18, 0);
                 FpeUtil.hitRadius(a, p, 5.5, a.dmg(2.2f), 2.0, 0.8);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 20, 14f, a.dmg(0.9f));
                 FpeUtil.particles(a, ParticleTypes.EXPLOSION_EMITTER, p, 1, 0, 0, 0, 0);

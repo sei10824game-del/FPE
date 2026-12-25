@@ -27,7 +27,7 @@ public class CrazyOne extends FpeEntity {
     public CrazyOne(EntityType<? extends FpeEntity> type, Level level) { super(type, level); }
     @Override public Faction faction() { return Faction.WILD; }
     public static AttributeSupplier.Builder attributes() { return baseAttributes(130, 7, 0.37, 2, 0.2); }
-    @Override public double preferredDistance() { return 1.4; }
+    @Override public double preferredDistance() { return 1.56; }
     @Override public boolean meleeFocus() { return true; }
     @Override protected int restTicks() { return isEnraged() ? 7 : 12; }
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.WITCH_CELEBRATE; }
@@ -43,13 +43,13 @@ public class CrazyOne extends FpeEntity {
     private static void slash(FpeEntity e, double range, double angle, float mult, double knock, boolean followUp) {
         FpeCombat.cut(e, range, angle, e.dmg(mult), knock, 0.15, 0, followUp);
         FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.3f);
-        FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.6, 1.0), 5, 0.2, 0.2, 0.2, 0.05);
+        FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.91, 1.19), 5, 0.2, 0.2, 0.2, 0.05);
     }
 
     @Override protected void registerAbilities(List<Ability> out) {
         out.add(MotionArts.inkFade());
         out.add(WildTactics.feintReversal());
-        out.add(Ability.of("frantic_flurry", 40, 75).range(0, 3).weight(3).faceUntil(8).tick((e,t,k)->{
+        out.add(Ability.of("frantic_flurry", 40, 75).range(0, 3.3).weight(3).faceUntil(8).tick((e,t,k)->{
             if(k==10 || k==18 || k==26) slash(e,2.7,65,0.65f,0.25,k>10);
         }));
         out.add(Ability.of("wrench_smash",34,65).range(0,3.3).weight(3).faceUntil(12).tick((e,t,k)->{

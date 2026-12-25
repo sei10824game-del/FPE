@@ -42,12 +42,12 @@ public class MissThavel extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(130, 7, 0.29, 5, 0.35); }
 
-    @Override public double preferredDistance() { return 1.6; }
+    @Override public double preferredDistance() { return 2.04; }
     @Override protected int restTicks() { return isEnraged() ? 7 : 16; }
 
     // ------------------------------------------------------------------ positions
     /** world position of the giant claw (right hand) */
-    static Vec3 claw(FpeEntity e, double fwd, double up) { return e.position().add(FpeUtil.forward(e).scale(fwd)).add(FpeUtil.right(e).scale(0.55)).add(0, up, 0); }
+    static Vec3 claw(FpeEntity e, double fwd, double up) { return e.position().add(FpeUtil.forward(e).scale(fwd)).add(FpeUtil.right(e).scale(0.8)).add(0, up, 0); }
 
     static void slashArc(FpeEntity e, float radius, float sweep, float tilt, float yawOff, double y, int color) {
         FpeFx f = FpeUtil.fx(e, FpeFx.Kind.ARC, e.position().add(0, y, 0), 0, 7, radius, 0).param(sweep).color(color);
@@ -86,30 +86,30 @@ public class MissThavel extends FpeEntity {
         out.add(TeacherTactics.ceilingAmbush());
         out.add(TerrainCombat.wallSlam());
         // 1. Rake: three-hit claw combo (t9 forehand, t18 backhand, t30 overhead rake)
-        out.add(Ability.of("rake", 40, 50).range(0, 3.6).weight(4).tick((e, t, tk) -> {
+        out.add(Ability.of("rake", 40, 50).range(0, 4.6).weight(4).tick((e, t, tk) -> {
             if (tk == 7 || tk == 16) e.dashForward(0.32, 0);
             if (tk == 27) e.dashForward(0.45, 0.05);
             if (tk == 9 || tk == 18) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.2, 75, e.dmg(0.8f), 0.45, 0.15);
-                slashArc(e, 2.6f, 150, tk == 9 ? 15 : -15, 0, 1.2, 0xE0302A3A);
+                FpeUtil.hitCone(e, 4.08, 75, e.dmg(0.8f), 0.45, 0.15);
+                slashArc(e, 3.32f, 150, tk == 9 ? 15 : -15, 0, 1.75, 0xE0302A3A);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, tk == 9 ? 0.7f : 0.85f);
             }
             if (tk == 30) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.4, 50, e.dmg(1.25f), 0.9, 0.25);
-                slashArc(e, 2.4f, 120, 75, 0, 1.0, 0xF0201C28);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.8, 0.3), 14, 0.5, 0.2, 0.5, 0.25);
+                FpeUtil.hitCone(e, 4.34, 50, e.dmg(1.25f), 0.9, 0.25);
+                slashArc(e, 3.06f, 120, 75, 0, 1.46, 0xF0201C28);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 2.63, 0.3), 14, 0.5, 0.2, 0.5, 0.25);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.6f);
             }
         }));
 
         // 2. Claw smash: rears up (0-20), slams at t22 -> cone hit + shockwave (+ ring of shards around the impact when enraged)
-        out.add(Ability.of("claw_smash", 44, 100).range(0, 4).weight(2).faceUntil(20).tick((e, t, tk) -> {
+        out.add(Ability.of("claw_smash", 44, 100).range(0, 5.1).weight(2).faceUntil(20).tick((e, t, tk) -> {
             if (tk == 6) FpeUtil.sound(e, SoundEvents.RAVAGER_ROAR, 0.7f, 1.6f);
             if (tk == 22) {
-                Vec3 at = FpeUtil.ahead(e, 1.9, 0.05);
-                FpeUtil.hitCone(e, 3.5, 60, e.dmg(1.6f), 1.0, 0.5);
+                Vec3 at = FpeUtil.ahead(e, 2.77, 0.05);
+                FpeUtil.hitCone(e, 4.46, 60, e.dmg(1.6f), 1.0, 0.5);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, at, 0, 12, 3.5f, e.dmg(0.6f)).color(0xC0302838);
                 FpeUtil.particles(e, ParticleTypes.EXPLOSION, at, 2, 0.4, 0.1, 0.4, 0);
                 FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, at, 16, 1.0, 0.2, 1.0, 0.04);
@@ -128,14 +128,14 @@ public class MissThavel extends FpeEntity {
             }
             if (tk > 10 && tk < 17) FpeUtil.particles(e, ParticleTypes.SQUID_INK, e.position().add(0, 0.6, 0), 2, 0.2, 0.3, 0.2, 0.01);
             if (tk == 14) {
-                FpeUtil.hitCone(e, 2.6, 60, e.dmg(1.2f), 0.7, 0.35);
-                slashArc(e, 2.2f, 130, -45, 0, 1.1, 0xE0302A3A);
+                FpeUtil.hitCone(e, 3.32, 60, e.dmg(1.2f), 0.7, 0.35);
+                slashArc(e, 2.81f, 130, -45, 0, 1.6, 0xE0302A3A);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_CRIT, 1f, 0.8f);
             }
         }));
 
         // 4. Grab & rip: lunging grab (t10), lifts & squeezes the victim (t16/22/28), rips and flings at t36 (bleeds)
-        out.add(Ability.of("grab_rip", 52, 140).range(0, 3.2).weight(2).faceUntil(10).start((e, t, tk) -> ((MissThavel) e).grabbed = false).tick((e, t, tk) -> {
+        out.add(Ability.of("grab_rip", 52, 140).range(0, 4.1).weight(2).faceUntil(10).start((e, t, tk) -> ((MissThavel) e).grabbed = false).tick((e, t, tk) -> {
             MissThavel b = (MissThavel) e;
             if (tk == 6) e.dashForward(0.4, 0);
             if (tk == 10) {
@@ -163,19 +163,19 @@ public class MissThavel extends FpeEntity {
                     FpeUtil.hit(e, t, e.dmg(1.7f), 1.7, 0.6);
                     bleed(t, 60);
                     FpeUtil.particles(e, ParticleTypes.SWEEP_ATTACK, t.position().add(0, 1, 0), 3, 0.4, 0.4, 0.4, 0);
-                } else FpeUtil.hitCone(e, 2.6, 60, e.dmg(0.9f), 0.8, 0.3);
-                slashArc(e, 2.0f, 140, 30, 0, 1.2, 0xF0201C28);
+                } else FpeUtil.hitCone(e, 3.32, 60, e.dmg(0.9f), 0.8, 0.3);
+                slashArc(e, 2.55f, 140, 30, 0, 1.75, 0xF0201C28);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.5f);
                 b.grabbed = false;
             }
         }).end((e, t, tk) -> ((MissThavel) e).grabbed = false));
 
         // 5. Screech: inhales (0-10), point-blank shriek t12 (knockback + slow + nausea in a short cone)
-        out.add(Ability.of("screech", 36, 120).range(0, 4.5).weight(2).tick((e, t, tk) -> {
+        out.add(Ability.of("screech", 36, 120).range(0, 5.7).weight(2).tick((e, t, tk) -> {
             if (tk == 12) {
                 FpeUtil.sound(e, SoundEvents.GHAST_SCREAM, 1.4f, 0.7f);
                 FpeUtil.sound(e, SoundEvents.RAVAGER_ROAR, 1f, 1.5f);
-                FpeUtil.hitCone(e, 4.5, 50, e.dmg(0.6f), 1.6, 0.4);
+                FpeUtil.hitCone(e, 5.74, 50, e.dmg(0.6f), 1.6, 0.4);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position(), 4.5, 3, 1)) {
                     Vec3 d = v.position().subtract(e.position());
                     if (new Vec3(d.x, 0, d.z).normalize().dot(FpeUtil.forward(e)) > 0.6) {
@@ -193,10 +193,10 @@ public class MissThavel extends FpeEntity {
 
         // 6. Shard quake: both hands raised (0-12), double slam t14 -> ring of claw-shards bursts up around her,
         //    claw rips upward at t24 -> a fan of shards tears out of the floor right in front of her
-        out.add(Ability.of("shard_quake", 40, 130).range(0, 4).weight(2).faceUntil(13).tick((e, t, tk) -> {
+        out.add(Ability.of("shard_quake", 40, 130).range(0, 5.1).weight(2).faceUntil(13).tick((e, t, tk) -> {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1f, 0.7f);
             if (tk == 14) {
-                FpeUtil.hitRadius(e, e.position(), 2.6, e.dmg(1.0f), 0.8, 0.45);
+                FpeUtil.hitRadius(e, e.position(), 3.32, e.dmg(1.0f), 0.8, 0.45);
                 int n = e.isEnraged() ? 10 : 8;
                 for (int i = 0; i < n; i++)
                     FpeUtil.fx(e, FpeFx.Kind.SPIKE, e.position().add(rotY(FpeUtil.forward(e), i * 360.0 / n).scale(1.7)), 1 + i % 3, 24, 0.8f, e.dmg(0.6f)).param(0.9f);
@@ -205,7 +205,7 @@ public class MissThavel extends FpeEntity {
             }
             if (tk == 24) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.2, 55, e.dmg(1.1f), 0.5, 0.8);
+                FpeUtil.hitCone(e, 4.08, 55, e.dmg(1.1f), 0.5, 0.8);
                 for (int i = -1; i <= 1; i++)
                     FpeUtil.fx(e, FpeFx.Kind.SPIKE, e.position().add(rotY(FpeUtil.forward(e), i * 25).scale(2.0 + (i == 0 ? 0.6 : 0))), 0, 22, 0.9f, e.dmg(0.8f)).param(1.4f);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
@@ -213,13 +213,13 @@ public class MissThavel extends FpeEntity {
         }));
 
         // 7. Spin shred: coils (0-8), whirls three times with the claw flung out - ring hits at t10/16/22 (enraged: bleeding cuts)
-        out.add(Ability.of("spin_shred", 36, 90).range(0, 3.4).weight(3).faceUntil(8).tick((e, t, tk) -> {
+        out.add(Ability.of("spin_shred", 36, 90).range(0, 4.3).weight(3).faceUntil(8).tick((e, t, tk) -> {
             if (tk == 9) e.dashForward(0.25, 0);
             if (tk == 10 || tk == 16 || tk == 22) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitRadius(e, e.position().add(0, 0.9, 0), 3.0, e.dmg(0.75f), 0.5, 0.2);
+                FpeUtil.hitRadius(e, e.position().add(0, 1.31, 0), 3.0, e.dmg(0.75f), 0.5, 0.2);
                 if (e.isEnraged()) for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position(), 3.0, 2, 1)) bleed(v, 40);
-                slashArc(e, 2.8f, 360, 0, 0, 1.0, 0xD0302A3A);
+                slashArc(e, 3.57f, 360, 0, 0, 1.46, 0xD0302A3A);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.6f + (tk - 10) * 0.03f);
             }
             if (tk == 26) FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 0.8f, 1.5f);
@@ -227,14 +227,14 @@ public class MissThavel extends FpeEntity {
 
         // 8. Block bash: plucks the C block off her crown (t5), steps in and smashes it on the victim's head (t12, dazes),
         //    then a backhand claw tear (t22)
-        out.add(Ability.of("block_bash", 36, 70).range(0, 3.2).weight(3).faceUntil(11).tick((e, t, tk) -> {
+        out.add(Ability.of("block_bash", 36, 70).range(0, 4.1).weight(3).faceUntil(11).tick((e, t, tk) -> {
             if (tk == 5) FpeUtil.sound(e, SoundEvents.WOOD_HIT, 0.8f, 1.6f);
             if (tk == 10) e.dashForward(0.3, 0);
             if (tk == 12) {
-                FpeUtil.hitCone(e, 2.8, 55, e.dmg(1.0f), 0.4, 0.1);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.4, 0), 1.6, 2, 1))
+                FpeUtil.hitCone(e, 3.57, 55, e.dmg(1.0f), 0.4, 0.1);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 2.04, 0), 1.6, 2, 1))
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
-                Vec3 at = FpeUtil.ahead(e, 1.4, 1.4);
+                Vec3 at = FpeUtil.ahead(e, 2.04, 2.04);
                 FpeUtil.particles(e, ParticleTypes.CRIT, at, 12, 0.3, 0.3, 0.3, 0.3);
                 FpeUtil.particles(e, ParticleTypes.POOF, at, 6, 0.2, 0.2, 0.2, 0.05);
                 FpeUtil.sound(e, SoundEvents.WOOD_BREAK, 1.2f, 0.7f);
@@ -242,28 +242,28 @@ public class MissThavel extends FpeEntity {
             }
             if (tk == 22) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.2, 70, e.dmg(0.9f), 0.9, 0.25);
-                slashArc(e, 2.6f, 150, -20, 0, 1.1, 0xE0302A3A);
+                FpeUtil.hitCone(e, 4.08, 70, e.dmg(0.9f), 0.9, 0.25);
+                slashArc(e, 3.32f, 150, -20, 0, 1.6, 0xE0302A3A);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.7f);
             }
         }));
 
         // 9. Skewer: claw fingers bunched into a spear, cocked back (0-10), lunging thrust t12 pierces a line and makes the
         //    victim bleed, twist, then rips the claw out at t20 (drags the victim in)
-        out.add(Ability.of("skewer", 32, 80).range(0, 4.2).weight(3).faceUntil(10).tick((e, t, tk) -> {
+        out.add(Ability.of("skewer", 32, 80).range(0, 5.4).weight(3).faceUntil(10).tick((e, t, tk) -> {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.CROSSBOW_LOADING_MIDDLE, 1f, 0.6f);
             if (tk == 11) e.dashForward(0.5, 0);
             if (tk == 12) {
-                Vec3 from = FpeUtil.ahead(e, 0.4, 1.1), to = FpeUtil.ahead(e, 4.0, 1.1);
+                Vec3 from = FpeUtil.ahead(e, 0.58, 1.6), to = FpeUtil.ahead(e, 5.84, 1.6);
                 FpeUtil.hitLine(e, from, to, 0.8, e.dmg(1.3f), 0.2, 0.05);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 2.2, 0), 1.9, 2, 1)) bleed(v, 70);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 2.4, 1.1), 10, 0.6, 0.1, 0.6, 0.3);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 3.21, 0), 1.9, 2, 1)) bleed(v, 70);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 3.5, 1.6), 10, 0.6, 0.1, 0.6, 0.3);
                 FpeUtil.sound(e, SoundEvents.TRIDENT_HIT, 1f, 0.7f);
             }
             if (tk == 20) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 2.8, 45, e.dmg(0.5f), -0.5, 0.1);
-                FpeUtil.particles(e, ParticleTypes.DAMAGE_INDICATOR, FpeUtil.ahead(e, 1.8, 1.1), 5, 0.3, 0.3, 0.3, 0.1);
+                FpeUtil.hitCone(e, 3.57, 45, e.dmg(0.5f), -0.5, 0.1);
+                FpeUtil.particles(e, ParticleTypes.DAMAGE_INDICATOR, FpeUtil.ahead(e, 2.63, 1.6), 5, 0.3, 0.3, 0.3, 0.1);
                 FpeUtil.sound(e, SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH, 1f, 0.6f);
             }
         }));
@@ -275,60 +275,60 @@ public class MissThavel extends FpeEntity {
                 e.dashToward(t.position(), Mth.clamp(e.distanceTo(t) / 6.4, 0.5, 1.5), 0.42);
                 FpeUtil.sound(e, SoundEvents.PHANTOM_FLAP, 1f, 0.8f);
             }
-            if (tk > 8 && tk < 18) FpeUtil.particles(e, ParticleTypes.SQUID_INK, e.position().add(0, 0.8, 0), 2, 0.2, 0.3, 0.2, 0.01);
+            if (tk > 8 && tk < 18) FpeUtil.particles(e, ParticleTypes.SQUID_INK, e.position().add(0, 1.17, 0), 2, 0.2, 0.3, 0.2, 0.01);
             if (tk == 18) {
-                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 0.6, 0), 2.3, e.dmg(1.3f), 0.3, 0.1);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 0.6, 0), 2.3, 2, 1))
+                FpeUtil.hitRadius(e, FpeUtil.ahead(e, 0.88, 0), 2.3, e.dmg(1.3f), 0.3, 0.1);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 0.88, 0), 2.3, 2, 1))
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 4));
                 FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, e.position(), 10, 0.8, 0.1, 0.8, 0.03);
                 FpeUtil.sound(e, SoundEvents.ANVIL_LAND, 0.8f, 0.8f);
             }
             if (tk == 24 || tk == 29) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 2.4, 70, e.dmg(0.55f), tk == 29 ? 0.8 : 0.1, 0.1);
-                slashArc(e, 1.8f, 120, tk == 24 ? 80 : 60, tk == 24 ? 15 : -15, 0.4, 0xE0302A3A);
+                FpeUtil.hitCone(e, 3.06, 70, e.dmg(0.55f), tk == 29 ? 0.8 : 0.1, 0.1);
+                slashArc(e, 2.3f, 120, tk == 24 ? 80 : 60, tk == 24 ? 15 : -15, 0.4, 0xE0302A3A);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, tk == 24 ? 0.8f : 0.65f);
             }
         }));
 
         // 11. ABC combo: writes A-B-C with her claw on the victim: A = inverted-V double chop (t10),
         //     B = two quick hooks (t20/t23), C = huge crescent sweep (t34)
-        out.add(Ability.of("abc_combo", 46, 80).range(0, 3.6).weight(3).tick((e, t, tk) -> {
+        out.add(Ability.of("abc_combo", 46, 80).range(0, 4.6).weight(3).tick((e, t, tk) -> {
             if (tk == 8 || tk == 18) e.dashForward(0.28, 0);
             if (tk == 31) e.dashForward(0.4, 0);
             if (tk == 10) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.0, 50, e.dmg(0.9f), 0.3, 0.1);
-                slashArc(e, 2.2f, 90, 70, 20, 1.3, 0xE0302A3A);
-                slashArc(e, 2.2f, 90, 70, -20, 1.3, 0xE0302A3A);
+                FpeUtil.hitCone(e, 3.83, 50, e.dmg(0.9f), 0.3, 0.1);
+                slashArc(e, 2.81f, 90, 70, 20, 1.9, 0xE0302A3A);
+                slashArc(e, 2.81f, 90, 70, -20, 1.9, 0xE0302A3A);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.8f);
             }
             if (tk == 20 || tk == 23) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 2.8, 60, e.dmg(0.5f), 0.2, 0.1);
+                FpeUtil.hitCone(e, 3.57, 60, e.dmg(0.5f), 0.2, 0.1);
                 slashArc(e, 1.8f, 160, tk == 20 ? 30 : -30, 0, tk == 20 ? 1.5 : 0.8, 0xE0302A3A);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, tk == 20 ? 0.9f : 1.0f);
             }
             if (tk == 34) {
                 t.invulnerableTime = 0;
-                FpeUtil.hitCone(e, 3.6, 95, e.dmg(1.2f), 1.1, 0.3);
-                slashArc(e, 3.2f, 200, 0, 0, 1.0, 0xF0201C28);
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.8, 1.0), 14, 1.2, 0.2, 1.2, 0.25);
+                FpeUtil.hitCone(e, 4.59, 95, e.dmg(1.2f), 1.1, 0.3);
+                slashArc(e, 4.08f, 200, 0, 0, 1.46, 0xF0201C28);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 2.63, 1.46), 14, 1.2, 0.2, 1.2, 0.25);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.55f);
             }
         }));
 
         // 12. Crown headbutt: rears back (0-9), dashes and rams her ABC crown into the victim (t11): heavy knockback + daze
-        out.add(Ability.of("crown_headbutt", 30, 90).range(0, 3.4).weight(2).faceUntil(9).tick((e, t, tk) -> {
+        out.add(Ability.of("crown_headbutt", 30, 90).range(0, 4.3).weight(2).faceUntil(9).tick((e, t, tk) -> {
             if (tk == 3) FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1f, 1.2f);
             if (tk == 9) e.dashForward(0.55, 0.05);
             if (tk == 11) {
-                FpeUtil.hitCone(e, 2.4, 50, e.dmg(1.0f), 1.5, 0.35);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.2, 0), 1.6, 2, 1)) {
+                FpeUtil.hitCone(e, 3.06, 50, e.dmg(1.0f), 1.5, 0.35);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, FpeUtil.ahead(e, 1.75, 0), 1.6, 2, 1)) {
                     v.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 70, 0));
                     v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
                 }
-                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.0, 1.7), 14, 0.3, 0.3, 0.3, 0.3);
+                FpeUtil.particles(e, ParticleTypes.CRIT, FpeUtil.ahead(e, 1.46, 2.48), 14, 0.3, 0.3, 0.3, 0.3);
                 FpeUtil.sound(e, SoundEvents.WOOD_HIT, 1.4f, 0.6f);
                 FpeUtil.sound(e, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.9f, 0.9f);
             }
@@ -336,7 +336,7 @@ public class MissThavel extends FpeEntity {
 
         // 13. ENRAGED - Alphabet frenzy: cackles with both hands up (0-12), then ten alternating talon/claw slashes
         //     while stalking forward (t14..t50, every 4 ticks), final two-handed "Z" slam (t60) with a shockwave + bleed
-        out.add(Ability.of("alphabet_frenzy", 76, 220).range(0, 4.5).weight(3).when(FpeEntity::isEnraged).tick((e, t, tk) -> {
+        out.add(Ability.of("alphabet_frenzy", 76, 220).range(0, 5.7).weight(3).when(FpeEntity::isEnraged).tick((e, t, tk) -> {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.WITCH_CELEBRATE, 1.5f, 0.8f);
             if (tk >= 14 && tk <= 50 && (tk - 14) % 4 == 0) {
                 int letter = (tk - 14) / 4;
@@ -351,10 +351,10 @@ public class MissThavel extends FpeEntity {
             if (tk == 58) e.dashForward(0.35, 0.05);
             if (tk == 60) {
                 t.invulnerableTime = 0;
-                Vec3 at = FpeUtil.ahead(e, 1.8, 0.05);
-                FpeUtil.hitCone(e, 3.6, 70, e.dmg(1.6f), 1.4, 0.5);
+                Vec3 at = FpeUtil.ahead(e, 2.63, 0.05);
+                FpeUtil.hitCone(e, 4.59, 70, e.dmg(1.6f), 1.4, 0.5);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(e, at, 2.5, 2, 1)) bleed(v, 80);
-                slashArc(e, 3.0f, 160, 60, 0, 1.4, 0xF0201C28);
+                slashArc(e, 3.83f, 160, 60, 0, 2.04, 0xF0201C28);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, at, 0, 12, 3.2f, e.dmg(0.6f)).color(0xC0302838);
                 FpeUtil.particles(e, ParticleTypes.EXPLOSION, at, 2, 0.4, 0.1, 0.4, 0);
                 FpeUtil.sound(e, SoundEvents.ANVIL_LAND, 1f, 0.5f);
@@ -364,7 +364,7 @@ public class MissThavel extends FpeEntity {
 
         // 14. CC - Claw slam: lunges (t6), snatches the nearest victim in front with the giant claw (t9), hoists it over her
         //     head and squeezes (t16/t22), rears back (t29-34) and SLAMS it into the floor at t36 (stun + daze + shockwave)
-        out.add(Ability.of("claw_slam", 56, 170).range(0, 3.4).weight(2).faceUntil(8).start((e, t, tk) -> ((MissThavel) e).held = null).tick((e, t, tk) -> {
+        out.add(Ability.of("claw_slam", 56, 170).range(0, 4.3).weight(2).faceUntil(8).start((e, t, tk) -> ((MissThavel) e).held = null).tick((e, t, tk) -> {
             MissThavel b = (MissThavel) e;
             if (tk == 2) FpeUtil.sound(e, SoundEvents.CAT_HISS, 1f, 0.7f);
             if (tk == 6) e.dashForward(0.4, 0);
@@ -386,14 +386,14 @@ public class MissThavel extends FpeEntity {
                 }
             }
             if (tk == 36) {
-                Vec3 at = FpeUtil.ahead(e, 1.7, 0.05);
+                Vec3 at = FpeUtil.ahead(e, 2.48, 0.05);
                 if (v != null) {
                     FpeUtil.holdAt(v, at);
                     v.invulnerableTime = 0;
                     FpeUtil.hit(e, v, e.dmg(1.4f), 0, 0);
                     FpeUtil.stun(v, 30);
                     FpeUtil.daze(v, 50);
-                } else FpeUtil.hitCone(e, 2.8, 50, e.dmg(0.9f), 0.6, 0.2);
+                } else FpeUtil.hitCone(e, 3.57, 50, e.dmg(0.9f), 0.6, 0.2);
                 b.held = null;
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, at, 0, 10, 2.6f, e.dmg(0.4f)).color(0xC0302838);
                 FpeUtil.particles(e, ParticleTypes.EXPLOSION, at, 1, 0.2, 0.1, 0.2, 0);
@@ -411,13 +411,13 @@ public class MissThavel extends FpeEntity {
             if (tk == 4) FpeUtil.sound(e, SoundEvents.WOOD_HIT, 0.8f, 1.6f);
             if (tk == 12) {
                 b.held = FpeUtil.canHurt(e, t) && e.distanceTo(t) < 10 ? t : pick(e, 9, 35);
-                b.heldFrom = b.held != null ? b.held.position() : FpeUtil.ahead(e, 4, 0);
+                b.heldFrom = b.held != null ? b.held.position() : FpeUtil.ahead(e, 5.84, 0);
                 for (int i = 0; i < 6; i++)
                     FpeUtil.fx(e, FpeFx.Kind.SPIKE, b.heldFrom.add(rotY(new Vec3(1.15, 0, 0), i * 60 + 30)), 4, 30, 0.6f, 0).param(1.6f);
                 FpeUtil.sound(e, SoundEvents.SNOWBALL_THROW, 1f, 0.5f);
             }
             if (tk > 12 && tk < 16)
-                FpeUtil.particles(e, ParticleTypes.CRIT, e.position().add(0, 2.4, 0).lerp(b.heldFrom.add(0, 2.5, 0), (tk - 12) / 4.0), 3, 0.1, 0.1, 0.1, 0);
+                FpeUtil.particles(e, ParticleTypes.CRIT, e.position().add(0, 3.5, 0).lerp(b.heldFrom.add(0, 2.5, 0), (tk - 12) / 4.0), 3, 0.1, 0.1, 0.1, 0);
             LivingEntity v = b.victim();
             if (tk == 16) {
                 for (LivingEntity o : FpeUtil.enemiesInRadius(e, b.heldFrom, 1.5, 2.5, 1)) { FpeUtil.stun(o, 34); FpeUtil.hit(e, o, e.dmg(0.4f), 0, 0); }
@@ -449,7 +449,7 @@ public class MissThavel extends FpeEntity {
             if (tk == 3) FpeUtil.sound(e, SoundEvents.CROSSBOW_LOADING_MIDDLE, 1f, 0.5f);
             if (tk == 8) {
                 b.held = pick(e, 7, 22);
-                FpeUtil.particles(e, ParticleTypes.SQUID_INK, FpeUtil.ahead(e, 3.0, 1.2), 10, 1.4, 0.1, 0.1, 0.02);
+                FpeUtil.particles(e, ParticleTypes.SQUID_INK, FpeUtil.ahead(e, 4.38, 1.75), 10, 1.4, 0.1, 0.1, 0.02);
                 if (b.held != null && FpeUtil.hit(e, b.held, e.dmg(0.5f), 0, 0)) {
                     b.heldFrom = b.held.position();
                     FpeUtil.sound(e, SoundEvents.FISHING_BOBBER_RETRIEVE, 1.2f, 0.6f);
@@ -458,16 +458,16 @@ public class MissThavel extends FpeEntity {
             LivingEntity v = b.victim();
             if (v != null && tk > 8 && tk < 17) {
                 double k = Math.min(1, (tk - 8) / 7.0);
-                FpeUtil.holdAt(v, b.heldFrom.lerp(FpeUtil.ahead(e, 1.4, 0.4), k).add(0, Math.sin(k * Math.PI) * 0.8, 0));
+                FpeUtil.holdAt(v, b.heldFrom.lerp(FpeUtil.ahead(e, 2.04, 0.4), k).add(0, Math.sin(k * Math.PI) * 0.8, 0));
             }
             if (tk == 17) {
                 if (v != null) {
-                    FpeUtil.holdAt(v, FpeUtil.ahead(e, 1.4, 0));
+                    FpeUtil.holdAt(v, FpeUtil.ahead(e, 2.04, 0));
                     v.invulnerableTime = 0;
                     FpeUtil.hit(e, v, e.dmg(0.6f), 0, 0);
                     FpeUtil.disarm(v);
-                } else FpeUtil.hitCone(e, 2.4, 45, e.dmg(0.6f), 0.4, 0.1);
-                FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, FpeUtil.ahead(e, 1.4, 0.1), 10, 0.5, 0.1, 0.5, 0.03);
+                } else FpeUtil.hitCone(e, 3.06, 45, e.dmg(0.6f), 0.4, 0.1);
+                FpeUtil.particles(e, ParticleTypes.LARGE_SMOKE, FpeUtil.ahead(e, 2.04, 0.1), 10, 0.5, 0.1, 0.5, 0.03);
                 FpeUtil.sound(e, SoundEvents.ANVIL_LAND, 0.8f, 0.7f);
             }
             if (v != null && tk > 17 && tk < 46) {
@@ -488,7 +488,7 @@ public class MissThavel extends FpeEntity {
                     FpeUtil.daze(v, 40);
                 }
                 b.held = null;
-                slashArc(e, 2.0f, 120, 60, 0, 0.6, 0xE0302A3A);
+                slashArc(e, 2.55f, 120, 60, 0, 0.6, 0xE0302A3A);
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1f, 0.6f);
             }
         }).end((e, t, tk) -> ((MissThavel) e).held = null));

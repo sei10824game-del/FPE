@@ -70,8 +70,8 @@ public final class Paperblight extends FpeEntity {
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         return switch (getVariant()) {
-            case 1 -> EntityDimensions.scalable(1.35f, 3.6f);
-            case 2 -> EntityDimensions.scalable(2.2f, 4.8f);
+            case 1 -> EntityDimensions.scalable(1.61f, 4.3f);
+            case 2 -> EntityDimensions.scalable(2.63f, 5.73f);
             default -> super.getDimensions(pose);
         };
     }
@@ -188,11 +188,11 @@ public final class Paperblight extends FpeEntity {
         out.add(Ability.of(TRANSFORM_SECOND, 60, 0).when(e -> false).faceUntil(0));
         out.add(Ability.of(TRANSFORM_THIRD, 70, 0).when(e -> false).faceUntil(0));
 
-        out.add(Ability.of("long_sweep", 36, 62).range(0, 5.3).weight(4).faceUntil(12).tick((e, target, tick) -> {
+        out.add(Ability.of("long_sweep", 36, 62).range(0, 5.9).weight(4).faceUntil(12).tick((e, target, tick) -> {
             if (tick == 16) sweep(4.0, 100, 1.25f, 0.9, 8, 0);
         }));
 
-        out.add(Ability.of("double_rake", 42, 74).range(0, 4.8).weight(4).faceUntil(9).tick((e, target, tick) -> {
+        out.add(Ability.of("double_rake", 42, 74).range(0, 5.4).weight(4).faceUntil(9).tick((e, target, tick) -> {
             if (tick == 12) sweep(3.4, 68, 0.75f, 0.1, -24, -22);
             if (tick == 26) sweep(3.7, 76, 1.05f, 0.65, 25, 18);
         }));
@@ -209,7 +209,7 @@ public final class Paperblight extends FpeEntity {
                 .start((e, target, tick) -> releaseGrab()).end((e, target, tick) -> releaseGrab())
                 .tick((e, target, tick) -> graspPull(target, tick)));
 
-        out.add(Ability.of("assimilation_bite", 54, 155).range(0, 4.0).weight(3).faceUntil(14)
+        out.add(Ability.of("assimilation_bite", 54, 155).range(0, 4.5).weight(3).faceUntil(14)
                 .start((e, target, tick) -> releaseGrab()).end((e, target, tick) -> releaseGrab())
                 .tick((e, target, tick) -> assimilationBite(target, tick)));
 
@@ -229,8 +229,8 @@ public final class Paperblight extends FpeEntity {
             if (tick == 20) sweep(3.4, 70, 1.3f, 0.8, -16, 0);
         }));
 
-        out.add(Ability.of("ground_slam", 46, 105).range(0, 5.8).weight(3).faceUntil(18).tick((e, target, tick) -> {
-            if (tick == 24) groundBurst(FpeUtil.ahead(this, 0.75, 0), 3.9, 1.65f, 1.05, 0.42);
+        out.add(Ability.of("ground_slam", 46, 105).range(0, 6.5).weight(3).faceUntil(18).tick((e, target, tick) -> {
+            if (tick == 24) groundBurst(FpeUtil.ahead(this, 0.9, 0), 3.9, 1.65f, 1.05, 0.42);
         }));
 
         out.add(Ability.of("wing_rush", 44, 90).range(2.0, 10).weight(3).faceUntil(12).tick((e, target, tick) -> {
@@ -243,7 +243,7 @@ public final class Paperblight extends FpeEntity {
                     if (tick == 32) spawnEcho(target);
                 }));
 
-        out.add(Ability.of("frenzy", 66, 155).range(0, 5.8).weight(4).faceUntil(13).when(FpeEntity::isEnraged)
+        out.add(Ability.of("frenzy", 66, 155).range(0, 6.5).weight(4).faceUntil(13).when(FpeEntity::isEnraged)
                 .tick((e, target, tick) -> {
                     if (tick == 14) sweep(3.9, 100, 0.80f, 0.12, -28, -20);
                     if (tick == 30) sweep(4.1, 115, 0.95f, 0.2, 30, 18);

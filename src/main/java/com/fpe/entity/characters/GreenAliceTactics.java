@@ -18,7 +18,7 @@ final class GreenAliceTactics {
                 if (!a.tacticsReady()) { e.cancelAbility(); return; }
                 if (k == 12) s.direction = FpeUtil.forward(e);
                 Vec3 side = new Vec3(-s.direction.z, 0, s.direction.x);
-                Vec3 from = e.position().add(0, 2, 0).add(side.scale(1.9));
+                Vec3 from = e.position().add(0, 2.39, 0).add(side.scale(1.9));
                 if (k >= 12 && k < 22) FpeUtil.particles(e, ParticleTypes.CRIT, from.add(s.direction.scale(3)), 3, .15, .15, .15, 0);
                 if (k == 22) {
                     Vec3 to = from.add(s.direction.scale(7));

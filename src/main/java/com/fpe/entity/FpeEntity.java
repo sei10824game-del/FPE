@@ -286,6 +286,9 @@ public abstract class FpeEntity extends Monster {
         setXRot((float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))));
     }
 
+    /** degrees the upper body leans down over a smaller victim during an attack; the renderer draws it, muzzle points follow it */
+    public float stoop() { return getBbHeight() > 6.8f || getBbWidth() > 1.4f ? 0 : Mth.clamp(getXRot(), 0, 40) * 0.55f; }
+
     /** horizontal impulse toward a point (lunges, leaps). vy>0 adds a jump. */
     public void dashToward(Vec3 to, double speed, double vy) {
         Vec3 d = new Vec3(to.x - getX(), 0, to.z - getZ());
@@ -362,7 +365,7 @@ public abstract class FpeEntity extends Monster {
 
     /** hops back and to one side after a hit, if there is floor to land on */
     private void evade(LivingEntity foe) {
-        if (evadeRest > 0 || isNoAi() || isBusy() || !onGround() || isInWater() || isPassenger() || getBbWidth() > 1.2f || random.nextFloat() > (isEnraged() ? 0.5f : 0.3f)) return;
+        if (evadeRest > 0 || isNoAi() || isBusy() || !onGround() || isInWater() || isPassenger() || getBbWidth() > 1.45f || random.nextFloat() > (isEnraged() ? 0.5f : 0.3f)) return;
         Vec3 away = new Vec3(getX() - foe.getX(), 0, getZ() - foe.getZ());
         if (away.lengthSqr() < 1.0E-4) return;
         away = away.normalize();

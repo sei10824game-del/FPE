@@ -43,7 +43,7 @@ public class InfectedZip extends FpeEntity {
 
     public static AttributeSupplier.Builder attributes() { return baseAttributes(190, 9, 0.38, 3, 0.5); }
 
-    @Override public double preferredDistance() { return 2.2; }
+    @Override public double preferredDistance() { return 2.46; }
     @Override protected int restTicks() { return isEnraged() ? 5 : 13; }
     @Override public boolean causeFallDamage(float d, float m, DamageSource s) { return false; }
 
@@ -80,36 +80,36 @@ public class InfectedZip extends FpeEntity {
     protected void registerAbilities(List<Ability> out) {
         out.add(MotionArts.craterDrop());
         // maul: lunge + crunching bite that infects
-        out.add(Ability.of("maul", 34, 50).range(0, 3.6).weight(4).faceUntil(12).tick((e, t, tk) -> {
+        out.add(Ability.of("maul", 34, 50).range(0, 4).weight(4).faceUntil(12).tick((e, t, tk) -> {
             if (tk == 13) e.dashForward(0.5, 0.1);
             if (tk == 15) {
-                for (LivingEntity v : FpeCombat.cone(e, 3.6, 50))
+                for (LivingEntity v : FpeCombat.cone(e, 4.02, 50))
                     if (FpeUtil.hit(e, v, e.dmg(1.4f), 0.4, 0.15)) { infect(v, 100); e.heal(5f); }
                 snd(e, SoundEvents.FOX_BITE, 1.3f, 0.35f);
-                FpeUtil.particles(e, FpeCombat.BLOOD, e.position().add(0, 1.2, 0).add(FpeUtil.forward(e).scale(2)), 16, 0.3, 0.3, 0.3, 0.05);
+                FpeUtil.particles(e, FpeCombat.BLOOD, e.position().add(0, 1.43, 0).add(FpeUtil.forward(e).scale(2.39)), 16, 0.3, 0.3, 0.3, 0.05);
             }
         }));
         // rear up, two heavy claw swipes
-        out.add(Ability.of("claw", 34, 45).range(0, 4.2).weight(4).faceUntil(18).tick((e, t, tk) -> {
+        out.add(Ability.of("claw", 34, 45).range(0, 4.7).weight(4).faceUntil(18).tick((e, t, tk) -> {
             if (tk == 12 || tk == 20) {
-                for (LivingEntity v : FpeCombat.cone(e, 4.0, 65)) { v.invulnerableTime = 0; FpeUtil.hit(e, v, e.dmg(1f), 0.8, 0.3); }
-                FpeCombat.slashArc(e, 4.2f, 120, tk == 12 ? 30 : -30, 0, 1.6, 0xD0C8CCDC);
+                for (LivingEntity v : FpeCombat.cone(e, 4.47, 65)) { v.invulnerableTime = 0; FpeUtil.hit(e, v, e.dmg(1f), 0.8, 0.3); }
+                FpeCombat.slashArc(e, 4.69f, 120, tk == 12 ? 30 : -30, 0, 1.91, 0xD0C8CCDC);
                 snd(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
             }
         }));
         // tail whip all around
-        out.add(Ability.of("tail_sweep", 40, 70).range(0, 6).weight(3).faceUntil(8).tick((e, t, tk) -> {
+        out.add(Ability.of("tail_sweep", 40, 70).range(0, 6.7).weight(3).faceUntil(8).tick((e, t, tk) -> {
             if (tk >= 12 && tk <= 26 && tk % 4 == 0) {
                 FpeUtil.hitRadius(e, e.position(), 6.2, e.dmg(1f), 1.3, 0.35);
-                FpeUtil.arc(e, ParticleTypes.SWEEP_ATTACK, e.position().add(0, 0.9, 0), tk * 25f, 180, 5, 8);
+                FpeUtil.arc(e, ParticleTypes.SWEEP_ATTACK, e.position().add(0, 1.07, 0), tk * 25f, 180, 5, 8);
                 snd(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.45f);
             }
         }));
         // wing-blade chop
         out.add(Ability.of("wing_slash", 36, 60).range(0, 7).weight(3).faceUntil(15).tick((e, t, tk) -> {
             if (tk == 17) {
-                FpeCombat.slashArc(e, 6f, 100, 70, 0, 1.8, 0xE8E0E4F4);
-                FpeUtil.hitCone(e, 6.2, 45, e.dmg(1.7f), 1.2, 0.45);
+                FpeCombat.slashArc(e, 6.7f, 100, 70, 0, 2.15, 0xE8E0E4F4);
+                FpeUtil.hitCone(e, 6.92, 45, e.dmg(1.7f), 1.2, 0.45);
                 snd(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.4f);
             }
         }));
@@ -121,7 +121,7 @@ public class InfectedZip extends FpeEntity {
                     if (tk == 14) { e.dashToward(t.position(), 1.55, 0.6); snd(e, SoundEvents.RAVAGER_ROAR, 1f, 0.9f); }
                     if (tk > 17 && !z.landed && e.onGround()) {
                         z.landed = true;
-                        FpeUtil.hitRadius(e, e.position(), 4, e.dmg(1.5f), 1.4, 0.5);
+                        FpeUtil.hitRadius(e, e.position(), 4.47, e.dmg(1.5f), 1.4, 0.5);
                         FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 14, 7f, e.dmg(0.7f));
                         snd(e, SoundEvents.GENERIC_EXPLODE, 0.8f, 1.4f);
                     }
@@ -139,7 +139,7 @@ public class InfectedZip extends FpeEntity {
         // ink orbs
         out.add(Ability.of("ink_spit", 40, 70).range(4, 18).weight(3).faceUntil(26).tick((e, t, tk) -> {
             if (tk == 16 || tk == 20 || tk == 24) {
-                Vec3 from = e.position().add(0, 1.3, 0).add(FpeUtil.forward(e).scale(1.8));
+                Vec3 from = e.position().add(0, 1.55, 0).add(FpeUtil.forward(e).scale(2.15));
                 Vec3 v = FpeUtil.aim(from, t, 0.55, 0.3);
                 FpeUtil.projectile(e, FpeProjectile.Kind.SHADOW_ORB, from, FpeCombat.rotY(v, (tk - 20) * 2.5), e.dmg(0.9f));
                 FpeUtil.particles(e, ParticleTypes.SQUID_INK, from, 8, 0.2, 0.2, 0.2, 0.05);
@@ -164,34 +164,34 @@ public class InfectedZip extends FpeEntity {
         out.add(Ability.of("frenzy", 56, 180).range(0, 12).weight(5).moving().when(FpeEntity::isEnraged).faceUntil(8).tick((e, t, tk) -> {
             if (tk == 10 || tk == 24 || tk == 38) { e.snapFace(t); e.dashForward(1.2, 0.1); snd(e, SoundEvents.RAVAGER_ROAR, 0.8f, 1.1f); }
             if (tk >= 10 && tk <= 46 && tk % 3 == 0) {
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position().add(FpeUtil.forward(e).scale(1.5)), 2.6, 2.5, 1)) {
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, e.position().add(FpeUtil.forward(e).scale(1.79)), 2.6, 2.5, 1)) {
                     v.invulnerableTime = 0;
                     if (FpeUtil.hit(e, v, e.dmg(0.8f), 0.6, 0.25)) infect(v, 60);
                 }
             }
         }));
         // scorpion tail: the blade tail arcs over the back and stabs far forward
-        out.add(Ability.of("tail_stab", 34, 55).range(2, 6.5).weight(3).faceUntil(13).tick((e, t, tk) -> {
+        out.add(Ability.of("tail_stab", 34, 55).range(2, 7.3).weight(3).faceUntil(13).tick((e, t, tk) -> {
             if (tk == 16) {
-                Vec3 from = e.position().add(0, 1.2, 0);
-                FpeUtil.hitLine(e, from, from.add(FpeUtil.forward(e).scale(6.2)), 1.1, e.dmg(1.6f), 0.7, 0.2);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(e, from.add(FpeUtil.forward(e).scale(5)), 1.6, 2, 1)) infect(v, 80);
-                FpeUtil.particles(e, ParticleTypes.SQUID_INK, from.add(FpeUtil.forward(e).scale(5)), 14, 0.2, 0.2, 0.2, 0.08);
+                Vec3 from = e.position().add(0, 1.43, 0);
+                FpeUtil.hitLine(e, from, from.add(FpeUtil.forward(e).scale(7.4)), 1.1, e.dmg(1.6f), 0.7, 0.2);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(e, from.add(FpeUtil.forward(e).scale(5.97)), 1.6, 2, 1)) infect(v, 80);
+                FpeUtil.particles(e, ParticleTypes.SQUID_INK, from.add(FpeUtil.forward(e).scale(5.97)), 14, 0.2, 0.2, 0.2, 0.08);
                 snd(e, SoundEvents.TRIDENT_HIT, 1.2f, 0.6f);
             }
         }));
         // wing gust: both wings beat twice, blasting enemies back and loosing ink quills
         out.add(Ability.of("wing_gust", 42, 90).range(3, 11).weight(2).faceUntil(22).tick((e, t, tk) -> {
             if (tk == 16 || tk == 26) {
-                for (LivingEntity v : FpeCombat.cone(e, 9, 55)) {
+                for (LivingEntity v : FpeCombat.cone(e, 10.05, 55)) {
                     FpeUtil.knock(v, e.position(), tk == 16 ? 1.4 : 1.0, 0.35);
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
                 }
-                FpeUtil.arc(e, ParticleTypes.CLOUD, e.position().add(0, 1.2, 0), e.getYRot(), 55, 4, 14);
+                FpeUtil.arc(e, ParticleTypes.CLOUD, e.position().add(0, 1.43, 0), e.getYRot(), 55, 4, 14);
                 snd(e, SoundEvents.ENDER_DRAGON_FLAP, 1.4f, 0.7f);
             }
             if (tk == 17 || tk == 27) {
-                Vec3 from = e.position().add(0, 2.2, 0);
+                Vec3 from = e.position().add(0, 2.63, 0);
                 Vec3 v = FpeUtil.aim(from, t, 0.9, 0.2);
                 for (int a = -20; a <= 20; a += 10) FpeUtil.projectile(e, FpeProjectile.Kind.KNIFE, from, FpeCombat.rotY(v, a), e.dmg(0.6f));
             }
@@ -200,7 +200,7 @@ public class InfectedZip extends FpeEntity {
         out.add(Ability.of("ink_tendrils", 46, 100).range(3, 14).weight(2).faceUntil(14).tick((e, t, tk) -> {
             if (tk == 14) {
                 snd(e, SoundEvents.SLIME_SQUISH, 1.5f, 0.4f);
-                FpeUtil.particles(e, ParticleTypes.SQUID_INK, FpeUtil.ahead(e, 1.6, 0.2), 30, 0.8, 0.1, 0.8, 0.05);
+                FpeUtil.particles(e, ParticleTypes.SQUID_INK, FpeUtil.ahead(e, 1.91, 0.2), 30, 0.8, 0.1, 0.8, 0.05);
             }
             if (tk == 18) FpeUtil.fx(e, FpeFx.Kind.TENTACLE, t.position(), 6, 40, 1.4f, e.dmg(1.1f));
             if (tk == 22 || tk == 26) {
@@ -219,7 +219,7 @@ public class InfectedZip extends FpeEntity {
                     if (tk == 20) { e.dashToward(t.position(), 1.9, -0.9); snd(e, SoundEvents.RAVAGER_ROAR, 1.4f, 0.7f); }
                     if (tk > 21 && !z.landed && e.onGround()) {
                         z.landed = true;
-                        FpeUtil.hitRadius(e, e.position(), 4.5, e.dmg(2.0f), 1.6, 0.6);
+                        FpeUtil.hitRadius(e, e.position(), 5.02, e.dmg(2.0f), 1.6, 0.6);
                         FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 16, 8f, e.dmg(0.8f));
                         for (int a = 0; a < 360; a += 45)
                             FpeUtil.fx(e, FpeFx.Kind.SPIKE, e.position().add(FpeCombat.rotY(new Vec3(3, 0, 0), a)), 4, 30, 1f, e.dmg(0.9f)).param(1.6f);
@@ -229,7 +229,7 @@ public class InfectedZip extends FpeEntity {
 
         // CC grab - sky snatch: lunge t9, jaws+claws snatch t10, beats into the air t14 carrying the victim (stunned, bitten t22/t30),
         // folds the wings and nose-dives t36, smashes the victim into the floor on landing and lets go
-        out.add(Ability.of("sky_snatch", 64, 240).range(0, 3.8).weight(2).moving().faceUntil(10)
+        out.add(Ability.of("sky_snatch", 64, 240).range(0, 4.2).weight(2).moving().faceUntil(10)
                 .start((e, t, tk) -> { z(e).held = null; z(e).landed = false; })
                 .tick((e, t, tk) -> {
                     InfectedZip z = z(e);
@@ -272,7 +272,7 @@ public class InfectedZip extends FpeEntity {
                             FpeUtil.fling(z.held, FpeUtil.forward(e), 0.6, 0.35);
                         }
                         z.held = null;
-                        FpeUtil.hitRadius(e, e.position(), 3.5, e.dmg(0.8f), 1.2, 0.4);
+                        FpeUtil.hitRadius(e, e.position(), 3.91, e.dmg(0.8f), 1.2, 0.4);
                         FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 14, 6f, e.dmg(0.5f));
                         snd(e, SoundEvents.GENERIC_EXPLODE, 1f, 1.1f);
                     }
@@ -280,7 +280,7 @@ public class InfectedZip extends FpeEntity {
 
         // CC pin - wing pin: hop t8, slams the victim to the floor under both claws t11 (stunned), wraps it in its wings t14 (dazed),
         // gnaws t20/t28/t36 (infects), rakes it away t44
-        out.add(Ability.of("wing_pin", 52, 170).range(0, 3.8).weight(2).faceUntil(9)
+        out.add(Ability.of("wing_pin", 52, 170).range(0, 4.2).weight(2).faceUntil(9)
                 .start((e, t, tk) -> z(e).held = null)
                 .tick((e, t, tk) -> {
                     InfectedZip z = z(e);
@@ -288,9 +288,9 @@ public class InfectedZip extends FpeEntity {
                     if (tk == 11) {
                         LivingEntity v = pick(e, 3.8, 55);
                         if (v != null && FpeUtil.hit(e, v, e.dmg(0.6f), 0, 0)) { z.held = v; FpeUtil.stun(v, 10); }
-                        else FpeUtil.hitCone(e, 3.2, 50, e.dmg(0.8f), 0.6, 0.2);
+                        else FpeUtil.hitCone(e, 3.57, 50, e.dmg(0.8f), 0.6, 0.2);
                         snd(e, SoundEvents.RAVAGER_ATTACK, 1.2f, 0.7f);
-                        FpeUtil.particles(e, ParticleTypes.SQUID_INK, FpeUtil.ahead(e, 1.5, 0.2), 16, 0.5, 0.1, 0.5, 0.05);
+                        FpeUtil.particles(e, ParticleTypes.SQUID_INK, FpeUtil.ahead(e, 1.79, 0.2), 16, 0.5, 0.1, 0.5, 0.05);
                     }
                     if (tk == 17 && z.held == null) { e.cancelAbility(); return; }
                     if (tk > 11 && tk < 44 && z.grabbing()) {
@@ -307,7 +307,7 @@ public class InfectedZip extends FpeEntity {
                     if (tk == 44) {
                         if (z.grabbing()) { z.held.invulnerableTime = 0; FpeUtil.hit(e, z.held, e.dmg(0.8f), 1.5, 0.45); }
                         z.held = null;
-                        FpeCombat.slashArc(e, 3f, 110, 20, 0, 0.5, 0xD0C8CCDC);
+                        FpeCombat.slashArc(e, 3.35f, 110, 20, 0, 0.5, 0xD0C8CCDC);
                         snd(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
                     }
                 }).end((e, t, tk) -> z(e).held = null));
@@ -321,7 +321,7 @@ public class InfectedZip extends FpeEntity {
                     if (tk == 13) {
                         LivingEntity v = pick(e, 8.2, 14);
                         if (v != null && FpeUtil.hit(e, v, e.dmg(0.5f), 0, 0)) { z.held = v; z.snag = v.position(); FpeUtil.disarm(v); FpeUtil.stun(v, 10); }
-                        Vec3 from = e.position().add(0, 1.4, 0);
+                        Vec3 from = e.position().add(0, 1.67, 0);
                         for (int i = 1; i <= 8; i++) FpeUtil.particles(e, ParticleTypes.SQUID_INK, from.add(FpeUtil.forward(e).scale(i)), 2, 0.1, 0.1, 0.1, 0.01);
                         snd(e, SoundEvents.TRIDENT_THROW, 1.2f, 0.5f);
                     }
@@ -329,7 +329,7 @@ public class InfectedZip extends FpeEntity {
                     if (tk > 13 && tk < 36 && z.grabbing()) {
                         if (tk <= 24) {
                             double k = (tk - 13) / 11.0;
-                            FpeUtil.holdAt(z.held, z.snag.lerp(FpeUtil.ahead(e, 1.2, 2.2), k * k));
+                            FpeUtil.holdAt(z.held, z.snag.lerp(FpeUtil.ahead(e, 1.43, 2.63), k * k));
                         } else FpeUtil.hold(e, z.held, 0.6, 2.6, 0);
                         if (tk % 5 == 0) FpeUtil.stun(z.held, 8);
                         if (tk == 28) {
@@ -352,7 +352,7 @@ public class InfectedZip extends FpeEntity {
                 }).end((e, t, tk) -> z(e).held = null));
     
         // ---- extra melee (animations: tools/bbgen/extra_melee.py)
-        out.add(com.fpe.entity.Ability.of("forepaw_slam", 36, 50).range(0, 3.6).weight(3).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.5, 0), 3.6, e.dmg(1.5f), 1.5, 0.45); com.fpe.entity.FpeUtil.fx(e, com.fpe.entity.FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 10, 3.6f + 1.5f, 0); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, 1.2f, 1.4f); } }));
-        out.add(com.fpe.entity.Ability.of("gore_ram", 32, 55).range(2, 7).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 11) e.dashForward(0.95, 0.05); if (tk >= 14 && tk <= 20) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.4, 0), 2.1, e.dmg(1.2f), 1.8, 0.35); } }));
+        out.add(com.fpe.entity.Ability.of("forepaw_slam", 36, 50).range(0, 4).weight(3).faceUntil(13).tick((e, t, tk) -> { if (tk == 16) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.79, 0), 3.6, e.dmg(1.5f), 1.5, 0.45); com.fpe.entity.FpeUtil.fx(e, com.fpe.entity.FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 10, 3.6f + 1.5f, 0); com.fpe.entity.FpeUtil.sound(e, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE, 1.2f, 1.4f); } }));
+        out.add(com.fpe.entity.Ability.of("gore_ram", 32, 55).range(2, 7).weight(3).faceUntil(11).tick((e, t, tk) -> { if (tk == 11) e.dashForward(0.95, 0.05); if (tk >= 14 && tk <= 20) { com.fpe.entity.FpeUtil.hitRadius(e, com.fpe.entity.FpeUtil.ahead(e, 1.67, 0), 2.1, e.dmg(1.2f), 1.8, 0.35); } }));
 }
 }

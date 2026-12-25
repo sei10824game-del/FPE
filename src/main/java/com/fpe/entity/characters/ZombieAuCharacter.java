@@ -18,27 +18,27 @@ import net.minecraft.world.phys.Vec3;
 /** Image-based Zombie AU roster. Combat moves are original to this mod. */
 public final class ZombieAuCharacter extends FpeEntity {
     public enum Role {
-        SURVIVOR_GRACE("survivor_grace", 2.78f, 180, 8, "gun"),
-        SURVIVOR_DEMI("survivor_demi", 2.5f, 130, 5, "medic"),
-        SURVIVOR_SASHA("survivor_sasha", 2.21f, 130, 5, "medic"),
-        SURVIVOR_THAVEL("survivor_thavel", 2.52f, 240, 11, "claw"),
-        SURVIVOR_CIRCLE("survivor_circle", 2.98f, 300, 13, "chainsaw"),
-        SURVIVOR_BLOOMIE("survivor_bloomie", 2.19f, 190, 10, "cleaver"),
-        SURVIVOR_ALICE("survivor_alice", 1.98f, 250, 12, "claw"),
-        SURVIVOR_RILEY("survivor_riley", 1.75f, 120, 7, "knife"),
-        SURVIVOR_BUBBLE("survivor_bubble", 1.8f, 120, 5, "medic"),
-        SURVIVOR_LIZZY("survivor_lizzy", 1.9f, 130, 7, "gun"),
-        SURVIVOR_KEVIN("survivor_kevin", 1.9f, 150, 6, "shield"),
-        SURVIVOR_OLIVER("survivor_oliver", 1.89f, 170, 9, "knife"),
-        ZOMBIE_OLIVER("zombie_oliver", 2.2f, 190, 9, "monster"),
-        ZOMBIE_ZIP("zombie_zip", 2.5f, 200, 9, "monster"),
-        ZOMBIE_EDWARD("zombie_edward", 2.2f, 200, 9, "monster"),
-        ZOMBIE_ROBBY("zombie_robby", 2.6f, 180, 9, "monster"),
-        ZOMBIE_SKELL("zombie_skell", 3.8f, 380, 14, "monster"),
-        ZOMBIE_LANA("zombie_lana", 2.15f, 170, 8, "monster"),
-        ZOMBIE_ABBIE("zombie_abbie", 3.4f, 270, 12, "monster"),
-        ZOMBIE_PETUNIA("zombie_petunia", 2.15f, 170, 8, "monster"),
-        ZOMBIE_CUBBIE("zombie_cubbie", 2.8f, 240, 10, "monster");
+        SURVIVOR_GRACE("survivor_grace", 3.32f, 180, 8, "gun"),
+        SURVIVOR_DEMI("survivor_demi", 2.98f, 130, 5, "medic"),
+        SURVIVOR_SASHA("survivor_sasha", 2.64f, 130, 5, "medic"),
+        SURVIVOR_THAVEL("survivor_thavel", 3.01f, 240, 11, "claw"),
+        SURVIVOR_CIRCLE("survivor_circle", 3.56f, 300, 13, "chainsaw"),
+        SURVIVOR_BLOOMIE("survivor_bloomie", 2.61f, 190, 10, "cleaver"),
+        SURVIVOR_ALICE("survivor_alice", 2.36f, 250, 12, "claw"),
+        SURVIVOR_RILEY("survivor_riley", 2.09f, 120, 7, "knife"),
+        SURVIVOR_BUBBLE("survivor_bubble", 2.15f, 120, 5, "medic"),
+        SURVIVOR_LIZZY("survivor_lizzy", 2.27f, 130, 7, "gun"),
+        SURVIVOR_KEVIN("survivor_kevin", 2.27f, 150, 6, "shield"),
+        SURVIVOR_OLIVER("survivor_oliver", 2.26f, 170, 9, "knife"),
+        ZOMBIE_OLIVER("zombie_oliver", 2.63f, 190, 9, "monster"),
+        ZOMBIE_ZIP("zombie_zip", 2.98f, 200, 9, "monster"),
+        ZOMBIE_EDWARD("zombie_edward", 2.63f, 200, 9, "monster"),
+        ZOMBIE_ROBBY("zombie_robby", 3.1f, 180, 9, "monster"),
+        ZOMBIE_SKELL("zombie_skell", 4.54f, 380, 14, "monster"),
+        ZOMBIE_LANA("zombie_lana", 2.57f, 170, 8, "monster"),
+        ZOMBIE_ABBIE("zombie_abbie", 4.06f, 270, 12, "monster"),
+        ZOMBIE_PETUNIA("zombie_petunia", 2.57f, 170, 8, "monster"),
+        ZOMBIE_CUBBIE("zombie_cubbie", 3.34f, 240, 10, "monster");
         public final String id, style;
         public final float height;
         public final double health, damage;
@@ -56,7 +56,7 @@ public final class ZombieAuCharacter extends FpeEntity {
     public ZombieAuCharacter(EntityType<? extends FpeEntity> type, Level level, Role role) { super(type, level); this.role=role; }
     public Role role() { return role; }
     public static AttributeSupplier.Builder attributes(Role role) {
-        return baseAttributes(role.health, role.damage, role == Role.ZOMBIE_ROBBY ? .36 : .29, role.survivor()?4:2, role.height>2.9f?.5:.2);
+        return baseAttributes(role.health, role.damage, role == Role.ZOMBIE_ROBBY ? .36 : .29, role.survivor()?4:2, role.height>3.45f?.5:.2);
     }
     @Override protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         return dimensions.height * .87f;
@@ -66,7 +66,9 @@ public final class ZombieAuCharacter extends FpeEntity {
     @Override public double preferredDistance() { return role.style.equals("gun")?7:2; }
     @Override public boolean meleeFocus() { return !role.style.equals("gun"); }
     @Override public AABB getBoundingBoxForCulling() { return super.getBoundingBoxForCulling().inflate(role==Role.ZOMBIE_SKELL?3:1.8,1,1.8); }
-    private double reach() { return role.height>2.9f?4:3; }
+    /** gun muzzles are sampled from the upright clips */
+    @Override public float stoop() { return 0; }
+    private double reach() { return role.height>3.45f?4:3; }
     @Override protected void registerAbilities(List<Ability> out) {
         if(role==Role.SURVIVOR_ALICE)out.add(rescue.ability());
         if (role == Role.SURVIVOR_CIRCLE) { registerChainsawAbilities(out); return; }
@@ -173,7 +175,7 @@ public final class ZombieAuCharacter extends FpeEntity {
     }
     private void sawContact(float multiplier, double knock, java.util.function.Predicate<LivingEntity> filter) {
         Vec3 from=position().add(0,getBbHeight()*.55,0);
-        Vec3 end=level().clip(new ClipContext(from,from.add(FpeUtil.forward(this).scale(3.25)),
+        Vec3 end=level().clip(new ClipContext(from,from.add(FpeUtil.forward(this).scale(3.88)),
                 ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getLocation();
         boolean contacted=false;
         for (LivingEntity victim:level().getEntitiesOfClass(LivingEntity.class,new AABB(from,end).inflate(.65),v->FpeUtil.canHurt(this,v))) {
@@ -213,7 +215,7 @@ public final class ZombieAuCharacter extends FpeEntity {
                 v.addEffect(new MobEffectInstance(MobEffects.POISON,50,0),this);
         }
         FpeCombat.slashArc(this,(float)reach(),angle*2,-20,0,getBbHeight()*.5,role.survivor()?0xFFE2E9DF:0xFF91EF42);
-        FpeUtil.sound(this,SoundEvents.PLAYER_ATTACK_SWEEP,.8f,role.height>2.9f?.6f:1);
+        FpeUtil.sound(this,SoundEvents.PLAYER_ATTACK_SWEEP,.8f,role.height>3.45f?.6f:1);
     }
     private void signature(LivingEntity target, int tick) {
         switch(role) {
