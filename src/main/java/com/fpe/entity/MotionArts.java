@@ -59,10 +59,11 @@ public final class MotionArts {
         return Ability.of(CUT, 46, 140).range(0, 5).weight(3).faceUntil(17).tick((e, v, t) -> {
             if (t == 10 || t == 18) {
                 float tilt = t == 10 ? 35 : -35;
-                double mid = e.getBbHeight() * 0.55;
-                FpeCombat.slashArc(e, 3.2f, 150, tilt, 0, mid, FpeCombat.SLASH);
+                float big = Math.max(0, e.getBbWidth() - 0.8f);
+                double mid = Math.min(e.getBbHeight() * 0.55, Math.max(0.8, v.getY() + v.getBbHeight() * 0.7 - e.getY()));
+                FpeCombat.slashArc(e, 3.2f + big, 150, tilt, 0, mid, FpeCombat.SLASH);
                 FpeCombat.cut(e, 3.0, 65, e.dmg(0.6f), 0.1, 0.05, 0, t == 18);
-                FpeUtil.fx(e, FpeFx.Kind.RIFT, FpeUtil.ahead(e, 2.4, mid), 34 - t, 42 - t, 2.2f, e.dmg(0.9f), fx -> fx.param(tilt));
+                FpeUtil.fx(e, FpeFx.Kind.RIFT, FpeUtil.ahead(e, 2.4 + big, mid), 34 - t, 42 - t, 2.2f + big * 0.5f, e.dmg(0.9f), fx -> fx.param(tilt));
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, t == 10 ? 0.8f : 1f);
             }
             if (t == 28) FpeUtil.sound(e, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.6f);
@@ -82,7 +83,7 @@ public final class MotionArts {
                 mark[0] = v.position();
                 e.dashToward(mark[0], Math.min(1.7, e.distanceTo(v) * 0.16), 0.8);
                 // warning only: gone one tick before its own burst, the landing does the damage
-                FpeUtil.fx(e, FpeFx.Kind.RING_TRAP, mark[0].add(0, 0.05, 0), 15, 14, 3.2f, 0);
+                FpeUtil.fx(e, FpeFx.Kind.RING_TRAP, mark[0].add(0, 0.05, 0), 15, 14, 3.2f + Math.max(0, e.getBbWidth() - 0.8f), 0);
                 FpeUtil.sound(e, SoundEvents.GOAT_LONG_JUMP, 1f, 0.7f);
             }
             if (t < 14 || mark[0] == null) return;
@@ -92,7 +93,7 @@ public final class MotionArts {
             if (landed[0] > 0 && t < landed[0]) return;
             if (t == landed[0]) {
                 mark[0] = null;
-                FpeUtil.hitRadius(e, e.position(), 3.2, e.dmg(1.5f), 0.9, 0.5);
+                FpeUtil.hitRadius(e, e.position(), 3.2 + Math.max(0, e.getBbWidth() - 0.8), e.dmg(1.5f), 0.9, 0.5);
                 FpeUtil.fx(e, FpeFx.Kind.RING_SHOCK, e.position().add(0, 0.1, 0), 0, 12, 5.5f, e.dmg(0.5f));
                 FpeUtil.sound(e, SoundEvents.GENERIC_EXPLODE, 0.8f, 0.7f);
             } else {

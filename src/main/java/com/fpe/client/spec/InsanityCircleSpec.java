@@ -21,7 +21,7 @@ public final class InsanityCircleSpec {
     public static final ModelSpec SPEC = build();
 
     private static ModelSpec build() {
-        ModelSpec m = new ModelSpec("insanity_circle").shadow(0.9f);
+        ModelSpec m = new ModelSpec("insanity_circle").shadow(1.1f);
         m.group("root", null, 0, 24, 0);
         m.group("spin", "root", 0, 12, 0);
 
@@ -120,7 +120,7 @@ public final class InsanityCircleSpec {
         m.addRot("hornA", Anim.sinr(a * 0.04f) * 2, 0, 0);
         m.move("spin", 0, Anim.sinr(ls * 1.1f) * 0.5f * w, 0);
         m.scale("torso", 0.9f, 1, 0.9f);
-        m.scale("root", 1.04f, 1.15f, 1.04f);   // taller body: head top matches Miss Circle (horns trimmed to keep overall height)
+        m.scale("root", 1.27f, 1.405f, 1.27f);   // taller body: head top matches Miss Circle (horns trimmed to keep overall height)
 
         if (c.is("compass_sweep")) {
             float wind = Anim.curve(t, 0, 0, 14, 1, 16, 0, 38, 0);

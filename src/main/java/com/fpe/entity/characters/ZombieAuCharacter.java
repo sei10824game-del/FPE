@@ -18,18 +18,18 @@ import net.minecraft.world.phys.Vec3;
 /** Image-based Zombie AU roster. Combat moves are original to this mod. */
 public final class ZombieAuCharacter extends FpeEntity {
     public enum Role {
-        SURVIVOR_GRACE("survivor_grace", 2.65f, 180, 8, "gun"),
+        SURVIVOR_GRACE("survivor_grace", 2.78f, 180, 8, "gun"),
         SURVIVOR_DEMI("survivor_demi", 2.5f, 130, 5, "medic"),
-        SURVIVOR_SASHA("survivor_sasha", 2.45f, 130, 5, "medic"),
-        SURVIVOR_THAVEL("survivor_thavel", 2.75f, 240, 11, "claw"),
-        SURVIVOR_CIRCLE("survivor_circle", 3.1f, 300, 13, "chainsaw"),
-        SURVIVOR_BLOOMIE("survivor_bloomie", 2.55f, 190, 10, "cleaver"),
-        SURVIVOR_ALICE("survivor_alice", 2.2f, 250, 12, "claw"),
+        SURVIVOR_SASHA("survivor_sasha", 2.21f, 130, 5, "medic"),
+        SURVIVOR_THAVEL("survivor_thavel", 2.52f, 240, 11, "claw"),
+        SURVIVOR_CIRCLE("survivor_circle", 2.98f, 300, 13, "chainsaw"),
+        SURVIVOR_BLOOMIE("survivor_bloomie", 2.19f, 190, 10, "cleaver"),
+        SURVIVOR_ALICE("survivor_alice", 1.98f, 250, 12, "claw"),
         SURVIVOR_RILEY("survivor_riley", 1.75f, 120, 7, "knife"),
         SURVIVOR_BUBBLE("survivor_bubble", 1.8f, 120, 5, "medic"),
         SURVIVOR_LIZZY("survivor_lizzy", 1.9f, 130, 7, "gun"),
         SURVIVOR_KEVIN("survivor_kevin", 1.9f, 150, 6, "shield"),
-        SURVIVOR_OLIVER("survivor_oliver", 2.1f, 170, 9, "knife"),
+        SURVIVOR_OLIVER("survivor_oliver", 1.89f, 170, 9, "knife"),
         ZOMBIE_OLIVER("zombie_oliver", 2.2f, 190, 9, "monster"),
         ZOMBIE_ZIP("zombie_zip", 2.5f, 200, 9, "monster"),
         ZOMBIE_EDWARD("zombie_edward", 2.2f, 200, 9, "monster"),
@@ -56,7 +56,7 @@ public final class ZombieAuCharacter extends FpeEntity {
     public ZombieAuCharacter(EntityType<? extends FpeEntity> type, Level level, Role role) { super(type, level); this.role=role; }
     public Role role() { return role; }
     public static AttributeSupplier.Builder attributes(Role role) {
-        return baseAttributes(role.health, role.damage, role == Role.ZOMBIE_ROBBY ? .36 : .29, role.survivor()?4:2, role.height>3?.5:.2);
+        return baseAttributes(role.health, role.damage, role == Role.ZOMBIE_ROBBY ? .36 : .29, role.survivor()?4:2, role.height>2.9f?.5:.2);
     }
     @Override protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         return dimensions.height * .87f;
@@ -66,7 +66,7 @@ public final class ZombieAuCharacter extends FpeEntity {
     @Override public double preferredDistance() { return role.style.equals("gun")?7:2; }
     @Override public boolean meleeFocus() { return !role.style.equals("gun"); }
     @Override public AABB getBoundingBoxForCulling() { return super.getBoundingBoxForCulling().inflate(role==Role.ZOMBIE_SKELL?3:1.8,1,1.8); }
-    private double reach() { return role.height>3?4:3; }
+    private double reach() { return role.height>2.9f?4:3; }
     @Override protected void registerAbilities(List<Ability> out) {
         if(role==Role.SURVIVOR_ALICE)out.add(rescue.ability());
         if (role == Role.SURVIVOR_CIRCLE) { registerChainsawAbilities(out); return; }
@@ -213,7 +213,7 @@ public final class ZombieAuCharacter extends FpeEntity {
                 v.addEffect(new MobEffectInstance(MobEffects.POISON,50,0),this);
         }
         FpeCombat.slashArc(this,(float)reach(),angle*2,-20,0,getBbHeight()*.5,role.survivor()?0xFFE2E9DF:0xFF91EF42);
-        FpeUtil.sound(this,SoundEvents.PLAYER_ATTACK_SWEEP,.8f,role.height>3?.6f:1);
+        FpeUtil.sound(this,SoundEvents.PLAYER_ATTACK_SWEEP,.8f,role.height>2.9f?.6f:1);
     }
     private void signature(LivingEntity target, int tick) {
         switch(role) {

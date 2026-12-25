@@ -28,7 +28,7 @@ public final class MissCircleSpec {
     static final int GUN = 0x5A5A64, TANK = 0xB8361C, FLAME = 0xFFA830;
 
     /** the live model now comes from Blockbench (assets/fpe/bbmodels/miss_circle.bbmodel); PROC is the old procedural original kept for reference. */
-    public static final ModelSpec SPEC = com.fpe.client.model.BbModel.load("miss_circle", 0.7f);
+    public static final ModelSpec SPEC = com.fpe.client.model.BbModel.load("miss_circle", 0.86f);
     static final ModelSpec PROC = build();
 
     private static ModelSpec build() {

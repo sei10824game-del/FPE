@@ -74,14 +74,14 @@ public class LordHansel extends FpeEntity {
         float h = getHealth() / getMaxHealth();
         return switch (getVariant()) { case 0 -> h < 0.83f; case 1 -> h < 0.5f; default -> h < 0.17f; };
     }
-    @Override public double preferredDistance() { return getVariant() == 2 ? 5.0 : getVariant() == 1 ? 2.0 : 1.0; }
+    @Override public double preferredDistance() { return getVariant() == 2 ? 5.0 : getVariant() == 1 ? 2.9 : 2.3; }
     @Override protected int restTicks() { return getVariant() == 0 ? 10 : isEnraged() ? 10 : 16; }
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         return switch (getVariant()) {
-            case 1 -> EntityDimensions.scalable(1.5f, 3.8f);
-            case 2 -> EntityDimensions.scalable(2.6f, 8.0f);
+            case 1 -> EntityDimensions.scalable(2.25f, 5.7f);
+            case 2 -> EntityDimensions.scalable(2.5f, 7.6f);
             default -> super.getDimensions(pose);
         };
     }
@@ -105,7 +105,7 @@ public class LordHansel extends FpeEntity {
     @Override
     public void tick() {
         super.tick();
-        setMaxUpStep(getVariant() == 2 ? 2.2f : getVariant() == 1 ? 1.2f : 0.6f);
+        setMaxUpStep(getVariant() == 2 ? 2.2f : 1.2f);
         if (level().isClientSide || !isAlive()) return;
         if (transformT == 0) {
             if (getVariant() == 0 && getHealth() <= getMaxHealth() * 0.66f) startTransform("transform");
@@ -130,14 +130,14 @@ public class LordHansel extends FpeEntity {
         float k = Math.min(1f, t / (float) T_FLIP);
         setDeltaMovement(0, getDeltaMovement().y, 0);
         if (t < T_FLIP) {
-            FpeUtil.particles(this, RED, c.add(0, 1.4, 0), 2 + (int) (k * 8), 0.4 + k, 0.8, 0.4 + k, 0.02);
+            FpeUtil.particles(this, RED, c.add(0, 2.7, 0), 2 + (int) (k * 8), 0.4 + k, 0.8, 0.4 + k, 0.02);
             if (t % 3 == 0) FpeUtil.particles(this, ParticleTypes.SQUID_INK, c.add(0, 0.4, 0), 3 + (int) (k * 8), 0.8 + k, 0.2, 0.8 + k, 0.03);
             if (t % 12 == 0) sound(SoundEvents.WARDEN_HEARTBEAT, 2.5f, 0.6f + k * 0.5f);
             if (t == 22) { // heart crushed into the chest
-                FpeUtil.particles(this, BLOOD, c.add(0, 1.5, 0), 40, 0.3, 0.3, 0.3, 0.2);
+                FpeUtil.particles(this, BLOOD, c.add(0, 2.9, 0), 40, 0.3, 0.3, 0.3, 0.2);
                 sound(SoundEvents.SLIME_SQUISH, 2f, 0.5f);
             }
-            if (t == 40) { FpeUtil.particles(this, FUR, c.add(0, 1.5, 0), 40, 0.6, 0.8, 0.6, 0.2); sound(SoundEvents.WOOL_BREAK, 2f, 0.5f); }
+            if (t == 40) { FpeUtil.particles(this, FUR, c.add(0, 2.9, 0), 40, 0.6, 0.8, 0.6, 0.2); sound(SoundEvents.WOOL_BREAK, 2f, 0.5f); }
         }
         if (t == T_FLIP) {
             setVariant(1);
@@ -145,8 +145,8 @@ public class LordHansel extends FpeEntity {
             getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.8);
             getAttribute(Attributes.ARMOR).setBaseValue(10);
             getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.31);
-            FpeUtil.particles(this, RED, c.add(0, 2, 0), 120, 1.4, 2, 1.4, 0.2);
-            FpeUtil.particles(this, ParticleTypes.SQUID_INK, c.add(0, 2, 0), 80, 1.2, 1.6, 1.2, 0.3);
+            FpeUtil.particles(this, RED, c.add(0, 3, 0), 120, 1.4, 2, 1.4, 0.2);
+            FpeUtil.particles(this, ParticleTypes.SQUID_INK, c.add(0, 3, 0), 80, 1.2, 1.6, 1.2, 0.3);
             sound(SoundEvents.WARDEN_EMERGE, 3f, 1.1f);
         }
         if (t == T_ROAR) {
@@ -165,8 +165,8 @@ public class LordHansel extends FpeEntity {
         float k = Math.min(1f, t / (float) T2_FLIP);
         setDeltaMovement(0, getDeltaMovement().y, 0);
         if (t < T2_FLIP) {
-            if (t % 2 == 0) FpeUtil.particles(this, ParticleTypes.SQUID_INK, c.add(0, 1.5, 0), 3 + (int) (k * 10), 0.6 + k, 1 + k, 0.6 + k, 0.04);
-            if (t % 4 == 0) FpeUtil.particles(this, ParticleTypes.FLAME, c.add(0, 3 + k * 2, 0), 4 + (int) (k * 10), 0.5, 0.5, 0.5, 0.03);
+            if (t % 2 == 0) FpeUtil.particles(this, ParticleTypes.SQUID_INK, c.add(0, 2.2, 0), 3 + (int) (k * 10), 0.6 + k, 1 + k, 0.6 + k, 0.04);
+            if (t % 4 == 0) FpeUtil.particles(this, ParticleTypes.FLAME, c.add(0, 4.5 + k * 2, 0), 4 + (int) (k * 10), 0.5, 0.5, 0.5, 0.03);
             if (t % 16 == 0) {
                 sound(SoundEvents.WARDEN_HEARTBEAT, 3f, 0.4f + k * 0.3f);
                 for (int i = 0; i < 6; i++) { double a = Math.PI * 2 * i / 6 + t; spike(c.x + Math.cos(a) * (2 + k * 4), c.z + Math.sin(a) * (2 + k * 4), c.y, 3, 20, 0, 0.8f + k); }
@@ -279,71 +279,71 @@ public class LordHansel extends FpeEntity {
         out.add(drop.when(drop.cond.and(e -> form(e, 1))));
         // ======================= MATURED (variant 0) =======================
         // left claw rakes down, then a rising backhand
-        out.add(f0("claw_rake", 30, 34).range(0, 3.6).weight(4).faceUntil(9).tick((e, t, tk) -> {
+        out.add(f0("claw_rake", 30, 34).range(0, 4.7).weight(4).faceUntil(9).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 6) a.sound(SoundEvents.WOLF_GROWL, 1f, 1.2f);
             if (tk == 11 || tk == 19) {
-                FpeUtil.hitCone(a, 3.2, 70, a.dmg(tk == 11 ? 0.9f : 1.1f), tk == 11 ? 0.3 : 1.0, tk == 11 ? 0.1 : 0.45);
-                a.arcFx(1.4, 3.0f, 150, tk == 11 ? 60 : -45, 0, 0xEE141414);
+                FpeUtil.hitCone(a, 4.1, 70, a.dmg(tk == 11 ? 0.9f : 1.1f), tk == 11 ? 0.3 : 1.0, tk == 11 ? 0.1 : 0.45);
+                a.arcFx(2.2, 4.3f, 150, tk == 11 ? 60 : -45, 0, 0xEE141414);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, tk == 11 ? 1.2f : 0.9f);
             }
         }));
         // lowers the antlers and charges through the target, tossing it up
-        out.add(f0("antler_charge", 34, 60).range(3, 12).weight(3).faceUntil(9).start((e, t, tk) -> ((LordHansel) e).flag = false).tick((e, t, tk) -> {
+        out.add(f0("antler_charge", 34, 60).range(4, 13).weight(3).faceUntil(9).start((e, t, tk) -> ((LordHansel) e).flag = false).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 4) a.sound(SoundEvents.RAVAGER_STEP, 1.2f, 1.3f);
             if (tk == 10) { a.dashForward(1.25, 0.05); a.sound(SoundEvents.RAVAGER_ATTACK, 1.2f, 1.2f); }
             if (tk > 10 && tk < 20) {
                 FpeUtil.particles(a, FUR, a.position().add(0, 0.3, 0), 3, 0.3, 0.1, 0.3, 0.01);
-                if (!a.flag && FpeUtil.hitCone(a, 1.9, 60, a.dmg(1.3f), 1.0, 0.8) > 0) { a.flag = true; a.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.7f); }
+                if (!a.flag && FpeUtil.hitCone(a, 2.6, 60, a.dmg(1.3f), 1.0, 0.8) > 0) { a.flag = true; a.sound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.7f); }
             }
             if (tk == 20) a.setDeltaMovement(a.getDeltaMovement().scale(0.2));
         }));
         // hurls fans of black thorn shards with the left claw
-        out.add(f0("thorn_throw", 32, 50).range(4, 16).weight(3).faceUntil(20).tick((e, t, tk) -> {
+        out.add(f0("thorn_throw", 32, 50).range(5, 17).weight(3).faceUntil(20).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 11 || tk == 20) {
-                Vec3 from = a.position().add(0, 1.7, 0).add(FpeUtil.right(a).scale(-0.5));
+                Vec3 from = a.position().add(0, 3.3, 0).add(FpeUtil.right(a).scale(-0.95));
                 Vec3 v = FpeUtil.aim(from, t, 1.3, 0.3);
                 for (int i = -1; i <= 1; i++) FpeUtil.projectile(a, FpeProjectile.Kind.KNIFE, from, v.yRot((float) Math.toRadians(i * 11)), a.dmg(0.6f));
                 a.sound(SoundEvents.TRIDENT_THROW, 1f, 1.1f);
             }
         }));
         // raises the bloody claw-heart: it beats three times, blood pulses out and feeds him
-        out.add(f0("heart_pulse", 40, 90).range(0, 5).weight(2).blind().tick((e, t, tk) -> {
+        out.add(f0("heart_pulse", 40, 90).range(0, 6).weight(2).blind().tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 12 || tk == 22 || tk == 32) {
-                Vec3 h = a.position().add(0, 2.0, 0).add(FpeUtil.forward(a).scale(0.5));
+                Vec3 h = a.position().add(0, 3.8, 0).add(FpeUtil.forward(a).scale(0.95));
                 a.sound(SoundEvents.WARDEN_HEARTBEAT, 2f, 1.0f);
                 FpeUtil.particles(a, BLOOD, h, 25, 0.2, 0.2, 0.2, 0.25);
-                FpeUtil.arc(a, RED, a.position().add(0, 0.4, 0), 0, 180, 1.5 + (tk - 12) / 10 * 1.2, 30);
-                int n = FpeUtil.hitRadius(a, a.position(), 3.6, a.dmg(0.5f), 0.6, 0.2);
+                FpeUtil.arc(a, RED, a.position().add(0, 0.4, 0), 0, 180, 2.5 + (tk - 12) / 10 * 1.2, 30);
+                int n = FpeUtil.hitRadius(a, a.position(), 4.9, a.dmg(0.5f), 0.6, 0.2);
                 a.healFrac(0.008f + n * 0.006f);
             }
         }));
         // spins on the spot, the huge fluffy tail sweeps everything away
-        out.add(f0("tail_sweep", 28, 45).range(0, 3.8).weight(3).tick((e, t, tk) -> {
+        out.add(f0("tail_sweep", 28, 45).range(0, 5.0).weight(3).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 13) {
-                FpeUtil.hitRadius(a, a.position(), 3.8, a.dmg(0.9f), 1.6, 0.4);
-                a.arcFx(0.8, 3.8f, 360, 0, 0, 0xCCEDE3C6);
-                FpeUtil.arc(a, FUR, a.position().add(0, 0.8, 0), 0, 180, 3.2, 30);
+                FpeUtil.hitRadius(a, a.position(), 5.1, a.dmg(0.9f), 1.6, 0.4);
+                a.arcFx(1.3, 5.1f, 360, 0, 0, 0xCCEDE3C6);
+                FpeUtil.arc(a, FUR, a.position().add(0, 1.3, 0), 0, 180, 4.5, 36);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
             }
         }));
         // crouches, pounces onto the target, slams both claws down, then bites
-        out.add(f0("pounce_maul", 44, 70).range(3, 10).weight(3).faceUntil(10).start((e, t, tk) -> ((LordHansel) e).flag = false).tick((e, t, tk) -> {
+        out.add(f0("pounce_maul", 44, 70).range(4, 11).weight(3).faceUntil(10).start((e, t, tk) -> ((LordHansel) e).flag = false).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 10) { a.dashToward(t.position(), Math.min(1.3, a.distanceTo(t) * 0.17), 0.6); a.sound(SoundEvents.WOLF_GROWL, 1.3f, 0.8f); }
             if (!a.flag && tk >= 16 && (a.onGround() || tk == 22)) {
                 a.flag = true;
-                FpeUtil.hitRadius(a, FpeUtil.ahead(a, 0.8, 0), 2.6, a.dmg(1.2f), 0.4, 0.2);
-                FpeUtil.particles(a, ParticleTypes.CRIT, FpeUtil.ahead(a, 0.8, 0.4), 15, 0.6, 0.2, 0.6, 0.2);
+                FpeUtil.hitRadius(a, FpeUtil.ahead(a, 1.5, 0), 3.4, a.dmg(1.2f), 0.4, 0.2);
+                FpeUtil.particles(a, ParticleTypes.CRIT, FpeUtil.ahead(a, 1.5, 0.4), 15, 0.6, 0.2, 0.6, 0.2);
                 a.sound(SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f);
             }
             if (tk == 28) {
-                FpeUtil.hitCone(a, 2.6, 60, a.dmg(0.9f), 0.9, 0.3);
-                FpeUtil.particles(a, BLOOD, FpeUtil.ahead(a, 1.2, 1.2), 12, 0.3, 0.3, 0.3, 0.1);
+                FpeUtil.hitCone(a, 3.5, 60, a.dmg(0.9f), 0.9, 0.3);
+                FpeUtil.particles(a, BLOOD, FpeUtil.ahead(a, 2.3, 1.4), 12, 0.3, 0.3, 0.3, 0.1);
                 a.sound(SoundEvents.PHANTOM_BITE, 1.2f, 0.6f);
             }
         }));
@@ -353,7 +353,7 @@ public class LordHansel extends FpeEntity {
             if (tk == 15) {
                 Vec3 d = a.flatDir(t), side = new Vec3(-d.z, 0, d.x);
                 for (int i = 0; i < 11; i++) {
-                    Vec3 p = a.position().add(d.scale(1.4 + i * 1.15)).add(side.scale(i % 2 == 0 ? 0.35 : -0.35));
+                    Vec3 p = a.position().add(d.scale(2.0 + i * 1.15)).add(side.scale(i % 2 == 0 ? 0.35 : -0.35));
                     a.spike(p.x, p.z, a.getY(), 2 + i * 2, 28 + i * 2, a.dmg(0.85f), 0.9f + i * 0.06f);
                 }
                 FpeUtil.particles(a, BLOOD, FpeUtil.ahead(a, 1, 0.2), 30, 0.4, 0.1, 0.4, 0.15);
@@ -367,7 +367,7 @@ public class LordHansel extends FpeEntity {
                 a.sound(SoundEvents.WOLF_HOWL, 3f, 0.6f);
                 a.sound(SoundEvents.WARDEN_SONIC_CHARGE, 1f, 1.5f);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 14, 7f, a.dmg(0.3f));
-                FpeUtil.hitRadius(a, a.position(), 4, a.dmg(0.4f), 1.4, 0.4);
+                FpeUtil.hitRadius(a, a.position(), 5.2, a.dmg(0.4f), 1.4, 0.4);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 10, 4, 2)) {
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
                     v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
@@ -375,13 +375,13 @@ public class LordHansel extends FpeEntity {
             }
         }));
         // ENRAGED: lunges, hooks the victim on his claws, carves twice (life steal) and flings it away
-        out.add(Ability.of("heart_harvest", 56, 160).when(e -> form(e, 0) && e.isEnraged()).range(0, 5).weight(3).faceUntil(10)
+        out.add(Ability.of("heart_harvest", 56, 160).when(e -> form(e, 0) && e.isEnraged()).range(0, 6).weight(3).faceUntil(10)
                 .start((e, t, tk) -> ((LordHansel) e).holding = false).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 8) a.dashToward(t.position(), 0.7, 0.1);
-            if (tk == 12 && a.inFront(t, 2.6, 55) && FpeUtil.hit(a, t, a.dmg(0.5f), 0, 0)) { a.holding = true; a.sound(SoundEvents.PHANTOM_BITE, 1f, 0.6f); }
+            if (tk == 12 && a.inFront(t, 3.4, 55) && FpeUtil.hit(a, t, a.dmg(0.5f), 0, 0)) { a.holding = true; a.sound(SoundEvents.PHANTOM_BITE, 1f, 0.6f); }
             if (!a.holding) return;
-            if (tk > 12 && tk < 44) holdAt(t, FpeUtil.ahead(a, 1.3, 0.5));
+            if (tk > 12 && tk < 44) holdAt(t, FpeUtil.ahead(a, 2.5, 2.0));
             if (tk == 22 || tk == 32) {
                 FpeUtil.hit(a, t, a.dmg(0.7f), 0, 0);
                 a.healFrac(0.02f);
@@ -399,25 +399,25 @@ public class LordHansel extends FpeEntity {
 
         // ======================= PREMATURE (variant 1) =======================
         // two thorn tendrils lance out of his back one after the other
-        out.add(f1("thorn_lash", 34, 50).range(2, 9).weight(3).faceUntil(16).tick((e, t, tk) -> {
+        out.add(f1("thorn_lash", 34, 50).range(2, 10).weight(3).faceUntil(16).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 5) a.sound(SoundEvents.SCULK_CLICKING, 1.2f, 0.6f);
             if (tk == 12 || tk == 18) {
-                Vec3 from = a.position().add(0, 3.0, 0).add(FpeUtil.right(a).scale(tk == 12 ? 0.9 : -0.9));
-                Vec3 to = from.add(chest(t).subtract(from).normalize().scale(9));
+                Vec3 from = a.position().add(0, 4.5, 0).add(FpeUtil.right(a).scale(tk == 12 ? 1.35 : -1.35));
+                Vec3 to = from.add(chest(t).subtract(from).normalize().scale(11));
                 FpeUtil.hitLine(a, from, to, 0.7, a.dmg(0.9f), 0.5, 0.15);
                 a.lineParticles(RED, from, to, 0.5);
                 a.sound(SoundEvents.TRIDENT_THROW, 1.2f, 0.5f);
             }
         }));
         // frantic four-hit claw flurry, stepping forward with every swipe
-        out.add(f1("frenzy_claws", 34, 50).range(0, 4.5).weight(4).faceUntil(20).tick((e, t, tk) -> {
+        out.add(f1("frenzy_claws", 34, 50).range(0, 5.4).weight(4).faceUntil(20).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 8 || tk == 12 || tk == 16 || tk == 21) {
                 a.dashForward(0.25, 0);
                 boolean last = tk == 21;
-                FpeUtil.hitCone(a, 3.6, 70, a.dmg(last ? 1.1f : 0.55f), last ? 1.3 : 0.15, last ? 0.4 : 0.05);
-                a.arcFx(1.9, 3.4f, 140, (tk / 4) % 2 == 0 ? 50 : -50, 0, 0xEEB01018);
+                FpeUtil.hitCone(a, 4.2, 70, a.dmg(last ? 1.1f : 0.55f), last ? 1.3 : 0.15, last ? 0.4 : 0.05);
+                a.arcFx(2.5, 4.5f, 140, (tk / 4) % 2 == 0 ? 50 : -50, 0, 0xEEB01018);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.0f + (tk % 8) * 0.04f);
             }
         }));
@@ -437,26 +437,26 @@ public class LordHansel extends FpeEntity {
             }
         }));
         // hunches, gathers red energy, bursts it out around himself (sets on fire)
-        out.add(f1("crimson_burst", 38, 80).range(0, 5).weight(2).blind().tick((e, t, tk) -> {
+        out.add(f1("crimson_burst", 38, 80).range(0, 6).weight(2).blind().tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
-            if (tk < 18 && tk % 2 == 0) FpeUtil.particles(a, RED, a.position().add(0, 2, 0), 6, 1.2, 1.2, 1.2, -0.05);
+            if (tk < 18 && tk % 2 == 0) FpeUtil.particles(a, RED, a.position().add(0, 3, 0), 6, 1.2, 1.2, 1.2, -0.05);
             if (tk == 4) a.sound(SoundEvents.WARDEN_SONIC_CHARGE, 1.5f, 1.4f);
             if (tk == 18) {
-                FpeUtil.particles(a, RED, a.position().add(0, 2, 0), 80, 1.5, 1.5, 1.5, 0.4);
+                FpeUtil.particles(a, RED, a.position().add(0, 3, 0), 80, 1.5, 1.5, 1.5, 0.4);
                 FpeUtil.particles(a, ParticleTypes.FLAME, a.position().add(0, 1, 0), 40, 1.5, 0.8, 1.5, 0.15);
-                FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 12, 6f, 0);
-                for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 5, 3, 1)) if (FpeUtil.hit(a, v, a.dmg(1.2f), 1.6, 0.5)) v.setSecondsOnFire(4);
+                FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 12, 7f, 0);
+                for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 6, 3, 1)) if (FpeUtil.hit(a, v, a.dmg(1.2f), 1.6, 0.5)) v.setSecondsOnFire(4);
                 a.sound(SoundEvents.GENERIC_EXPLODE, 1.5f, 0.9f);
             }
         }));
         // "THESE PESTS...": both fists raised overhead and hammered down, shockwave
-        out.add(f1("pest_swat", 44, 70).range(0, 6).weight(3).faceUntil(16).tick((e, t, tk) -> {
+        out.add(f1("pest_swat", 44, 70).range(0, 7).weight(3).faceUntil(16).tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
             if (tk == 6) a.sound(SoundEvents.RAVAGER_ROAR, 1.2f, 1.3f);
             if (tk == 21) {
-                Vec3 p = FpeUtil.ahead(a, 2.4, 0);
-                FpeUtil.hitRadius(a, p, 2.8, a.dmg(1.7f), 1.0, 0.7);
-                FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 12, 6f, a.dmg(0.5f));
+                Vec3 p = FpeUtil.ahead(a, 3.4, 0);
+                FpeUtil.hitRadius(a, p, 3.4, a.dmg(1.7f), 1.0, 0.7);
+                FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, new Vec3(p.x, a.groundY(p.x, p.z, a.getY()) + 0.1, p.z), 0, 12, 7f, a.dmg(0.5f));
                 FpeUtil.particles(a, ParticleTypes.EXPLOSION, p, 2, 0.6, 0.2, 0.6, 0);
                 FpeUtil.particles(a, RED, p, 30, 1.2, 0.2, 1.2, 0.2);
                 a.sound(SoundEvents.GENERIC_EXPLODE, 1.6f, 0.7f);
@@ -465,16 +465,16 @@ public class LordHansel extends FpeEntity {
         // glitches out, reappears behind the target and rakes twice
         out.add(f1("glitch_blink", 32, 80).range(3, 16).weight(2).blind().tick((e, t, tk) -> {
             LordHansel a = (LordHansel) e;
-            if (tk == 8) { FpeUtil.particles(a, RED, a.position().add(0, 1.8, 0), 40, 0.5, 1.2, 0.5, 0.1); a.sound(SoundEvents.ENDERMAN_TELEPORT, 1f, 0.5f); }
+            if (tk == 8) { FpeUtil.particles(a, RED, a.position().add(0, 2.7, 0), 50, 0.8, 1.8, 0.8, 0.1); a.sound(SoundEvents.ENDERMAN_TELEPORT, 1f, 0.5f); }
             if (tk == 10) {
-                Vec3[] tries = { t.position().subtract(FpeUtil.forward(t).scale(2.2)), t.position().add(FpeUtil.right(t).scale(2.2)), t.position().subtract(FpeUtil.right(t).scale(2.2)) };
+                Vec3[] tries = { t.position().subtract(FpeUtil.forward(t).scale(2.8)), t.position().add(FpeUtil.right(t).scale(2.8)), t.position().subtract(FpeUtil.right(t).scale(2.8)) };
                 for (Vec3 p : tries) if (a.level().noCollision(a, a.getBoundingBox().move(p.subtract(a.position())))) { a.teleportTo(p.x, p.y, p.z); break; }
                 a.snapFace(t);
-                FpeUtil.particles(a, RED, a.position().add(0, 1.8, 0), 40, 0.5, 1.2, 0.5, 0.1);
+                FpeUtil.particles(a, RED, a.position().add(0, 2.7, 0), 50, 0.8, 1.8, 0.8, 0.1);
             }
             if (tk == 15 || tk == 21) {
-                FpeUtil.hitCone(a, 3.4, 75, a.dmg(tk == 15 ? 0.8f : 1.1f), tk == 15 ? 0.3 : 1.2, 0.3);
-                a.arcFx(1.8, 3.2f, 150, tk == 15 ? 40 : -40, 0, 0xEE9A0A12);
+                FpeUtil.hitCone(a, 4.0, 75, a.dmg(tk == 15 ? 0.8f : 1.1f), tk == 15 ? 0.3 : 1.2, 0.3);
+                a.arcFx(2.4, 4.3f, 150, tk == 15 ? 40 : -40, 0, 0xEE9A0A12);
                 a.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
             }
         }));
@@ -484,7 +484,7 @@ public class LordHansel extends FpeEntity {
             if (tk == 4) a.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 1f, 0.8f);
             if (tk >= 12 && tk <= 32 && (tk - 12) % 4 == 0) {
                 int i = (tk - 12) / 4;
-                Vec3 from = a.position().add(0, 3.2 + (i % 2) * 0.4, 0).add(FpeUtil.right(a).scale(i % 2 == 0 ? 1.2 : -1.2));
+                Vec3 from = a.position().add(0, 4.8 + (i % 2) * 0.6, 0).add(FpeUtil.right(a).scale(i % 2 == 0 ? 1.8 : -1.8));
                 FpeUtil.projectile(a, FpeProjectile.Kind.SHADOW_ORB, from, FpeUtil.aim(from, t, 0.6, 0.2), a.dmg(0.6f));
                 FpeUtil.particles(a, RED, from, 8, 0.2, 0.2, 0.2, 0.05);
                 a.sound(SoundEvents.EVOKER_CAST_SPELL, 0.9f, 0.8f);
@@ -496,9 +496,9 @@ public class LordHansel extends FpeEntity {
             if (tk == 16) {
                 a.sound(SoundEvents.GHAST_SCREAM, 2f, 0.6f);
                 a.sound(SoundEvents.WARDEN_ROAR, 1.2f, 1.6f);
-                FpeUtil.particles(a, ParticleTypes.SONIC_BOOM, a.position().add(0, 3, 0).add(FpeUtil.forward(a).scale(1.5)), 1, 0, 0, 0, 0);
+                FpeUtil.particles(a, ParticleTypes.SONIC_BOOM, a.position().add(0, 4.5, 0).add(FpeUtil.forward(a).scale(2.2)), 1, 0, 0, 0, 0);
                 for (int r = 2; r <= 8; r += 2) FpeUtil.arc(a, RED, a.position().add(0, 1.5, 0), 0, 180, r, 10 + r * 4);
-                FpeUtil.hitRadius(a, a.position(), 7, a.dmg(0.5f), 2.0, 0.5);
+                FpeUtil.hitRadius(a, a.position(), 7.8, a.dmg(0.5f), 2.0, 0.5);
                 for (LivingEntity v : FpeUtil.enemiesInRadius(a, a.position(), 9, 4, 2)) {
                     v.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
                     v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
@@ -514,9 +514,9 @@ public class LordHansel extends FpeEntity {
             if (tk == 34) a.spikeRing(a.position(), 7.2, 20, 2, 2.0f, 0.25f);
             if (tk == 18 || tk == 26 || tk == 34) { a.sound(SoundEvents.EVOKER_FANGS_ATTACK, 1.5f, 0.5f); FpeUtil.particles(a, RED, a.position().add(0, 0.3, 0), 40, 3, 0.1, 3, 0.1); }
             if (tk == 46) {
-                FpeUtil.hitRadius(a, a.position(), 4.5, a.dmg(1.5f), 2.0, 0.6);
+                FpeUtil.hitRadius(a, a.position(), 5.4, a.dmg(1.5f), 2.0, 0.6);
                 FpeUtil.fx(a, FpeFx.Kind.RING_SHOCK, a.position().add(0, 0.1, 0), 0, 16, 10f, a.dmg(0.6f));
-                FpeUtil.particles(a, RED, a.position().add(0, 2, 0), 100, 2, 2, 2, 0.4);
+                FpeUtil.particles(a, RED, a.position().add(0, 3, 0), 100, 2, 2, 2, 0.4);
                 a.sound(SoundEvents.GENERIC_EXPLODE, 2.5f, 0.6f);
             }
         }));

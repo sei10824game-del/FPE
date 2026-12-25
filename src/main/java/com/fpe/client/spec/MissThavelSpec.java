@@ -18,7 +18,7 @@ public final class MissThavelSpec {
             HAIR = 0x2A2733, HAIR_HI = 0x3B3746, ARM = 0x1D1B24, CLAW = 0x23202C, CLAW_HI = 0x4A4560, BOOT = 0x29262F,
             BLOCK = 0xB2B7BC, INK = 0x2E2B3A, MOUTH = 0x140F18;
 
-    public static final ModelSpec SPEC = com.fpe.client.model.BbModel.load("miss_thavel", 0.6f);
+    public static final ModelSpec SPEC = com.fpe.client.model.BbModel.load("miss_thavel", 0.73f);
     static final ModelSpec PROC = build();
 
     private static void glyph(ModelSpec.Part p, String... rows) {

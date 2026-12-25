@@ -125,7 +125,7 @@ public final class Motion {
             if (Math.abs(aim) > 1.9f) { aim -= Math.copySign(Mth.PI, aim); step = -step; }
         }
         hip += (Mth.clamp(aim, -1.2f, 1.2f) * 0.75f - hip) * (1 - (float) Math.exp(-0.35f * (Float.isNaN(dt) ? 0 : dt)));
-        phase += step;
+        phase += step * (rig.upper > 0 ? Math.min(1, 22 / (rig.upper + rig.lower)) : 1); // long legs take slow, wide strides
         return phase;
     }
 

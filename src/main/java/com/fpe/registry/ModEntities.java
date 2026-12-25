@@ -27,19 +27,19 @@ public final class ModEntities {
         return ENTITIES.register(id, () -> EntityType.Builder.of(f, MobCategory.MONSTER).sized(w, h).clientTrackingRange(10).updateInterval(2).build(FpeMod.MODID + ":" + id));
     }
 
-    public static final RegistryObject<EntityType<MissCircle>> MISS_CIRCLE = chara("miss_circle", MissCircle::new, 0.75f, 2.57f);
-    public static final RegistryObject<EntityType<MissThavel>> MISS_THAVEL = chara("miss_thavel", MissThavel::new, 0.6f, 2.19f);
+    public static final RegistryObject<EntityType<MissCircle>> MISS_CIRCLE = chara("miss_circle", MissCircle::new, 0.92f, 3.14f);
+    public static final RegistryObject<EntityType<MissThavel>> MISS_THAVEL = chara("miss_thavel", MissThavel::new, 0.73f, 2.68f);
     public static final RegistryObject<EntityType<MissBloomie>> MISS_BLOOMIE = chara("miss_bloomie", MissBloomie::new, 0.6f, 2.18f);
     public static final RegistryObject<EntityType<Alice>> ALICE = chara("alice", Alice::new, 0.7f, 2.51f);
-    public static final RegistryObject<EntityType<RedCircle>> RED_CIRCLE = chara("red_circle", RedCircle::new, 0.75f, 2.57f);
-    public static final RegistryObject<EntityType<DangerThavel>> DANGER_THAVEL = chara("danger_thavel", DangerThavel::new, 0.7f, 2.44f);
+    public static final RegistryObject<EntityType<RedCircle>> RED_CIRCLE = chara("red_circle", RedCircle::new, 0.92f, 3.15f);
+    public static final RegistryObject<EntityType<DangerThavel>> DANGER_THAVEL = chara("danger_thavel", DangerThavel::new, 0.82f, 2.87f);
     public static final RegistryObject<EntityType<DangerBloomie>> DANGER_BLOOMIE = chara("danger_bloomie", DangerBloomie::new, 0.65f, 2.29f);
     public static final RegistryObject<EntityType<InfectedBloomie>> INFECTED_BLOOMIE = chara("infected_bloomie", InfectedBloomie::new, 1.3f, 4.12f);
     public static final RegistryObject<EntityType<InfectedZip>> INFECTED_ZIP = chara("infected_zip", InfectedZip::new, 1.5f, 2.94f);
     public static final RegistryObject<EntityType<DangerAlice>> DANGER_ALICE = chara("danger_alice", DangerAlice::new, 0.7f, 2.51f);
     public static final RegistryObject<EntityType<CrazyOne>> CRAZY_ONE = chara("crazy_one", CrazyOne::new, 0.6f, 1.9f);
     public static final RegistryObject<EntityType<WildWolf>> WILD_WOLF = chara("wild_wolf", WildWolf::new, 1.1f, 3.0f);
-    public static final RegistryObject<EntityType<InsanityCircle>> INSANITY_CIRCLE = chara("insanity_circle", InsanityCircle::new, 0.75f, 2.57f);
+    public static final RegistryObject<EntityType<InsanityCircle>> INSANITY_CIRCLE = chara("insanity_circle", InsanityCircle::new, 0.92f, 3.14f);
     public static final RegistryObject<EntityType<Fen>> FEN = chara("fen", Fen::new, 1.0f, 3.2f);
     public static final RegistryObject<EntityType<Aiden>> AIDEN = chara("aiden", Aiden::new, 0.6f, 1.64f);
 
@@ -48,22 +48,22 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<MutantBubble>> MUTANT_BUBBLE = chara("mutant_bubble", MutantBubble::new, 0.6f, 1.22f);
     public static final RegistryObject<EntityType<MutantLana>> MUTANT_LANA = chara("mutant_lana", MutantLana::new, 0.6f, 1.72f);
     public static final RegistryObject<EntityType<MutantAbbie>> MUTANT_ABBIE = chara("mutant_abbie", MutantAbbie::new, 0.6f, 1.5f);
-    public static final RegistryObject<EntityType<GreenThavel>> GREEN_THAVEL = chara("green_thavel", GreenThavel::new, 0.65f, 2.29f);
-    public static final RegistryObject<EntityType<GreenBloomie>> GREEN_BLOOMIE = chara("green_bloomie", GreenBloomie::new, 0.65f, 2.29f);
+    public static final RegistryObject<EntityType<GreenThavel>> GREEN_THAVEL = chara("green_thavel", GreenThavel::new, 0.72f, 2.54f);
+    public static final RegistryObject<EntityType<GreenBloomie>> GREEN_BLOOMIE = chara("green_bloomie", GreenBloomie::new, 0.6f, 2.04f);
     public static final RegistryObject<EntityType<GreenAlice>> GREEN_ALICE = chara("green_alice", GreenAlice::new, 0.7f, 2.51f);
 
-    public static final RegistryObject<EntityType<GreenCircle>> GREEN_CIRCLE = chara("green_circle", GreenCircle::new, 0.75f, 2.62f);
-    public static final RegistryObject<EntityType<HanselJuvenile>> HANSEL_JUVENILE = chara("hansel_juvenile", HanselJuvenile::new, 0.6f, 2.15f);
-    public static final RegistryObject<EntityType<LordHansel>> LORD_HANSEL = chara("lord_hansel", LordHansel::new, 0.8f, 2.9f);
+    public static final RegistryObject<EntityType<GreenCircle>> GREEN_CIRCLE = chara("green_circle", GreenCircle::new, 0.85f, 2.99f);
+    public static final RegistryObject<EntityType<HanselJuvenile>> HANSEL_JUVENILE = chara("hansel_juvenile", HanselJuvenile::new, 0.65f, 2.3f);
+    public static final RegistryObject<EntityType<LordHansel>> LORD_HANSEL = chara("lord_hansel", LordHansel::new, 1.55f, 5.55f);
 
     public static final RegistryObject<EntityType<Riley>> RILEY = chara("riley", Riley::new, 0.6f, 1.94f);
-    public static final RegistryObject<EntityType<DanielBarrel>> DANIEL_BARREL = chara("daniel_barrel", DanielBarrel::new, 0.75f, 2.58f);
+    public static final RegistryObject<EntityType<DanielBarrel>> DANIEL_BARREL = chara("daniel_barrel", DanielBarrel::new, 1.6f, 5.55f);
     public static final RegistryObject<EntityType<Paperblight>> PAPERBLIGHT = chara("paperblight", Paperblight::new, 0.8f, 2.2f);
     public static final RegistryObject<EntityType<PaperblightHost>> HOST_LANA = host("host_lana", PaperblightHost.Role.LANA, .7f, 2.1f);
     public static final RegistryObject<EntityType<PaperblightHost>> HOST_EDWARD = host("host_edward", PaperblightHost.Role.EDWARD, .7f, 2.2f);
-    public static final RegistryObject<EntityType<PaperblightHost>> HOST_OLIVER = host("host_oliver", PaperblightHost.Role.OLIVER, .7f, 2.3f);
+    public static final RegistryObject<EntityType<PaperblightHost>> HOST_OLIVER = host("host_oliver", PaperblightHost.Role.OLIVER, 0.63f, 2.08f);
     public static final RegistryObject<EntityType<PaperblightHost>> HOST_THAVEL = host("host_thavel", PaperblightHost.Role.THAVEL, .8f, 2.7f);
-    public static final RegistryObject<EntityType<PaperblightHost>> PAPERBLIGHT_CLAIRE = host("paperblight_claire", PaperblightHost.Role.CLAIRE, .6f, 1.8f);
+    public static final RegistryObject<EntityType<PaperblightHost>> PAPERBLIGHT_CLAIRE = host("paperblight_claire", PaperblightHost.Role.CLAIRE, 0.6f, 1.66f);
     public static final RegistryObject<EntityType<PaperblightHost>> HOST_ZIP = host("host_zip", PaperblightHost.Role.ZIP, .7f, 2.2f);
 
     private static RegistryObject<EntityType<PaperblightHost>> host(String id, PaperblightHost.Role role, float width, float height) {
@@ -73,7 +73,7 @@ public final class ModEntities {
     public static final java.util.Map<ZombieAuCharacter.Role, RegistryObject<EntityType<ZombieAuCharacter>>> ZOMBIE_AU = new java.util.LinkedHashMap<>();
     static {
         for (var role : ZombieAuCharacter.Role.values())
-            ZOMBIE_AU.put(role, chara(role.id, (type, level) -> new ZombieAuCharacter(type, level, role), role.height > 3 ? 1.1f : .65f, role.height));
+            ZOMBIE_AU.put(role, chara(role.id, (type, level) -> new ZombieAuCharacter(type, level, role), role.height > 2.9f ? 1.1f : .65f, role.height));
     }
 
     public static final RegistryObject<EntityType<FpeProjectile>> PROJECTILE = ENTITIES.register("projectile", () ->
