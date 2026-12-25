@@ -21,11 +21,11 @@ python tools/bbgen/polish_paperblight.py
 python tools/bbgen/polish_zombie_attachments.py
 python tools/bbgen/survivor_stance.py
 python tools/bbgen/surface_finish.py
-python tools/bbgen/survivor_depth.py
-python tools/bbgen/test_survivor_depth.py
+python tools/bbgen/zombie_au_depth.py
+python tools/bbgen/test_zombie_au_depth.py
 ```
 
-最後の `survivor_depth.py` はサバイバー12体専用。生成直後のモデルは正面の輪郭を薄く押し出しただけなので、作り直したら必ず実行する。同じモデルへの二度目の実行は自動で飛ばす（`surface_finish_manifest.json` の `depth`）。グレースとリジーを変えた後は `./gradlew exportGunPoses` で銃口データの照合値も更新する。
+最後の `zombie_au_depth.py` はサバイバー12体とゾンビ9体用。生成直後のモデルは正面の輪郭を薄く押し出しただけなので、作り直したら必ず実行する。同じモデルへの二度目の実行は自動で飛ばす（`surface_finish_manifest.json` の `depth`）。グレースとリジーを変えた後は `./gradlew exportGunPoses` で銃口データの照合値も更新する。
 
 表面仕上げは `surface_finish_manifest.json` に元・仕上げ後のテクスチャハッシュ、UV配置のハッシュ、変更画素数を記録する。同じ仕上げ済みテクスチャへの再実行は変更を加えない。仕上げ後にUV・顔パーツ・発光範囲を変更した場合は処理を止めるため、元のアトラスから再生成して確認する。PythonのPillowが必要。
 

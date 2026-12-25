@@ -1,6 +1,6 @@
-"""Gives the Zombie AU survivors real depth: they were authored as front silhouettes extruded into thin boards.
+"""Gives the Zombie AU cast (12 survivors, 9 zombies) real depth: they were authored as front silhouettes extruded into thin boards.
 
-usage: python3 tools/bbgen/survivor_depth.py [name ...]     (default: all twelve; needs numpy and Pillow)
+usage: python3 tools/bbgen/zombie_au_depth.py [name ...]     (default: all of them; needs numpy and Pillow)
 
 Shape  - head, hair, torso, coats and skirts become rounded volumes behind the same front outline; coats wrap round the
          legs; eyes, buttons, fringes and prints move with the surface they sit on.
@@ -19,23 +19,44 @@ FACES = ("north", "south", "east", "west", "up", "down")
 KIND = [(k, re.compile(p)) for k, p in (
     ("face", r"head_volume"), ("cap", r"hair_c(ap|rown)"), ("rear", r"rear_hair_mass"), ("long", r"long_hair"),
     ("swept", r"long_swept_lock"), ("front", r"long_side_lock|dark_hair_tip"),
-    ("side", r"side_(hair|lock|curl)|wide_white_sidehair|sasha_back_curl"), ("spike", r"hair_spike"), ("curl", r"curl(_|$)"), ("mane", r"large_jagged_mane"),
-    ("fringe", r"(pointed_|bloomie_heavy_|swept_eye_covering_)?fringe|sasha_swept_bang"),
-    ("ear", r"wolf_ear|(tall_)?horn"), ("peak", r"officer_hat_brim"),
+    ("mop", r"(left|right)_crown|top_fringe|long_(left|right)_hair"), ("side", r"hair(_-1)?(_\d+)+$|side_(hair|lock|curl)|wide_white_sidehair|sasha_back_curl"), ("spike", r"hair_spike"), ("curl", r"curl(_|$)"), ("mane", r"large_jagged_mane"),
+    ("fringe", r"(pointed_|bloomie_heavy_|swept_eye_covering_)?fringe|sasha_swept_bang|forelock|black_half_fringe"),
+    ("ear", r"wolf_ear|bunny_ear|(tall_)?horn"), ("peak", r"officer_hat_brim"),
     ("hat", r"nurse_cap|officer_hat_crown|beret|beige_cap_dome|hood_fold"), ("strap", r"eye_patch_strap"),
-    ("torso", r"torso"), ("neck", r"neck$"), ("ring", r"mint_scarf_collar|mint_shirt_waist|medical_waistband|waist_belt|belt$|shorts_hem|gold_neck_wrap"),
-    ("poncho", r"broad_poncho"), ("skirt", r"ragged_skirt|skirt|dress"), ("bib", r"(medical_)?apron(_\d+)+$"),
+    ("torso", r"torso"), ("neck", r"neck$"), ("ring", r"mint_scarf_collar|mint_shirt_waist|medical_waistband|waist_belt|belt$|shorts_hem|gold_neck_wrap|neck_scarf"),
+    ("poncho", r"broad_poncho|torn_tunic"),
+    ("cowl", r"narrow_dark_face|cat_hood|hood(_\d+)+$"), ("wing", r"open_notched_membrane|infected_wing"), ("flap", r"jacket_flap"), ("thick", r"fused_bottom_bridge|long_tail"),
+    ("drape", r"long_ragged_uniform|dark_waist|flared_split_lower|long_dark_coat|flared_leg|ragged_jacket|bell_cuff|narrow_torso|tapered_trunk|hanging_leg"), ("skirt", r"ragged_skirt|skirt|dress"), ("bib", r"(medical_)?apron(_\d+)+$"),
     ("coat", r"coat_(tail|panel)|lab_coat"), ("boot", r"boot_[rl]$"), ("sole", r"boot_sole"))]
-SOLID = {"face", "cap", "rear", "long", "swept", "front", "side", "spike", "curl", "mane", "ear", "peak", "hat", "torso", "ring", "poncho", "skirt", "bib", "coat", "boot"}
-HAIR = {"cap", "rear", "long", "swept", "front", "side", "spike", "curl", "mane", "fringe", "ear"}
-CLOTH = {"torso", "ring", "poncho", "skirt", "bib", "coat", "hat", "peak"}
-SOFT_PRINT = re.compile(r"lapel|collar|scarf_(front|tail)|triangular_scarf|chest_wrap_|neckline|shoulder_panel|puff_sleeve")
-LIMB = re.compile(r"(sleeve|forearm|trouser|lower_leg|hand)_[rl]$")
+SOLID = {"face", "cap", "rear", "long", "swept", "front", "side", "spike", "curl", "mane", "ear", "peak", "hat", "torso", "ring", "poncho", "skirt", "bib", "coat", "boot", "mop", "cowl", "wing", "flap", "thick", "drape"}
+HAIR = {"cap", "rear", "long", "swept", "front", "side", "spike", "curl", "mane", "fringe", "ear", "mop"}
+CLOTH = {"torso", "ring", "poncho", "skirt", "bib", "coat", "hat", "peak", "cowl", "wing", "flap", "drape"}
+# front and back depth of a tube as share of its half width, plus a constant
+TUBE = [(re.compile(p), *v) for p, *v in (
+    (r"narrow_dark_face", .72, .78, .15), (r"cat_hood", .48, .88, .2), (r"hood", .6, .75, .2), (r"long_ragged_uniform", .75, .75, .15), (r"dark_waist", .4, 1.05, .1),
+    (r"flared_split", .62, .62, .35), (r"long_dark_coat", .6, .72, .15), (r"flared_leg|hanging_leg", .8, .8, .1), (r"ragged_jacket", .66, .66, .1), (r"bell_cuff", .85, .85, .1),
+    (r"narrow_torso", .85, .85, 0), (r"tapered_trunk", .68, .72, .15))]
+# zombie face parts keep their drawing: each group moves as one plate; only these wrap round the head
+WRAPS = re.compile(r"monster_maw|(upper|lower)_tooth|hood_opening|hood_wrap|face_opening|ear_infection")
+ROWS = re.compile(r"broad_white_forearm|black_melted_hand|hook_hand|point_foot|needle_shoe")
+FATTER = ((re.compile(r"broad_white_forearm|grey_sleeve_cuff|forearm_wrap|black_melted_hand"), 1.35), (re.compile(r"hook_hand"), 1.7))
+SOFT_PRINT = re.compile(r"lapel|collar|scarf_(front|tail)|triangular_scarf|chest_wrap_|neckline|white_collar|neck_(bow|kerchief)|hood_wrap|grey_sleeve_cuff|shoulder_panel|puff_sleeve")
+LIMB = re.compile(r"(sleeve|forearm|trouser|lower_leg|hand)_[rl]$|(white_wrapped_upper|long_arm|reaching_forearm|upper_arm|long_forearm|crawler_(thigh|shin)|stick_arm|long_needle_fore|"
+                  r"needle_(thigh|shin)|hanging_claw|exposed_thigh|mutant_palm|puppet_hand|sock)(_[rl])?$|(outer_|inner_)?wing_bone")
 
 
 def G(r, p=2.6):
     """cross-section of a rounded body: 1 in the middle, small at the outline"""
     return max(.42, (1 - min(1, abs(r)) ** p) ** (1 / p))
+
+
+WING = np.arange(-11.55, 11.6, 1.1)  # where a membrane is folded
+
+
+def billow(x, name):
+    """how far a wing stands back at x: cloak folds for Zip, one deep curve for Skell"""
+    x = round(abs(x) / .55) * .55
+    return .42 * np.sin(x * 2.3) - .9 * max(0, (x - 4.5) / 3.5) ** 2 if name.startswith("infected") else 1.5 * np.sin(min(1, max(0, x - 2.3) / 8.7) * np.pi) - .25
 
 
 def kind(name):
@@ -150,6 +171,28 @@ def shape(k, e, lo, hi, ctx):
             lock = .28 * np.sin(mid(a, b) * 2.9 + 1)  # overlapping locks instead of one flat curtain
             back = 4.5 - 2.6 * c ** 1.7 + lock - 1.5 * max(0, (y - 28.6) / 2.6) ** 2
             add(a, b, y0, y1, back - (2.5 - 1.3 * c) * (.6 + .4 * t), back - .5 * (1 - t))
+    elif k == "mop":  # one ball of tufts round the head
+        for a, b in cuts(x0, x1, 5.4, (.2, .4, .54, .7, .84, .94)):
+            c, h = round(mid(a, b) / .5) * .5, round((y - 29) / .9) * .9
+            g = max(.38, 1 - (abs(c) / 5.5) ** 2.4 - (abs(h) / 6.2) ** 2.4) ** (1 / 2.4); f = .3 - 2.7 * g
+            add(a, b, y0, y1, max(f, -1.6) if abs(c) < 2.95 and 25 < y < 32.6 else f + .2, .4 + 3.7 * g)
+    elif k == "fringe" and e["name"].startswith(("forelock", "black_half")):
+        for a, b in cuts(x0, x1, W + .1, (.25, .5, .72, .9)):
+            c = mid(a, b); f = .3 - 2.88 * G(c / (W + .5), 3) * (.3 + .7 * dome(y)) + (z0 + 1.95); add(a, b, y0, y1, f, max(f + .6, .35 - 2.25 * G(c / 2.5) if abs(c) < 2.5 else -1.1))
+    elif k in ("drape", "cowl"):
+        cx, w = ctx["mid"](y); zc = (z0 + z1) / 2; _, fr, bk, base = next(t for t in TUBE if t[0].match(e["name"]))
+        steps = (.66, .86) if k == "cowl" else (.3, .56, .78, .92) if w > 2.2 else (.6, .86)
+        tip = max(.3, 1 - max(0, y - 31) / 3.4) if e["name"].startswith("cat") else 1
+        for a, b in cuts(x0 - cx, x1 - cx, w, steps):
+            c = mid(a, b); g = level(c, w, steps) * tip
+            if k == "drape" and w > 2.2: g *= 1 + .05 * (-1) ** int(abs(c) / w * 5)
+            add(a + cx, b + cx, y0, y1, zc - (base + fr * w) * g, zc + (base + bk * w) * g, w=w, d=base + fr * w)
+    elif k == "wing":
+        n = [v for v in WING if x0 + .12 < v < x1 - .12]
+        for a, b in zip([x0, *n], [*n, x1]): h = billow(mid(a, b), e["name"]); add(a, b, y0, y1, z0 + h - .1, z1 + h + .1)
+    elif k == "flap":  # jacket front hanging from the shoulder and round the hip
+        for a, b in cuts(x0, x1, 3.9, (.38, .62, .8, .92)): c = mid(a, b); f = -.3 - 2.05 * G(c / 4.2); add(a, b, y0, y1, f, f + .55 if abs(c) < 2.45 else 1.0 - .3 * abs(c) / 3.9)
+    elif k == "thick": c = mid(z0, z1); add(x0, x1, y0, y1, c + (z0 - c) * 1.6, c + (z1 - c) * 1.6)
     elif k == "fringe":
         c = mid(x0, x1); f = .3 - 2.88 * G(c / (W + .5), 3) * (.3 + .7 * dome(y)) + (z0 + 1.87)
         add(x0, x1, y0, y1, f, max(f + .55, .35 - 2.25 * G(c / 2.5) if abs(c) < 2.5 else -1.1))
@@ -186,7 +229,9 @@ def shape(k, e, lo, hi, ctx):
             f = min(r - .5, 1.25 + .25 * max(0, w - 2.35)) if b <= inner + .01 else .1 - front * G((c - 1.2) / (w - 1.1), 3)
             add(*sorted((a * s, b * s)), y0, y1, f, r, inside=b <= inner + .01, w=w, d=back)
     elif k == "boot":
-        h = min(1.6, .5 * (y1 - y0)); add(x0, x1, y0, y0 + h, -1.95, 1.05); add(x0 + .06, x1 - .06, y0 + h, y1, -.98, 1.0)
+        h = min(1.6, .5 * (y1 - y0)); add(x0, x1, y0 + ctx["lift"], y0 + h, -1.95, 1.05)
+        if ctx["cuff"]: return P  # the shaft is inside a wide trouser cuff
+        add(x0 + .06, x1 - .06, y0 + h, y1, -.98, 1.0)
         add(x0 + .06, x1 - .06, y0 + h, y0 + h + .45, -1.45, -.98)
     elif k == "sole": add(x0, x1, y0, y1, -2.05, 1.12)
     elif k == "neck":
@@ -204,11 +249,13 @@ def noise(v, seed):
 
 def paint(rgb, X, Y, Z, face, p, seed):
     """rgb float array of one face, X/Y/Z author position of every texel"""
+    if "cy" in p.m: X = X - np.interp(Y, *zip(*p.m["cy"]))
     k, m = p.k, p.m; lum = rgb.mean(); dark = lum < 75
     mul, plus = np.ones(X.shape), np.zeros(X.shape); W = max(.5, m.get("W", 2.5)); r = np.abs(X) / W
     ang = np.arctan2(X, np.where(Z < .2, .2 - Z, Z - .2) + .8)
     if "w" in m: ang = np.arctan2(np.clip(X / np.interp(Y, *zip(*m["wy"])), -1, 1), (.1 - Z) / m["d"])
-    if k not in ("limb", "boot", "sole", "print") and face not in ("up", "down"):  # shade by the round form, not by the step's own side
+    if k == "wing": ang = X * .3
+    if k not in ("limb", "boot", "sole", "print", "rows", "wing", "thick") and face not in ("up", "down"):  # shade by the round form, not by the step's own side
         c = np.cos(ang if "w" in m else np.arctan2(X, .2 - Z)); rgb = rgb / SHADE[face] * (.88 + .12 * np.maximum(0, c) - .10 * np.maximum(0, -c))[..., None]
     if face == "down" and p.lo[1] > m.get("y0", -99) + .05 and k not in ("limb", "boot"): mul = mul * 1.35  # the underside of a step, not of the garment
     if face == "up" and p.hi[1] < m.get("y1", 99) - .05 and k not in ("limb", "boot"): mul = mul * .56  # top light would draw a line along every step
@@ -219,7 +266,8 @@ def paint(rgb, X, Y, Z, face, p, seed):
         mul *= 1 + .13 * s + .10 * shine - .20 * t * (k != "cap") - .10 * r ** 3
         plus += dark * (9 * s + 16 * np.maximum(0, s - .45) / .55 + 15 * shine * (.6 + .4 * s))
     elif k in CLOTH:
-        flow = k in ("skirt", "coat", "poncho", "bib"); n = 6 if flow else 4
+        flow = k in ("skirt", "coat", "poncho", "bib", "drape", "wing", "flap"); n = 6 if flow else 4
+        if k in ("drape", "cowl", "flap"): n = max(2, min(5, round(1.5 * max(v for _, v in m["wy"]))))  # narrow tubes have room for few folds only
         q = ang * n / 1.57 + .35 * np.sin(Y * .35 + seed); d = np.abs(q - np.round(q)); amp = (.07 + .20 * t) if flow else .05 + .06 * (Y < 18)
         mul *= 1 - amp * np.exp(-(d / .13) ** 2) + .35 * amp * np.exp(-((d - .24) / .10) ** 2)
         mul *= 1.03 - (.15 if flow else .05) * t - .12 * r ** 3
@@ -230,7 +278,7 @@ def paint(rgb, X, Y, Z, face, p, seed):
     elif k == "face":
         mul *= 1 - .10 * np.clip(r * W / 2.5 - .6, 0, 1) / .4 - .07 * np.clip((26 - Y) / 1, 0, 1)
         if face == "north": mul *= 1 - .13 * np.clip((Y - 28.7) / .8, 0, 1)
-    elif k in ("limb", "boot", "neck", "sole"):
+    elif k in ("limb", "boot", "neck", "sole", "rows", "thick"):
         (ax, ay, az), (bx, by, bz) = p.lo, p.hi
         a = 2 * np.abs(((X - ax) / (bx - ax) if face in ("north", "south", "up", "down") else (Z - az) / (bz - az)) - .5); v = (Y - ay) / (by - ay)
         mul *= 1.02 - .17 * a ** 2.5
@@ -284,7 +332,7 @@ def front_of(pieces, x, y, old, z, box=None):
     return best
 
 
-def rebuild(model):
+def rebuild(model, zombie=False):
     bones, parent = {}, {}
     def walk(nodes, bone):
         for n in nodes:
@@ -296,6 +344,7 @@ def rebuild(model):
     for e in model["elements"]:
         k = kind(e["name"]); bone = parent[e["uuid"]]
         if re.match(r"coat_seam", e["name"]): continue  # painted folds replace the ruler-straight ribs
+        if e["name"].startswith("pale_coat_panel"): parent[e["uuid"]] = "coat"  # sewn on the coat, so it swings with it
         if k and not any(e["rotation"]) and not bone.startswith(("weapon", "chain", "fore", "hand")): groups.setdefault((bone, k, re.sub(r"(_\d+)+$", "", e["name"])), []).append(e)
         else: rest.append(e)
     has_long = any(k == "long" for _, k, _ in groups)
@@ -304,27 +353,38 @@ def rebuild(model):
     under = {round((e["from"][1] + e["to"][1]) / 2 / u, 1): abs(e["to"][0]) / u for (_, k, _), es in groups.items() if k == "skirt" for e in es}
     pieces = []
     for (bone, k, _), es in groups.items():
-        rows = merge_rows(es, u) if k in ("skirt", "coat", "poncho", "mane", "side", "swept", "hat") else [(e, [v / u for v in e["from"]], [v / u for v in e["to"]]) for e in es]
+        rows = merge_rows(es, u) if k in ("skirt", "coat", "poncho", "mane", "side", "swept", "hat", "drape", "cowl", "wing", "mop", "flap") else [(e, [v / u for v in e["from"]], [v / u for v in e["to"]]) for e in es]
         lo, hi = [min(r[1][i] for r in rows) for i in range(3)], [max(r[2][i] for r in rows) for i in range(3)]
         width = {}
         for _, a, b in rows: q = round((a[1] + b[1]) / 2, 1); width[q] = max(width.get(q, 0), abs(a[0]), abs(b[0]))
         n = max(1, round((hi[1] - lo[1]) / 2.4)); at = lambda y: min(n - 1, int((y - lo[1]) / (hi[1] - lo[1]) * n))
         band = lambda y, width=width, at=at: max(v for q, v in width.items() if at(q) == at(y)) if any(at(q) == at(y) for q in width) else max(width.values())
-        ctx = {"band": band, "W": max(3.6 if k in ("side", "fringe", "front") else 0, abs(lo[0]), abs(hi[0])), "y0": lo[1], "y1": hi[1], "long": has_long, "row": width, "poncho": any(q == "poncho" for _, q, _ in groups), "hat": hat, "hats": hats, "under": under}
+        span = {}
+        for _, a, b in rows: q = round((a[1] + b[1]) / 2, 1); c = span.get(q, (99, -99)); span[q] = min(c[0], a[0]), max(c[1], b[0])
+        def centre(y, span=span, at=at):
+            v = [c for q, c in span.items() if at(q) == at(y)] or list(span.values()); a, b = min(c[0] for c in v), max(c[1] for c in v); return (a + b) / 2, (b - a) / 2
+        ctx = {"mid": centre, "band": band, "W": max(3.6 if k in ("side", "fringe", "front") else 0, abs(lo[0]), abs(hi[0])), "y0": lo[1], "y1": hi[1], "long": has_long, "row": width, "poncho": any(q == "poncho" for _, q, _ in groups), "hat": hat, "hats": hats, "under": under, "lift": .12 * zombie, "cuff": any(n == "bell_cuff_" + bone[-1] for _, _, n in groups)}
         group = []
         for e, a, b in rows:
+            if e["name"].startswith("torn_tunic") and y_mid(a, b) > 15.2 and min(abs(a[0]), abs(b[0])) < .8: a, b = [min(a[0], 0), *a[1:]] if a[0] > 0 else a, [0, *b[1:]] if b[0] < 0 else b  # closed in front
             made = shape(k, e, a, b, ctx)
             below = lambda x: any(r[1][0] <= x <= r[2][0] and r[1][1] < a[1] - .05 and r[2][1] > a[1] - .3 for r in rows)
             for p in made:
                 p.m.update(u=u, bone=bone); edge = set()
-                if k in HAIR | {"coat", "skirt", "poncho", "bib"} and k not in ("cap", "rear", "curl"):
+                if k in HAIR | {"coat", "skirt", "poncho", "bib", "drape", "cowl", "wing", "flap"} and k not in ("cap", "rear", "curl"):
                     if abs(p.lo[0] - a[0]) < .03: edge.add("x0")
                     if abs(p.hi[0] - b[0]) < .03: edge.add("x1")
-                    if p.lo[1] <= a[1] + .03 and not below((p.lo[0] + p.hi[0]) / 2): edge.add("y0")
+                    if p.lo[1] <= a[1] + .03 and not any(below((p.lo[0] + p.hi[0]) / 2 + d) for d in ((-.2, .2) if zombie else (0,))): edge.add("y0")
                 p.m["edge"] = edge
                 p.m["wy"] = sorted(width.items())
+                if k in ("drape", "cowl"): p.m["wy"], p.m["cy"], p.m["W"] = sorted((q, max(.1, (b2 - a2) / 2)) for q, (a2, b2) in span.items()), sorted((q, (a2 + b2) / 2) for q, (a2, b2) in span.items()), p.m["w"]
             group += made
         pieces += stack(group) if k in SOLID else group
+        if rows[0][0]["name"] == "narrow_torso":  # the head hovered over the shoulders
+            pieces.append(Piece(rows[0][0], (-.45, 23.8, -.45), (.45, 25.6, .5), "neck", y0=lo[1], y1=hi[1], u=u, bone=bone))
+        if k == "side" and re.match(r"hair_\d", rows[0][0]["name"]):  # the parting at the back of the cloud hair was bald
+            for ya, yb, f, v in ((24.9, 25.9, 1, .62), (25.9, 27.3, 1, .86), (27.3, 30.4, 1, 1), (30.4, 31.7, -1.3, .74)):
+                pieces.append(Piece(rows[0][0], (-1, ya, f), (1, yb, .3 + 3 * v), k, W=ctx["W"], y0=lo[1], y1=hi[1], u=u, bone=bone))
         if k in ("side", "spike") and lo[1] < 27 and hi[1] > 29 and min(abs(lo[0]), abs(hi[0])) < 2.6 and max(abs(lo[0]), abs(hi[0])) > 2.8:
             a, b = (2.44, 2.8) if hi[0] > 0 else (-2.8, -2.44)  # lining, so the scalp never shows between spikes
             pieces.append(Piece(rows[0][0], (a, 26, -1.05), (b, min(30.3, hat), 2.3), k, W=ctx["W"], y0=lo[1], y1=hi[1], u=u, bone=bone))
@@ -334,9 +394,32 @@ def rebuild(model):
     prints, hem = [], {}
     placed = [(p.lo[0], p.lo[1], p.hi[0], p.hi[1], p.lo[2] - p.src["from"][2] / u, "head", p.src["from"][2] / u) for p in pieces if p.k == "fringe"]
     for e in rest: q = re.sub(r"(_\d+)+$", "", e["name"]); a, b = hem.get(q, (1e9, 0)); hem[q] = min(a, e["from"][1]), max(b, e["to"][1])
+    plate, sets = {}, {}
+    name_of = lambda e: re.sub(r"(_\d+)+$", "", e["name"])
+    if zombie:
+        for e in rest:
+            if parent[e["uuid"]] in ("head", "hair") and not WRAPS.match(e["name"]) or name_of(e) in ("chest_eye", "chest_pupil", "green_shoulder_streak"):
+                q = [turn((x / u, y / u, e["from"][2] / u), [v / u for v in e["origin"]], e["rotation"]) for x in (e["from"][0], e["to"][0]) for y in (e["from"][1], e["to"][1])]
+                sets.setdefault(name_of(e), []).append((min(v[0] for v in q) + .04, min(v[1] for v in q) + .04, max(v[0] for v in q) - .04, max(v[1] for v in q) - .04, e["from"][2] / u))
+        cover = [(p.lo[0], p.lo[1], p.hi[0], p.hi[1], p.src["from"][2] / u, p.lo[2]) for p in pieces if p.k in SOLID | {"fringe"} and not p.m["bone"].startswith(("leg", "shin", "foot", "wing", "tail"))]
+        hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+        for n, qs in sorted(sets.items(), key=lambda t: -min(q[4] for q in t[1])):
+            z = min(q[4] for q in qs); c = [c for c in cover if -.06 <= c[4] - z <= 1.35 and any(hit(c, q) for q in qs)]
+            d = min(c_[5] for c_ in c) - min(c_[4] for c_ in c) if c else -.5 * (z < -1)
+            plate[n] = min([d] + [plate[m] for m in plate if min(q[4] for q in sets[m]) > z and any(hit(a, b) for a in sets[m] for b in qs)])
     for e in sorted(rest, key=lambda e: -e["from"][2]):  # back to front
         bone = parent[e["uuid"]]; lo, hi = [v / u for v in e["from"]], [v / u for v in e["to"]]; o = [v / u for v in e["origin"]]; rot = e["rotation"]
         limb = LIMB.match(e["name"])
+        if name_of(e) in plate: d = plate[name_of(e)]; prints.append((e, [*lo[:2], lo[2] + d], [*hi[:2], hi[2] + d + (.6 if e["name"].startswith("large_round") else 1.0 * e["name"].startswith("green_shoulder"))], [*o[:2], o[2] + d], rot, None)); continue
+        if zombie and bone.startswith("wing"):
+            if limb: continue  # struts buried inside the membrane, never seen
+            n = [lo[0], *[v for v in WING if lo[0] + .02 < v < hi[0] - .02], hi[0]]; m = [-99, *WING, 99]
+            for a, b in zip(n, n[1:]):  # an eye bends with the folds it is drawn on
+                d = billow(next(mid for v, w in zip(m, m[1:]) if v <= (a + b) / 2 < w for mid in [(max(v, -11) + min(w, 11)) / 2]), "") - .12
+                prints.append((e, [a, lo[1], lo[2] + d], [b, hi[1], hi[2] + d + .3], o, rot, None))
+            continue
+        for pat, q in FATTER:
+            if pat.match(e["name"]): lo[2] *= q; hi[2] *= q; o[2] *= q
         if bone.startswith(("weapon", "chain", "fore", "hand", "arm")):
             cloth = next((p.src for p in pieces if p.k == "poncho"), None)
             if cloth and e["name"].startswith("sleeve"):  # the poncho also covers the shoulder of a raised arm
@@ -375,11 +458,15 @@ def rebuild(model):
             if c[2] <= .3:  # a print lying on another print moves at least as far
                 d = min([d] + [v[4] for v in placed if v[5] == bone and l[2] < v[6] and v[0] < box[2] and box[0] < v[2] and v[1] < box[3] and box[1] < v[3]])
                 placed.append((*box, d, bone, l[2]))
-            l[2] += d; h[2] += d; prints.append((e, l, h, [o[0], o[1], o[2] + d], rot, None))
+            l[2] += d; h[2] += d + .8 * e["name"].startswith("hood_wrap"); prints.append((e, l, h, [o[0], o[1], o[2] + d], rot, None))
     outer = next((p.src for p in pieces if p.k == "poncho"), None)
     for p in pieces:
         if outer and (p.k == "torso" or p.m.get("under")): p.src = {**outer, "name": p.src["name"]}  # same cloth inside: a bending chest cannot show through as a pale patch
     return u, parent, bones, pieces, prints, hem
+
+
+def y_mid(a, b):
+    return (a[1] + b[1]) / 2
 
 
 def turn(p, o, r):
@@ -390,7 +477,7 @@ def turn(p, o, r):
 def deepen(name):
     path = MODELS / (name + ".bbmodel"); model = json.loads(path.read_text(encoding="utf-8")); before = len(model["elements"])
     base, glow = (np.asarray(decode(t["source"])).astype(float) for t in model["textures"][:2])
-    u, parent, bones, pieces, prints, hem = rebuild(model); seed = sum(map(ord, name)) % 97
+    u, parent, bones, pieces, prints, hem = rebuild(model, name.startswith("zombie")); seed = sum(map(ord, name)) % 97
     jobs, elements, kids = [], [], {}
     def emit(e, lo, hi, o, rot, p, bone):
         i = len(elements); fresh = {"faces": {}, "from": [round(v * u, 4) for v in lo], "to": [round(v * u, 4) for v in hi],
@@ -410,7 +497,8 @@ def deepen(name):
         emit(p.src, p.lo, p.hi, [(a + b) / 2 for a, b in zip(p.lo, p.hi)], [0, 0, 0], p, p.m["bone"])
     for e, lo, hi, o, rot, limb in prints:
         a, b = hem.get(re.sub(r"(_\d+)+$", "", e["name"]), (0, 0))
-        p = Piece(e, lo, hi, "limb" if limb else "print", W=3, y0=a / u, y1=b / u, edge={"y0"} if e["from"][1] == a else ()) if limb or SOFT_PRINT.match(e["name"]) else None
+        rows = ROWS.match(e["name"])
+        p = Piece(e, lo, hi, "limb" if limb else "rows" if rows else "print", W=3, y0=a / u, y1=b / u, edge={"y0"} if e["from"][1] == a else ()) if limb or rows or SOFT_PRINT.match(e["name"]) else None
         emit(e, lo, hi, o, rot, p, parent[e["uuid"]])
     size = model["resolution"]["width"]; A, B = np.zeros((size, size, 4), np.uint8), np.zeros((size, size, 4), np.uint8); x = y = row = 0
     for c, g, el, face in sorted(jobs, key=lambda j: (-j[0].shape[0], -j[0].shape[1])):
@@ -429,7 +517,7 @@ def deepen(name):
 
 if __name__ == "__main__":
     manifest = json.loads(MANIFEST.read_text())
-    for name in sys.argv[1:] or sorted(p.stem for p in MODELS.glob("survivor_*.bbmodel")):
+    for name in sys.argv[1:] or sorted(p.stem for p in MODELS.glob("*.bbmodel") if p.stem.startswith(("survivor_", "zombie_"))):
         entry = manifest["models"].setdefault(name, {})
         if entry.get("depth"): print(name, "already has depth"); continue
         model = deepen(name)

@@ -438,75 +438,84 @@
     },
     "zombie_abbie": {
       "original_texture_sha256": "4b06025d3116641ffe41ff0625f37f23589ab6d3e05f844bbe259b79b343e8ab",
-      "finished_texture_sha256": "27ac5bbce123a34b15c9937c8e386050612c01232e12eee8d8f9dd942ef695f9",
-      "layout_sha256": "789040beed85c8e49b1b473038e1c55015389998c6e744dd93112c2ddeca269c",
+      "finished_texture_sha256": "d6aa4801d546a2b8be3393115d03dba24a9a743c21be14fe40c21134211ed34f",
+      "layout_sha256": "af13c608dad41b20d30d4d0b78d9ae2f69bb283132a74a657b29eb17492360cf",
       "changed_pixels": 4598,
       "max_channel_delta": 4,
-      "protected_detail_pixels": 6332
+      "protected_detail_pixels": 6332,
+      "depth": 1
     },
     "zombie_cubbie": {
       "original_texture_sha256": "7744e46412b54d69a11b181a4c0149ee8b0670080fefedcc4029c01879271ee4",
-      "finished_texture_sha256": "e6f3b31b62eafa3421ed7dd370b189db5700e8acb3f53751d6c198868790e28e",
-      "layout_sha256": "a8b96d259d8a56a53fb7f8002d0d6ac4ce02c60f5bc235e94597a95f657df920",
+      "finished_texture_sha256": "f78ca505a3f2df70f8214453fbd03b96bf0243074513baedaf98e53cfd2b33b5",
+      "layout_sha256": "f3dc9410faf432ee4263c6523c81d8cdf7f575ce5aa89526dfa8d0a7bc59562e",
       "changed_pixels": 2963,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 9218
+      "protected_detail_pixels": 9218,
+      "depth": 1
     },
     "zombie_edward": {
       "original_texture_sha256": "339d2596f5ce700b9edaedceb59f731c153cd4a16783dea82684fc6ffd4d1513",
-      "finished_texture_sha256": "ecf38f6c6ec28c77bad8a1717403a34b88f0a186056b3dc558e9b0a08fff1635",
-      "layout_sha256": "77d57b6ea8586a6b0e218d84dffe935c910c495adea30bb0451152109b4621f5",
+      "finished_texture_sha256": "e77eadf5301c8ef669dcef0e9ddf430f1a460743b9244a6d77de97805209925b",
+      "layout_sha256": "70240ca9e3e9e62393732fd9d04a3b890e298c7e8fb0436d1873a09743ee268f",
       "changed_pixels": 2124,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 6858
+      "protected_detail_pixels": 6858,
+      "depth": 1
     },
     "zombie_lana": {
       "original_texture_sha256": "568d8374e3c769aae9205fe9ee460355bb30cc279bafec98292984c2e680d702",
-      "finished_texture_sha256": "4fd3cebdd1bad7e00b9563da7d9df0dc1725370b875b933e196a1c0f260f3cdf",
-      "layout_sha256": "d1399026df27a774fa0f63a8c1b23d59232e2df4a8138372999e42ee02aaba63",
+      "finished_texture_sha256": "40d4029a6b16f7ee027397b236b07b3973dc8adb47492af8210ac96c8da43dd2",
+      "layout_sha256": "acf8eb5a39f7cabc58e55a4ef2b61087ca2ccae808ae61c3d4147afb0bc2e926",
       "changed_pixels": 2125,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 5558
+      "protected_detail_pixels": 5558,
+      "depth": 1
     },
     "zombie_oliver": {
       "original_texture_sha256": "c025ba4c204290623e4faf1229816f9287386407c99ad8a5c0edfdf3b754a433",
-      "finished_texture_sha256": "a9cf6f68e317e030ee843517aa173bd9b657327d86e0baa72a08c102b0829f48",
-      "layout_sha256": "b6fce9527b7a9f47381d36d8f0647958615d0343a50ad50e819f378840566ffd",
+      "finished_texture_sha256": "2ff99d5d176bbe4cf9468cd072a2d5551de07cb421061eaa6f0d2e37307d6a75",
+      "layout_sha256": "81311288669fbb093cc4de1646f99b1e330afbbb8e232d33684509e8bb0e5bb0",
       "changed_pixels": 2410,
       "max_channel_delta": 4,
-      "protected_detail_pixels": 5766
+      "protected_detail_pixels": 5766,
+      "depth": 1
     },
     "zombie_petunia": {
       "original_texture_sha256": "cc3b58982f51ceffe8e15cf18932aedd20b7f30c05da7253d958fe8872d2272b",
-      "finished_texture_sha256": "fbd6c809a47bf6e7d25fa78884c5bccff06cf45db8f09e1fec728c3d797fe028",
-      "layout_sha256": "f78730fb4c2219d074ca3c848458b740f108702e66dd34bee4b46614ba68ddc3",
+      "finished_texture_sha256": "4e51694db305919435eec3b8236ff819f982a2473444d0666f3c93e550739936",
+      "layout_sha256": "cdcba2cc48d6d2a136ce860cf8309993d391589d6e1c89f1293a89fbabb1b688",
       "changed_pixels": 2709,
       "max_channel_delta": 4,
-      "protected_detail_pixels": 5804
+      "protected_detail_pixels": 5804,
+      "depth": 1
     },
     "zombie_robby": {
       "original_texture_sha256": "f562669763c65230e8a405cbda36fab26850591591aae9120a35e12848684af4",
-      "finished_texture_sha256": "f6a678a52d7fd555f18130a49ef35b68be39a9e17164b17bda0e61ce6f33997d",
-      "layout_sha256": "de270fac55490e1ed3c65bc88a0d832c682904b3adb0733dc32032429e2297f1",
+      "finished_texture_sha256": "26c868b1397706a1fff85838f513b87545a0c93aea6c4a561945502c4526dd18",
+      "layout_sha256": "831d537ab47173d7e9434ddbf17f12f41a15e77209295187c00fdc9d18b0345d",
       "changed_pixels": 648,
       "max_channel_delta": 2,
-      "protected_detail_pixels": 6594
+      "protected_detail_pixels": 6594,
+      "depth": 1
     },
     "zombie_skell": {
       "original_texture_sha256": "aae852e95febbfea751c3d6131771188ea22782e1380bd95ac3e97cc5d3c75a7",
-      "finished_texture_sha256": "151cd9b27635de1b8cbf5dc966c228b9e1ad2a37255dd74ac495717e2f0e6aee",
-      "layout_sha256": "055181809ef0ef1ebad6fcb67aa72bf5cf9965165dfc35e5587f264648e2cf0a",
+      "finished_texture_sha256": "a969d515d49b9b24e48996faf028012a8dcc5ce4ad1c5bafff8ede144b86ddcb",
+      "layout_sha256": "20adc77a7c63b964ac21b0afa2ba44c848c3faf70ed1baa6ba18d525686806ff",
       "changed_pixels": 3013,
       "max_channel_delta": 1,
-      "protected_detail_pixels": 3988
+      "protected_detail_pixels": 3988,
+      "depth": 1
     },
     "zombie_zip": {
       "original_texture_sha256": "2eb861f9d60f322c31fbfc0773a2d638d79a20c00220489d610bd6695f634d49",
-      "finished_texture_sha256": "b97bd89195b7142bcfa5deac77353a3db2ccbf78d8417b67d16bb66368cf7248",
-      "layout_sha256": "44483c845d1087910084b46211aff26a9ca64a8f7beb377f79d14d128151eee2",
+      "finished_texture_sha256": "f0a7b469c07a7696ec6e8aad88484845814871b4169a7aa18bcc6bae9c1833ca",
+      "layout_sha256": "6fe32775ba13087a14270f02ccd4891c4955f9be10c1f1341ca544297b042d36",
       "changed_pixels": 4340,
       "max_channel_delta": 5,
-      "protected_detail_pixels": 8060
+      "protected_detail_pixels": 8060,
+      "depth": 1
     },
     "survivor_alice": {
       "original_texture_sha256": "d19613a7df6ddf1393c6a622fd7a05308a8505bdad925a97c5ec8747f165dd65",
