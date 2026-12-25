@@ -24,5 +24,6 @@ public class FpeMod {
         MinecraftForge.EVENT_BUS.register(FpeHostility.class);
         MinecraftForge.EVENT_BUS.register(com.fpe.entity.FpeCrowdControl.class);
         if (Boolean.getBoolean("fpe.selftest")) MinecraftForge.EVENT_BUS.register(com.fpe.tools.SelfTest.class);
+        if (!System.getProperty("fpe.shots", "").isEmpty() && net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) MinecraftForge.EVENT_BUS.register(com.fpe.tools.ClientShots.class);
     }
 }

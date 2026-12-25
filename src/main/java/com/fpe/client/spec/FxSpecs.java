@@ -11,6 +11,8 @@ public final class FxSpecs {
     private FxSpecs() {}
 
     public static final ResourceLocation WHITE = new ResourceLocation(FpeMod.MODID, "dyn/white");
+    /** scorched brown, with cloudy noise in the alpha channel (dissolve threshold) */
+    public static final ResourceLocation NOISE = new ResourceLocation(FpeMod.MODID, "dyn/noise");
 
     public static final ModelSpec SPIKE = new ModelSpec("fx_spike");
     public static final ModelSpec TENTACLE = new ModelSpec("fx_tentacle");

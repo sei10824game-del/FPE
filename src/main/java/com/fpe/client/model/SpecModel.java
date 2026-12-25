@@ -13,11 +13,17 @@ public class SpecModel<T extends Entity> extends EntityModel<T> {
     public final ModelSpec spec;
     public final ModelParts parts;
     private float partial;
+    /** contact shading takes a moment on big models, so it is baked in the background while the game loads */
+    private final java.util.concurrent.CompletableFuture<Motion.Rig> pending;
+    private Motion.Rig rig;
+    /** the red hurt tint fades early in the death clip instead of covering all of it */
+    private boolean dying;
 
     public SpecModel(ModelPart root, ModelSpec spec) {
         this.root = root;
         this.spec = spec;
         this.parts = new ModelParts(root, spec);
+        this.pending = java.util.concurrent.CompletableFuture.supplyAsync(() -> new Motion.Rig(BoneMesh.of(spec, parts)));
     }
 
     @Override
@@ -38,35 +44,27 @@ public class SpecModel<T extends Entity> extends EntityModel<T> {
             c.death = f.deathTime > 0 ? Math.min(1f, (f.deathTime + partial) / FpeEntity.DEATH_TICKS) : 0f;
         }
         spec.animator.animate(parts, c);
+        dying = c.death > 0.2f;
+        if (c.fpe != null) motion(c.fpe).apply(c.fpe, c);
     }
 
     @Override
     public void renderToBuffer(PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b, float a) {
-        // Models with per-face UV are drawn here (not via ModelPart.render): optimisation mods such as Embeddium/Sodium replace the
-        // vanilla cube drawing with their own box-UV copy made at construction time, which would ignore our polygons.
-        if (!parts.customRender) { root.render(ps, vc, light, overlay, r, g, b, a); return; }
-        for (ModelSpec.Part p : parts.children.getOrDefault("", java.util.List.of())) drawNode(p, ps, vc, light, overlay, r, g, b, a);
+        rig().mesh.draw(ps, vc, false, light, dying ? net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY : overlay, r, g, b, a);
     }
 
-    private void drawNode(ModelSpec.Part p, PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b, float a) {
-        net.minecraft.client.model.geom.ModelPart mp = parts.get(p.name);
-        if (!mp.visible) return;
-        ps.pushPose();
-        mp.translateAndRotate(ps);
-        net.minecraft.client.model.geom.ModelPart.Polygon[] pg = parts.polys.get(p.name);
-        if (pg != null) {
-            PoseStack.Pose pose = ps.last();
-            org.joml.Matrix4f m4 = pose.pose();
-            org.joml.Matrix3f m3 = pose.normal();
-            for (net.minecraft.client.model.geom.ModelPart.Polygon poly : pg) {
-                org.joml.Vector3f n = m3.transform(new org.joml.Vector3f(poly.normal));
-                for (net.minecraft.client.model.geom.ModelPart.Vertex v : poly.vertices) {
-                    org.joml.Vector4f p4 = m4.transform(new org.joml.Vector4f(v.pos.x() / 16f, v.pos.y() / 16f, v.pos.z() / 16f, 1f));
-                    vc.vertex(p4.x(), p4.y(), p4.z(), r, g, b, a, v.u, v.v, overlay, light, n.x(), n.y(), n.z());
-                }
-            }
-        }
-        for (ModelSpec.Part c : parts.children.getOrDefault(p.name, java.util.List.of())) drawNode(c, ps, vc, light, overlay, r, g, b, a);
-        ps.popPose();
+    /** only the faces that have emissive texels */
+    public void renderGlow(PoseStack ps, VertexConsumer vc, float power) {
+        rig().mesh.draw(ps, vc, true, 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, power, power, power, 1f);
+    }
+
+    private Motion.Rig rig() { if (rig == null) { rig = pending.join(); } return rig; }
+
+    /** motion state of this entity for this model (a phase change swaps the model and starts over) */
+    public Motion motion(FpeEntity e) {
+        if (e.clientMotion instanceof Motion m && m.rig == rig()) return m;
+        Motion m = new Motion(rig());
+        e.clientMotion = m;
+        return m;
     }
 }

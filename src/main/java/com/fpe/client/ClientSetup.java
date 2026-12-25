@@ -88,6 +88,29 @@ public final class ClientSetup {
         int[] white = new int[16 * 16];
         java.util.Arrays.fill(white, 0xFFFFFFFF);
         mc.getTextureManager().register(FxSpecs.WHITE, new DynamicTexture(image(white, 16, 16)));
+        mc.getTextureManager().register(FxSpecs.NOISE, new DynamicTexture(image(noise(512), 512, 512)));
+    }
+
+    /** tiling two-octave value noise in alpha, spread over 5..255 so a threshold of 0..1 removes the area evenly */
+    static int[] noise(int size) {
+        java.util.Random r = new java.util.Random(11);
+        float[][] grid = new float[2][];
+        int[] cells = {64, 256};
+        for (int o = 0; o < 2; o++) { grid[o] = new float[cells[o] * cells[o]]; for (int i = 0; i < grid[o].length; i++) grid[o][i] = r.nextFloat(); }
+        float[] v = new float[size * size];
+        Integer[] order = new Integer[v.length];
+        for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+            int n = cells[0]; float fx = x * n / (float) size, fy = y * n / (float) size;
+            int x0 = (int) fx, y0 = (int) fy, x1 = (x0 + 1) % n, y1 = (y0 + 1) % n; fx -= x0; fy -= y0;
+            float top = grid[0][y0 * n + x0] * (1 - fx) + grid[0][y0 * n + x1] * fx, low = grid[0][y1 * n + x0] * (1 - fx) + grid[0][y1 * n + x1] * fx;
+            int i = y * size + x;
+            v[i] = (top * (1 - fy) + low * fy) * 0.72f + grid[1][(y * cells[1] / size) * cells[1] + x * cells[1] / size] * 0.28f;
+            order[i] = i;
+        }
+        java.util.Arrays.sort(order, (a, b) -> Float.compare(v[a], v[b]));
+        int[] px = new int[v.length];
+        for (int i = 0; i < order.length; i++) px[order[i]] = (5 + (int) (250L * i / order.length)) << 24 | 0x2A2126; // scorched paper: this colour shows wherever the body's own colour is not laid on top
+        return px;
     }
 
     private static NativeImage image(int[] argb, int w, int h) {

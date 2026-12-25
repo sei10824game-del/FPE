@@ -112,3 +112,5 @@ Blockbench can open and edit the generated `.bbmodel` files by hand; keep bone n
 2026-11-19: [Combat and expression update](QUALITY_2026_11_19.md). Werewolf ground_pick replaced by pick_thrust; claw_retreat added. INSANITY fights normal/Danger/Green teachers and retains its previous non-teacher feuds.
 
 2026-11-24: [Shared combat and display fixes](QUALITY_2026_11_24.md). Projectile collisions resolve at contact without a second move; grabs must match the actual damaged victim (`hitLineVictims`); FX render bounds cover the visible geometry independently of collision bounds.
+
+2026-12-25: [Render/animation layer rebuild](RENDER_UPGRADE_2026_12_25.md). `BoneMesh` draws every model, `Motion` adds cross-fades, cloth springs and trails by bone name; clip timing is untouched. The real client can be driven headlessly with `xvfb-run -a ./gradlew runClient -Pshots=...` (Mesa llvmpipe), so section 7's "no in-client verification" no longer applies to visuals.

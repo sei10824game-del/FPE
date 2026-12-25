@@ -86,6 +86,8 @@ public abstract class FpeEntity extends Monster {
 
     /** ticks since current ability started (client counts locally, server authoritative) */
     public int animTime;
+    /** client only: render-side motion state (com.fpe.client.model.Motion); untyped so a dedicated server never loads client classes */
+    @Nullable public Object clientMotion;
     private List<Ability> abilities;
     private int[] cooldowns;
     @Nullable private Ability current;

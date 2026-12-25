@@ -60,7 +60,7 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
         ps.translate(0, -1.501, 0);
         m.setupAnim(e, 0, 0, age, 0, 0);
         m.renderToBuffer(ps, buf.getBuffer(RenderType.entityCutoutNoCull(m.spec.texture())), light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
-        if (m.spec.hasGlow()) m.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(m.spec.glowTexture())), 0xF000F0, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
+        if (m.spec.hasGlow()) m.renderGlow(ps, buf.getBuffer(RenderType.eyes(m.spec.glowTexture())), 1f);
         ps.popPose();
     }
 
@@ -85,47 +85,81 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
 
     private static int alpha(int argb, float a) { return ((int) Mth.clamp((argb >>> 24) * a, 0, 255) << 24) | (argb & 0xFFFFFF); }
 
+    private static VertexConsumer add(MultiBufferSource buf) { return buf.getBuffer(RenderType.lightning()); }
+
+    /** additive (light-only) quad with a colour per corner, visible from both sides */
+    private static void glowQuad(PoseStack ps, VertexConsumer c, float[] a, float[] b, float[] d, float[] e, int ca, int cb, int cd, int ce) {
+        Matrix4f m = ps.last().pose();
+        float[][] p = {a, b, d, e}; int[] col = {ca, cb, cd, ce};
+        for (int i : new int[] {0, 1, 2, 3, 3, 2, 1, 0}) c.vertex(m, p[i][0], p[i][1], p[i][2]).color(col[i] >> 16 & 255, col[i] >> 8 & 255, col[i] & 255, col[i] >>> 24).endVertex();
+    }
+
+    private static float[] polar(float r, float a, float y) { return new float[] {r * Mth.cos(a), y, r * Mth.sin(a)}; }
+
+    /** additive ring whose colour runs from the inner to the outer edge */
+    private static void glowRing(PoseStack ps, VertexConsumer c, float r0, float r1, float y0, float y1, int in, int out, int segs) {
+        for (int i = 0; i < segs; i++) {
+            float s = Mth.TWO_PI * i / segs, t = Mth.TWO_PI * (i + 1) / segs;
+            glowQuad(ps, c, polar(r0, s, y0), polar(r1, s, y1), polar(r1, t, y1), polar(r0, t, y0), in, out, out, in);
+        }
+    }
+
+    /** dark colours vanish in additive light, so effects tinted almost black keep a readable violet rim */
+    private static int light(int argb) {
+        int r = argb >> 16 & 255, g = argb >> 8 & 255, b = argb & 255, m = Math.max(r, Math.max(g, b));
+        if (m < 40) return 0xFF6A3C8C;
+        float k = Math.max(1, 190f / m);
+        return 0xFF000000 | Math.min(255, (int) (r * k)) << 16 | Math.min(255, (int) (g * k)) << 8 | Math.min(255, (int) (b * k));
+    }
+
     private void telegraph(FpeFx e, PoseStack ps, MultiBufferSource buf, float age, int warm, float r) {
         if (age >= warm) return;
         float k = Mth.clamp(age / Math.max(1, warm), 0, 1);
-        ps.pushPose();
         VertexConsumer c = vc(buf);
-        sector(ps, c, 0f, r * (0.4f + 0.6f * k), 0, Mth.TWO_PI, 0.03f, 0x60000000 | 0x300010, 20);
-        sector(ps, c, r * 0.9f, r, 0, Mth.TWO_PI, 0.04f, alpha(0xFFC01830, 0.5f + 0.5f * Mth.sin(age * 0.8f)), 20);
-        ps.popPose();
+        sector(ps, c, 0f, r * (0.4f + 0.6f * k), 0, Mth.TWO_PI, 0.03f, 0x60000000 | 0x300010, 24);
+        sector(ps, c, r * 0.93f, r, 0, Mth.TWO_PI, 0.04f, alpha(0xFFC01830, 0.6f + 0.4f * Mth.sin(age * 0.8f)), 28);
+        // a second ring closes in and meets the rim exactly when the attack erupts
+        float close = r * (1 + 1.1f * (1 - k));
+        glowRing(ps, add(buf), close, close + 0.16f, 0.05f, 0.05f, alpha(0xFFFF4050, 0.75f * k), 0x00FF4050, 28);
     }
 
     private void ring(FpeFx e, PoseStack ps, MultiBufferSource buf, float age) {
         float R = e.radius();
         int warm = e.warmup();
-        int col = e.color();
-        ps.pushPose();
+        int col = e.color(), lit = light(col);
         VertexConsumer c = vc(buf);
         float draw = Mth.clamp(age / Math.max(1f, warm * 0.6f), 0, 1); // compass draws the circle
         float end = Mth.TWO_PI * draw;
         float fade = age > warm ? 1f - Mth.clamp((age - warm) / Math.max(1f, e.life() - warm), 0, 1) : 1f;
         float pulse = age < warm ? 0.55f + 0.45f * Mth.sin(age * 0.9f) : 1f;
-        sector(ps, c, R - 0.28f, R, -Mth.HALF_PI, -Mth.HALF_PI + end, 0.05f, alpha(col, fade * pulse), Math.max(2, (int) (draw * 64)));
+        sector(ps, c, R - 0.2f, R, -Mth.HALF_PI, -Mth.HALF_PI + end, 0.05f, alpha(col, fade * pulse), Math.max(2, (int) (draw * 64)));
         if (age < warm) {
-            sector(ps, c, 0, R - 0.28f, 0, Mth.TWO_PI, 0.03f, alpha(col, 0.12f + 0.1f * pulse), 24);
-            // spokes forming the inner pattern after drawing
+            sector(ps, c, 0, R - 0.2f, 0, Mth.TWO_PI, 0.03f, alpha(col, 0.12f + 0.1f * pulse), 32);
             if (draw >= 1f) for (int i = 0; i < 4; i++) { float a = i * Mth.HALF_PI + age * 0.05f; sector(ps, c, 0.2f, R - 0.3f, a - 0.02f, a + 0.02f, 0.045f, alpha(col, 0.4f * pulse), 1); }
+            VertexConsumer g = add(buf);
+            if (draw < 1f) { // bright point where the line is being drawn
+                float a = -Mth.HALF_PI + end;
+                glowQuad(ps, g, polar(R - 0.35f, a - 0.35f / R, 0.07f), polar(R + 0.15f, a - 0.35f / R, 0.07f), polar(R + 0.15f, a, 0.07f), polar(R - 0.35f, a, 0.07f), alpha(lit, 0), alpha(lit, 0), 0xFFFFFFFF, 0xFFFFFFFF);
+            } else glowRing(ps, g, R, R, 0.03f, 0.45f + 0.15f * pulse, alpha(lit, 0.4f * pulse), alpha(lit, 0), 48);
         } else {
-            float f = 1f - (age - warm) / 6f;
-            if (f > 0) sector(ps, c, 0, R, 0, Mth.TWO_PI, 0.06f, alpha(0xFFFFFFFF, f * 0.6f), 28);
+            float f = Mth.clamp(1f - (age - warm) / 7f, 0, 1);
+            if (f > 0) {
+                VertexConsumer g = add(buf);
+                glowRing(ps, g, 0, R, 0.06f, 0.06f, alpha(0xFFFFFFFF, f * f * 0.35f), alpha(lit, f * 0.9f), 48);
+                glowRing(ps, g, R * 0.98f, R * (1.02f - 0.1f * f), 0.05f, 2.4f * (1 - f * f * 0.6f), alpha(lit, f), alpha(lit, 0), 48);
+            }
         }
-        ps.popPose();
     }
 
     private void shock(FpeFx e, PoseStack ps, MultiBufferSource buf, float age) {
         float R = e.radius();
         float cur = R * Mth.clamp(age / Math.max(1, e.life() - 4), 0, 1);
         float fade = 1f - Mth.clamp(age / (float) e.life(), 0, 1) * 0.8f;
-        ps.pushPose();
-        VertexConsumer c = vc(buf);
-        sector(ps, c, Math.max(0, cur - 0.8f), cur, 0, Mth.TWO_PI, 0.06f, alpha(e.color(), fade), 40);
-        sector(ps, c, Math.max(0, cur - 1.6f), Math.max(0, cur - 0.8f), 0, Mth.TWO_PI, 0.05f, alpha(e.color(), fade * 0.3f), 40);
-        ps.popPose();
+        int lit = light(e.color());
+        sector(ps, vc(buf), Math.max(0, cur - 0.35f), cur, 0, Mth.TWO_PI, 0.06f, alpha(e.color(), fade), 48);
+        VertexConsumer g = add(buf);
+        glowRing(ps, g, Math.max(0, cur - 2.2f), cur, 0.05f, 0.07f, alpha(lit, 0), alpha(lit, fade * 0.7f), 48);
+        glowRing(ps, g, cur, Math.min(R, cur + 0.12f), 0.06f, 0.95f * fade, alpha(lit, fade * 0.75f), alpha(lit, 0), 48); // rolling crest
     }
 
     /** slash crescent: entity yaw = centre direction, radius = outer radius, param = sweep in degrees */
@@ -137,17 +171,31 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(-Mth.lerp(pt, e.yRotO, e.getYRot())));
         ps.mulPose(Axis.XP.rotationDegrees(Mth.lerp(pt, e.xRotO, e.getXRot()))); // tilt
-        VertexConsumer c = vc(buf);
         float head = Anim.easeOut(k * 2.2f);             // the leading edge sweeps fast
         float tail = Anim.easeIn(Mth.clamp((k - 0.15f) * 1.4f, 0, 1));
         float a0 = Mth.HALF_PI - sweep / 2 + sweep * tail, a1 = Mth.HALF_PI - sweep / 2 + sweep * head;
         float fade = 1f - Anim.easeIn(k);
         if (a1 > a0) {
-            sector(ps, c, R * 0.55f, R, a0, a1, 0f, alpha(e.color(), fade), 18);
-            sector(ps, c, R * 0.85f, R * 1.05f, a0, a1, 0.01f, alpha(0xFFFFFFFF, fade * 0.8f), 18);
+            int n = 22, lit = light(e.color());
+            VertexConsumer c = vc(buf);
+            for (int pass = 0; pass < 2; pass++) {
+                if (pass == 1) c = add(buf);
+                for (int i = 0; i < n; i++) {
+                    float u = i / (float) n, v = (i + 1) / (float) n, s = Mth.lerp(u, a0, a1), t = Mth.lerp(v, a0, a1);
+                    // blade shape: hair-thin at the tail, widest just behind the leading edge
+                    float wu = R * 0.42f * width(u), wv = R * 0.42f * width(v);
+                    if (pass == 0) quad(ps, c, (R - wu) * Mth.cos(s), (R - wu) * Mth.sin(s), R * Mth.cos(s), R * Mth.sin(s), R * Mth.cos(t), R * Mth.sin(t), (R - wv) * Mth.cos(t), (R - wv) * Mth.sin(t), 0f, alpha(e.color(), fade * 0.55f * v));
+                    else {
+                        glowQuad(ps, c, polar(R - wu, s, 0.01f), polar(R, s, 0.01f), polar(R, t, 0.01f), polar(R - wv, t, 0.01f), alpha(lit, 0), alpha(lit, fade * u), alpha(lit, fade * v), alpha(lit, 0));
+                        glowQuad(ps, c, polar(R - wu * 0.22f, s, 0.02f), polar(R * 1.03f, s, 0.02f), polar(R * 1.03f, t, 0.02f), polar(R - wv * 0.22f, t, 0.02f), alpha(0xFFFFFFFF, fade * u * 0.5f), alpha(0xFFFFFFFF, 0), alpha(0xFFFFFFFF, 0), alpha(0xFFFFFFFF, fade * v * 0.5f));
+                    }
+                }
+            }
         }
         ps.popPose();
     }
+
+    private static float width(float u) { return u < 0.8f ? (float) Math.pow(u / 0.8f, 0.7) : 1 - (u - 0.8f) * 2.5f; }
 
     private void beam(FpeFx e, PoseStack ps, MultiBufferSource buf, float age) {
         float length = Math.max(0, e.param());
@@ -156,8 +204,14 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
         ps.mulPose(Axis.XP.rotationDegrees(e.getXRot()));
-        beamTube(ps, vc(buf), length, radius, alpha(e.color(), fade));
+        beamTube(ps, vc(buf), length, radius * (.9f + .1f * Mth.sin(age * 2.6f)), alpha(e.color(), fade * .8f));
         beamTube(ps, vc(buf), length, radius * .35f, alpha(0xFFFFFFFF, fade));
+        VertexConsumer g = add(buf);
+        int lit = light(e.color()), halo = alpha(lit, fade * .55f), none = alpha(lit, 0);
+        for (int i = 0; i < 4; i++) { // soft halo: four blades around the axis, fading outward
+            float a = i * Mth.HALF_PI + Mth.PI / 4, x = Mth.cos(a) * radius * 2.6f, y = Mth.sin(a) * radius * 2.6f;
+            glowQuad(ps, g, new float[] {0, 0, 0}, new float[] {x, y, 0}, new float[] {x, y, length}, new float[] {0, 0, length}, halo, none, none, halo);
+        }
         ps.popPose();
     }
 

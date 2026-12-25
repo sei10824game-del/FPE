@@ -138,6 +138,21 @@ public final class ModelSpec {
     public int[] pixels() { bake(); return pixels; }
     public int[] glowPixels() { bake(); return glowPixels; }
 
+    private int accent;
+    /** brightened average colour of the emissive texels (pale paper white when the model has none); tints trails and auras */
+    public int accent() {
+        if (accent != 0) return accent;
+        long r = 0, g = 0, b = 0, n = 0;
+        for (int c : glowPixels()) {
+            int cr = c >> 16 & 255, cg = c >> 8 & 255, cb = c & 255;
+            if (Math.max(cr, Math.max(cg, cb)) < 90) continue;
+            r += cr; g += cg; b += cb; n++;
+        }
+        if (n == 0) return accent = 0xFFE4E8F4;
+        float k = 255f / Math.max(1, Math.max(r, Math.max(g, b)));
+        return accent = 0xFF000000 | (int) (r * k) << 16 | (int) (g * k) << 8 | (int) (b * k);
+    }
+
     private static int hash(int a, int b, int c) {
         int h = a * 374761393 + b * 668265263 + c * 2147483647;
         h = (h ^ (h >>> 13)) * 1274126177;

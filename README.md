@@ -64,3 +64,5 @@ Crazie / Nameless Werewolf: [外見・召喚方法・実装方針](docs/CRAZIE_W
 Paperblight AU：[本体の3形態](docs/PAPERBLIGHT.md) / [ホスト5体とクレア](docs/PAPERBLIGHT_HOSTS.md)
 
 FPE Zombie AU：[サバイバー12体・ゾンビ9体](docs/FPE_ZOMBIE_AU.md)
+
+[描画・アニメーション基盤の改修（2026-12-25）](docs/RENDER_UPGRADE_2026_12_25.md)

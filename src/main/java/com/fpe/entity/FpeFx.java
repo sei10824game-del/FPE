@@ -159,8 +159,8 @@ public class FpeFx extends Entity {
                 Vec3 end = position().add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(Math.max(0, param())));
                 return new AABB(position(), end).inflate(Math.max(0.025, radius()) * 1.5 + 0.05);
             }
-            case RING_TRAP, RING_SHOCK -> { horizontal = Math.max(0.5, radius()); below = 0.1; above = 0.1; }
-            case ARC -> { horizontal = Math.max(0.5, radius() * 1.05); below = horizontal; above = horizontal; }
+            case RING_TRAP, RING_SHOCK -> { horizontal = Math.max(0.5, radius()); below = 0.1; above = 2.6; }
+            case ARC -> { horizontal = Math.max(0.5, radius() * 1.1); below = horizontal; above = horizontal; }
             case SPIKE -> {
                 horizontal = Math.max(1.2, 0.45 * (1 + (scale - 1) * 0.4));
                 below = 0.45 * scale; above = 2.5 * scale;

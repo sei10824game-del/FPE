@@ -84,7 +84,7 @@ minecraft {
         client {
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             property 'forge.enabledGameTestNamespaces', mod_id
-            if (project.hasProperty('shots')) property 'fpe.shots', project.property('shots')
+            if (project.hasProperty('shots')) { property 'fpe.shots', project.property('shots'); jvmArg '-Xmx3G' }
         }
 
         server {
@@ -236,4 +236,13 @@ tasks.register('exportGunPoses', JavaExec) {
     if (project.findProperty('checkGunPoses') != null) args '--check'
     if (project.findProperty('previewGunPoses') != null) args '--preview'
     jvmArgs '-Djava.awt.headless=true'
+}
+
+// merged render mesh vs vanilla part tree, all models
+tasks.register('checkMotion', JavaExec) {
+    dependsOn 'classes'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.fpe.tools.MotionCheck'
+    if (project.findProperty('cost') != null) args '--cost'
+    jvmArgs '-Djava.awt.headless=true', '-Xmx3G'
 }

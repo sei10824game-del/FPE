@@ -74,8 +74,16 @@ public final class BbModel {
         if (tex == null) throw new IllegalStateException("bbmodel " + name + " has no texture");
         float su = texSize[0] / (float) tw, sv = texSize[1] / (float) th;
         for (ModelSpec.Part p : faceParts) for (float[] r : p.faceUv) { r[0] *= su; r[2] *= su; r[1] *= sv; r[3] *= sv; }
+        // the generators write fixed 2048x2048 sheets that are mostly empty: keep only the rows in use (both layers stay in memory and VRAM)
+        int rows = texSize[1];
+        if (faceParts.size() == cubes.size()) {
+            float lastRow = 0;
+            for (ModelSpec.Part p : faceParts) for (float[] r : p.faceUv) lastRow = Math.max(lastRow, Math.max(r[1], r[3]));
+            rows = Math.min(rows, ((int) Math.ceil(lastRow) + 15) / 16 * 16);
+        }
         faceParts.clear();
-        m.external(tex, glow, texSize[0], texSize[1]);
+        int kept = Math.max(16, rows) * texSize[0];
+        m.external(java.util.Arrays.copyOf(tex, kept), glow == null ? null : java.util.Arrays.copyOf(glow, kept), texSize[0], Math.max(16, rows));
         // animations
         if (root.has("animations")) m.animator(animator(root.getAsJsonArray("animations"), boneName));
         return m;
@@ -183,30 +191,46 @@ public final class BbModel {
 
     private static void apply(ModelParts parts, Anim_ a, float time, float w) {
         if (a.loop && a.length > 0) time = ((time % a.length) + a.length) % a.length; else time = Math.min(time, a.length);
+        float loop = a.loop ? a.length : 0;
         for (Map.Entry<String, Track> en : a.bones.entrySet()) {
             Track t = en.getValue(); String b = en.getKey();
-            if (!t.rot.isEmpty()) { float[] v = sample(t.rot, time, 0f); parts.addRot(b, -v[0] * w, -v[1] * w, v[2] * w); }
-            if (!t.pos.isEmpty()) { float[] v = sample(t.pos, time, 0f); parts.move(b, -v[0] * w, -v[1] * w, v[2] * w); }
-            if (!t.scl.isEmpty()) { float[] v = sample(t.scl, time, 1f); parts.scale(b, 1 + (v[0] - 1) * w, 1 + (v[1] - 1) * w, 1 + (v[2] - 1) * w); }
+            if (!t.rot.isEmpty()) { float[] v = sample(t.rot, time, loop); parts.addRot(b, -v[0] * w, -v[1] * w, v[2] * w); }
+            if (!t.pos.isEmpty()) { float[] v = sample(t.pos, time, loop); parts.move(b, -v[0] * w, -v[1] * w, v[2] * w); }
+            if (!t.scl.isEmpty()) { float[] v = sample(t.scl, time, loop); parts.scale(b, 1 + (v[0] - 1) * w, 1 + (v[1] - 1) * w, 1 + (v[2] - 1) * w); }
         }
     }
 
-    private static float[] sample(List<Key> k, float t, float dflt) {
-        if (k.size() == 1 || t <= k.get(0).t) return k.get(0).v;
-        Key last = k.get(k.size() - 1);
-        if (t >= last.t) return last.v;
+    /**
+     * Cubic Hermite through unevenly spaced keys. Tangents follow the real key times and are limited so that holds stay still and a fast
+     * strike never pulls the wind-up past its authored extreme; loops take their end tangents from across the seam.
+     */
+    private static float[] sample(List<Key> k, float t, float loopLength) {
+        int n = k.size();
+        if (n == 1 || t <= k.get(0).t) return k.get(0).v;
+        if (t >= k.get(n - 1).t) return k.get(n - 1).v;
         int i = 0; while (k.get(i + 1).t < t) i++;
         Key a = k.get(i), b = k.get(i + 1);
-        float u = (t - a.t) / Math.max(1e-5f, b.t - a.t);
+        float h = Math.max(1e-5f, b.t - a.t), u = (t - a.t) / h;
         float[] r = new float[3];
-        boolean cat = a.smooth && b.smooth;
-        Key p0 = k.get(Math.max(0, i - 1)), p3 = k.get(Math.min(k.size() - 1, i + 2));
+        if (!(a.smooth && b.smooth)) { for (int j = 0; j < 3; j++) r[j] = a.v[j] + (b.v[j] - a.v[j]) * u; return r; }
+        // the first and last key of a loop are the same pose, so their neighbours are the second-last and second key
+        boolean seam = loopLength > 0 && n > 2 && k.get(0).t < 1e-3f && k.get(n - 1).t > loopLength - 1e-3f;
+        Key p = i > 0 ? k.get(i - 1) : seam ? k.get(n - 2) : null, q = i + 2 < n ? k.get(i + 2) : seam ? k.get(1) : null;
+        float hp = p == null ? 0 : i > 0 ? a.t - p.t : loopLength - p.t, hq = q == null ? 0 : i + 2 < n ? q.t - b.t : q.t;
+        float u2 = u * u, u3 = u2 * u;
         for (int j = 0; j < 3; j++) {
-            if (cat) {
-                float u2 = u * u, u3 = u2 * u;
-                r[j] = 0.5f * ((2 * a.v[j]) + (-p0.v[j] + b.v[j]) * u + (2 * p0.v[j] - 5 * a.v[j] + 4 * b.v[j] - p3.v[j]) * u2 + (-p0.v[j] + 3 * a.v[j] - 3 * b.v[j] + p3.v[j]) * u3);
-            } else r[j] = a.v[j] + (b.v[j] - a.v[j]) * u;
+            float d = (b.v[j] - a.v[j]) / h;
+            float ma = p == null ? d : tangent((a.v[j] - p.v[j]) / Math.max(1e-5f, hp), d, hp, h);
+            float mb = q == null ? d : tangent(d, (q.v[j] - b.v[j]) / Math.max(1e-5f, hq), h, hq);
+            r[j] = (2 * u3 - 3 * u2 + 1) * a.v[j] + (u3 - 2 * u2 + u) * h * ma + (3 * u2 - 2 * u3) * b.v[j] + (u3 - u2) * h * mb;
         }
         return r;
+    }
+
+    /** slope at a key between two segments with slopes d0, d1 and lengths h0, h1; 0 at extremes */
+    static float tangent(float d0, float d1, float h0, float h1) {
+        if (d0 * d1 <= 0) return 0;
+        float m = (d0 * h1 + d1 * h0) / (h0 + h1), limit = 3 * Math.min(Math.abs(d0), Math.abs(d1));
+        return Math.max(-limit, Math.min(limit, m));
     }
 }
