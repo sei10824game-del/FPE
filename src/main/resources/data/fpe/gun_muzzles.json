@@ -2,7 +2,7 @@
   "version": 1,
   "profiles": {
     "survivor_grace": {
-      "model_crc32": "994e4205",
+      "model_crc32": "677e9c54",
       "shots": {
         "volley": {
           "18": [
@@ -36,7 +36,7 @@
       }
     },
     "survivor_lizzy": {
-      "model_crc32": "a2b19bfd",
+      "model_crc32": "ca47b4af",
       "shots": {
         "volley": {
           "18": [

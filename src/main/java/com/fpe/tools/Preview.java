@@ -8,7 +8,6 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -226,31 +225,31 @@ public final class Preview {
         double a = Math.toRadians(yawDeg), ca = Math.cos(a), sa = Math.sin(a);
         float k = scale * 16f; // model coords are px/16 -> px
         List<float[]> tris = new ArrayList<>();
-        class P { Quad q; float depth; float[] sx = new float[4], sy = new float[4]; }
+        class P { Quad q; float[] sx = new float[4], sy = new float[4], sz = new float[4]; }
         List<P> ps = new ArrayList<>();
         // model y=24 px (1.5) is ground; shift so ground is at groundY
         for (Quad q : col.quads) {
-            P p = new P(); p.q = q; float d = 0;
+            P p = new P(); p.q = q;
             for (int i = 0; i < 4; i++) {
                 float x = q.x[i], z = q.z[i], y = q.y[i];
                 float rx = (float) (x * ca + z * sa), rz = (float) (-x * sa + z * ca);
                 p.sx[i] = FW / 2f + rx * k;
                 p.sy[i] = groundY + (y - 1.5f) * k;
-                d += rz;
+                p.sz[i] = rz;
             }
-            p.depth = d / 4f;
             // backface cull (screen-space winding)
             float area = 0;
             for (int i = 0; i < 4; i++) { int j = (i + 1) % 4; area += p.sx[i] * p.sy[j] - p.sx[j] * p.sy[i]; }
             if (area > 0) continue;
             ps.add(p);
         }
-        ps.sort(Comparator.comparingDouble(p -> -p.depth)); // far first (larger rz = farther? camera looks along -z after rotation)
+        float[] near = new float[FW * FH]; // depth buffer, like the game: smaller = closer
+        java.util.Arrays.fill(near, Float.MAX_VALUE);
         int[] pix = im.getRGB(0, 0, FW, FH, null, 0, FW);
         int[] tex = s.pixels(), glow = s.glowPixels();
         for (P p : ps) {
-            raster(pix, tex, glow, s.texW, s.texH, p.sx[0], p.sy[0], p.q.u[0], p.q.v[0], p.sx[1], p.sy[1], p.q.u[1], p.q.v[1], p.sx[2], p.sy[2], p.q.u[2], p.q.v[2]);
-            raster(pix, tex, glow, s.texW, s.texH, p.sx[0], p.sy[0], p.q.u[0], p.q.v[0], p.sx[2], p.sy[2], p.q.u[2], p.q.v[2], p.sx[3], p.sy[3], p.q.u[3], p.q.v[3]);
+            raster(pix, near, p.sz[0], p.sz[1], p.sz[2], tex, glow, s.texW, s.texH, p.sx[0], p.sy[0], p.q.u[0], p.q.v[0], p.sx[1], p.sy[1], p.q.u[1], p.q.v[1], p.sx[2], p.sy[2], p.q.u[2], p.q.v[2]);
+            raster(pix, near, p.sz[0], p.sz[2], p.sz[3], tex, glow, s.texW, s.texH, p.sx[0], p.sy[0], p.q.u[0], p.q.v[0], p.sx[2], p.sy[2], p.q.u[2], p.q.v[2], p.sx[3], p.sy[3], p.q.u[3], p.q.v[3]);
         }
         im.setRGB(0, 0, FW, FH, pix, 0, FW);
         g = im.createGraphics();
@@ -259,7 +258,7 @@ public final class Preview {
         return im;
     }
 
-    private static void raster(int[] pix, int[] tex, int[] glow, int tw, int th, float x0, float y0, float u0, float v0, float x1, float y1, float u1, float v1, float x2, float y2, float u2, float v2) {
+    private static void raster(int[] pix, float[] near, float z0, float z1, float z2, int[] tex, int[] glow, int tw, int th, float x0, float y0, float u0, float v0, float x1, float y1, float u1, float v1, float x2, float y2, float u2, float v2) {
         int minX = Math.max(0, (int) Math.floor(Math.min(x0, Math.min(x1, x2)))), maxX = Math.min(FW - 1, (int) Math.ceil(Math.max(x0, Math.max(x1, x2))));
         int minY = Math.max(0, (int) Math.floor(Math.min(y0, Math.min(y1, y2)))), maxY = Math.min(FH - 1, (int) Math.ceil(Math.max(y0, Math.max(y1, y2))));
         float den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2);
@@ -276,6 +275,9 @@ public final class Preview {
             if ((c >>> 24) < 128) continue;
             int gl = glow[ty * tw + tx] & 0xFFFFFF;
             if (gl != 0) c = 0xFF000000 | gl;
+            float z = l0 * z0 + l1 * z1 + l2 * z2;
+            if (z >= near[y * FW + x]) continue;
+            near[y * FW + x] = z;
             pix[y * FW + x] = c;
         }
     }
