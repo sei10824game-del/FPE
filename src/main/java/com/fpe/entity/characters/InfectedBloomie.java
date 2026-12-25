@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -66,6 +67,7 @@ public class InfectedBloomie extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.hangingCut());
         // X-slash with both scythes
         out.add(Ability.of("cross", 34, 55).range(0, 6).weight(4).faceUntil(14).tick((e, t, tk) -> {
             if (tk == 14) {

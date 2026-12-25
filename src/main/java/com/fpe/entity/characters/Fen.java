@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -116,6 +117,7 @@ public class Fen extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.hangingCut());
         // scythe - both arms become mantis scythes: X-cross sweep 14, double overhead chop 24
         out.add(Ability.of("scythe", 40, 60).range(0, 5.5).weight(4)
                 .tick((e, t, k) -> {

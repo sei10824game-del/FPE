@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -146,6 +147,7 @@ public class MutantLana extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.inkFade());
         // 1. Maw snap: skull pulled back, jaw gapes, thrust + SNAP t10
         out.add(Ability.of("maw_snap", 24, 30).range(0, 3.0).weight(5).faceUntil(8).tick((e, t, k) -> {
             MutantLana l = (MutantLana) e;

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeUtil;
 
@@ -70,6 +71,7 @@ public class GreenThavel extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.craterDrop());
         // 1. Clipboard slap combo: forehand t8, backhand t16, double overhead whack t25
         out.add(Ability.of("clip_slap", 32, 45).range(0, 3.4).weight(4).tick((e, t, tk) -> {
             if (tk == 6 || tk == 14) e.dashForward(0.25, 0);

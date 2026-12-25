@@ -43,6 +43,7 @@ public class SpecModel<T extends Entity> extends EntityModel<T> {
             c.variant = f.getVariant(); c.stance = f.getStance();
             c.death = f.deathTime > 0 ? Math.min(1f, (f.deathTime + partial) / FpeEntity.DEATH_TICKS) : 0f;
         }
+        if (c.fpe != null) c.limbSwing = motion(c.fpe).gait(c.fpe, c);
         spec.animator.animate(parts, c);
         dying = c.death > 0.2f;
         if (c.fpe != null) motion(c.fpe).apply(c.fpe, c);

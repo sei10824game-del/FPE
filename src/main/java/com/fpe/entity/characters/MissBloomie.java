@@ -7,6 +7,7 @@ import com.fpe.entity.TeacherTactics;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeUtil;
 
@@ -67,6 +68,7 @@ public class MissBloomie extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.afterimageRush());
         out.add(TeacherTactics.passingCut());
         out.add(TerrainCombat.wallSlam());
         out.add(TerrainCombat.wallRebound());

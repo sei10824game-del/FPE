@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -77,6 +78,7 @@ public class InfectedZip extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.craterDrop());
         // maul: lunge + crunching bite that infects
         out.add(Ability.of("maul", 34, 50).range(0, 3.6).weight(4).faceUntil(12).tick((e, t, tk) -> {
             if (tk == 13) e.dashForward(0.5, 0.1);

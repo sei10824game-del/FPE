@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -114,6 +115,7 @@ public class MutantClaire extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.craterDrop());
         // 1. Maw chomp: rears + gapes (0-9), lunging snap t11, shakes the prey
         out.add(Ability.of("maw_chomp", 24, 30).range(0, 3.2).weight(5).faceUntil(9).tick((e, t, k) -> {
             MutantClaire c = (MutantClaire) e;

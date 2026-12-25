@@ -4,7 +4,9 @@ import com.fpe.client.model.ModelSpec;
 import com.fpe.client.model.SpecModel;
 import com.fpe.client.spec.FxSpecs;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -45,11 +47,26 @@ public class FpeRenderer<T extends FpeEntity> extends MobRenderer<T, SpecModel<T
         Matrix4f toWorldAxes = new Matrix4f(ps.last().pose()).invert();
         model.motion(e).beginFrame();
         super.render(e, yaw, pt, ps, buf, light);
-        if (!e.isInvisible()) model.motion(e).trails(e, e.tickCount + pt, pt, toWorldAxes, ps, buf, specs[i].accent());
+        if (e.isInvisible()) return;
+        model.motion(e).trails(e, e.tickCount + pt, pt, toWorldAxes, ps, buf, specs[i].accent());
+        int tint = specs[i].accent();
+        model.motion(e).ghosts(e, e.tickCount + pt, pt, e.isAlive() && e.currentAbilityId().equals(MotionArts.RUSH), (at, power) -> {
+            ps.pushPose();
+            ps.translate(at[0], at[1], at[2]);
+            ps.mulPose(Axis.YP.rotationDegrees(180 - at[3])); // same frame as LivingEntityRenderer
+            ps.scale(-1, -1, 1);
+            ps.translate(0, -1.501f, 0);
+            model.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(specs[i].texture())), 0xF000F0, OverlayTexture.NO_OVERLAY,
+                    (tint >> 16 & 255) / 255f * power, (tint >> 8 & 255) / 255f * power, (tint & 255) / 255f * power, 1f);
+            ps.popPose();
+        });
     }
 
     /** 0 = solid, 1 = gone; the last part of the death clip burns the body away like scorched paper */
-    static float dissolve(FpeEntity e, float pt) { return Mth.clamp((e.deathTime + pt - (FpeEntity.DEATH_TICKS - 17)) / 16f, 0, 1); }
+    static float dissolve(FpeEntity e, float pt) {
+        if (e.deathTime == 0) return e.currentAbilityId().equals(MotionArts.FADE) ? MotionArts.faded(e.animTime + pt) : 0;
+        return Mth.clamp((e.deathTime + pt - (FpeEntity.DEATH_TICKS - 17)) / 16f, 0, 1);
+    }
 
     @Override
     protected RenderType getRenderType(T e, boolean visible, boolean ghost, boolean outline) {
@@ -75,7 +92,7 @@ public class FpeRenderer<T extends FpeEntity> extends MobRenderer<T, SpecModel<T
                 m.renderToBuffer(ps, buf.getBuffer(RenderType.entityDecal(m.spec.texture())), light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
             }
             if (!m.spec.hasGlow()) return;
-            float power = pulse(e, age, pt) * (1 - Mth.clamp((e.deathTime + pt) / 20f, 0, 1));
+            float power = pulse(e, age, pt) * (e.deathTime > 0 ? 1 - Mth.clamp((e.deathTime + pt) / 20f, 0, 1) : 1 - gone);
             if (power > 0.02f) m.renderGlow(ps, buf.getBuffer(RenderType.eyes(m.spec.glowTexture())), power);
         }
 

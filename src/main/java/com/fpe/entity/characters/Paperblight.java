@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
 import com.fpe.entity.PincerCombat;
@@ -182,6 +183,7 @@ public final class Paperblight extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.inkFade());
         out.add(PincerCombat.create());
         out.add(Ability.of(TRANSFORM_SECOND, 60, 0).when(e -> false).faceUntil(0));
         out.add(Ability.of(TRANSFORM_THIRD, 70, 0).when(e -> false).faceUntil(0));

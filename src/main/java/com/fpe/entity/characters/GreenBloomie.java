@@ -6,6 +6,7 @@ import java.util.List;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -142,6 +143,7 @@ public class GreenBloomie extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.afterimageRush());
         // 1. Needle jab: pulls the syringe back (0-6), lunging stab t9, retract
         out.add(Ability.of("needle_jab", 24, 40).range(0, 3.8).weight(4).faceUntil(7).tick((e, t, tk) -> {
             if (tk == 3) FpeUtil.sound(e, SoundEvents.GLASS_HIT, 0.8f, 1.6f);

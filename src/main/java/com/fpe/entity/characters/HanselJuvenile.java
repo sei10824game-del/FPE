@@ -6,6 +6,7 @@ import java.util.Set;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -132,6 +133,7 @@ public class HanselJuvenile extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.afterimageRush());
         // 1. antler_gore: rears up, head drops, lunge t10, antlers gore t12 (launches up)
         out.add(Ability.of("antler_gore", 28, 30).range(0, 3.2).weight(5).faceUntil(9).tick((e, t, k) -> {
             if (k == 6) FpeUtil.sound(e, SoundEvents.GOAT_SCREAMING_PREPARE_RAM, 0.9f, 1.3f);

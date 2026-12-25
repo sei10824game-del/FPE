@@ -7,6 +7,7 @@ import com.fpe.entity.TeacherTactics;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeUtil;
 
@@ -150,6 +151,7 @@ public class MissCircle extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.hangingCut());
         out.add(TeacherTactics.compassStitch());
         out.add(TerrainCombat.wallSlam());
         // 1. 360° compass sweep

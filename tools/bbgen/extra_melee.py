@@ -191,8 +191,8 @@ def bones(doc):
     return out
 
 
-def main():
-    for model, anims in PLAN.items():
+def main(plan=PLAN):
+    for model, anims in plan.items():
         path = os.path.join(BB, model + ".bbmodel")
         doc = json.load(open(path))
         b = bones(doc)

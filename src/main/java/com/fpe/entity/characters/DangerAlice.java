@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -223,6 +224,7 @@ public class DangerAlice extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.inkFade().when(e -> phase(e, 0)));
         out.add(p1("wall_reflect_rush",60,100).range(3,14).closer().faceUntil(0).start((e,t,k)->tactics.begin(this,t,true)).tick((e,t,k)->tactics.rush(this,t,k)));
         out.add(p1("escape_cutoff",60,100).range(0,6).faceUntil(0).start((e,t,k)->tactics.begin(this,t,false)).tick((e,t,k)->tactics.cutoff(this,t,k)));
         // forced by tick(); logic lives in revealTick so it survives a lost target

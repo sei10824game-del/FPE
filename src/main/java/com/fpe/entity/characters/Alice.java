@@ -11,6 +11,7 @@ import org.joml.Vector3f;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -286,6 +287,7 @@ public class Alice extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.inkFade().when(e -> phase(e, 0)));
         normalTactics.register(out);
         // ======================= PHASE 1 =======================
         // two black wing-spikes lance out at the target one after another

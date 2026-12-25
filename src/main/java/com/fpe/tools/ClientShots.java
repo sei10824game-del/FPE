@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.fpe.FpeMod;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -31,7 +32,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /**
  * Dev only: drives a real client and saves screenshots to run/screenshots/fpe.
  * ./gradlew runClient -Pshots="miss_circle:sweep,alice:#death,fen:#idle"   (headless: xvfb-run -a ./gradlew ...)
- * Each entry spawns the character on a flat world and shoots every other tick of the ability; #idle, #walk and #death are built in.
+ * Each entry spawns the character on a flat world and shoots every other tick of the ability; #idle, #walk, #fight and #death are built in.
  */
 public final class ClientShots {
     private static final List<String[]> SCENES = new ArrayList<>();
@@ -95,22 +96,25 @@ public final class ClientShots {
         l.getAllEntities().forEach(old::add);
         for (Entity x : old) if (!(x instanceof net.minecraft.world.entity.player.Player)) x.discard();
         FpeEntity f = (FpeEntity) BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(FpeMod.MODID, who)).create(l);
-        boolean walk = what.equals("#walk");
+        boolean walk = what.equals("#walk"), fight = what.equals("#fight");
         f.moveTo(walk ? -2 : 0, -60, walk ? 2.4 : 0, 0, 0);
-        f.setNoAi(!walk);
+        f.setNoAi(!walk && !fight);
         l.addFreshEntity(f);
         id = f.getId();
-        length = what.equals("#death") ? FpeEntity.DEATH_TICKS : 30;
+        length = what.equals("#death") ? FpeEntity.DEATH_TICKS : fight ? 120 : 30;
         for (var a : f.abilities()) if (a.id.equals(what)) length = a.duration;
         Mob dummy = EntityType.IRON_GOLEM.create(l);
-        dummy.moveTo(walk ? 7 : 0, -60, walk ? -8.4 : 2.6, 180, 0);
+        dummy.moveTo(walk ? 7 : 0, -60, walk ? -8.4 : moves(what) ? 4.5 : 2.6, 180, 0);
         dummy.setNoAi(true);
         dummy.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
-        if (walk || !what.startsWith("#")) { l.addFreshEntity(dummy); f.setTarget(dummy); }
+        if (walk || fight || !what.startsWith("#")) { l.addFreshEntity(dummy); f.setTarget(dummy); }
     }
+
+    private static boolean moves(String what) { return what.equals(MotionArts.RUSH) || what.equals(MotionArts.DROP); }
 
     private static void act(MinecraftServer s, String what) {
         if (!(s.overworld().getEntity(id) instanceof FpeEntity f)) return;
+        if (moves(what)) f.setNoAi(false); // a body without AI cannot dash or leap
         if (what.equals("#death")) f.kill();
         else if (what.equals("#hurt")) f.hurt(f.damageSources().generic(), 1);
         else if (!what.startsWith("#") && !f.forceAbility(what)) System.out.println("SHOTS cannot start " + what);

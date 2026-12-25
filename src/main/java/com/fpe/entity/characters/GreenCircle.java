@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeUtil;
 
@@ -127,6 +128,7 @@ public class GreenCircle extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.craterDrop());
         // 1. Canister bash: sideways club swing t9, two-handed overhead slam t18 (stagger)
         out.add(Ability.of("canister_bash", 34, 45).range(0, 3.6).weight(4).faceUntil(16).tick((e, t, tk) -> {
             if (tk == 7 || tk == 16) e.dashForward(0.25, 0);

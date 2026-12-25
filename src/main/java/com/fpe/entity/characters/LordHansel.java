@@ -6,6 +6,7 @@ import org.joml.Vector3f;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -273,6 +274,9 @@ public class LordHansel extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.hangingCut().when(e -> form(e, 0)));
+        Ability drop = MotionArts.craterDrop();
+        out.add(drop.when(drop.cond.and(e -> form(e, 1))));
         // ======================= MATURED (variant 0) =======================
         // left claw rakes down, then a rising backhand
         out.add(f0("claw_rake", 30, 34).range(0, 3.6).weight(4).faceUntil(9).tick((e, t, tk) -> {

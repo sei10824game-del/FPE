@@ -37,7 +37,7 @@ import net.minecraftforge.network.NetworkHooks;
  *  ARC        visual-only crescent slash (radius = outer radius, param = sweep degrees, color = ARGB, entity xRot = tilt).
  */
 public class FpeFx extends Entity {
-    public enum Kind { SPIKE, TENTACLE, RING_TRAP, RING_SHOCK, ARC, BEAM }
+    public enum Kind { SPIKE, TENTACLE, RING_TRAP, RING_SHOCK, ARC, BEAM, RIFT }
 
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(FpeFx.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WARM = SynchedEntityData.defineId(FpeFx.class, EntityDataSerializers.INT);
@@ -121,6 +121,13 @@ public class FpeFx extends Entity {
                 }
                 if (t % 2 == 0) FpeUtil.arc(this, ParticleTypes.CLOUD, position().add(0, 0.1, 0), 0, 180, cur, (int) Math.min(40, 8 + cur * 6));
             }
+            case RIFT -> {
+                if (t == warm) {
+                    s.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1f, 0.7f);
+                    s.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 14, radius() * 0.3, 0.4, radius() * 0.3, 0.3);
+                    for (LivingEntity v : FpeUtil.enemiesInRadius(this, position(), radius(), 2, 2)) strike(v, owner, 0.6, 0.3);
+                }
+            }
             case ARC, BEAM -> { }
         }
     }
@@ -160,7 +167,7 @@ public class FpeFx extends Entity {
                 return new AABB(position(), end).inflate(Math.max(0.025, radius()) * 1.5 + 0.05);
             }
             case RING_TRAP, RING_SHOCK -> { horizontal = Math.max(0.5, radius()); below = 0.1; above = 2.6; }
-            case ARC -> { horizontal = Math.max(0.5, radius() * 1.1); below = horizontal; above = horizontal; }
+            case ARC, RIFT -> { horizontal = Math.max(0.5, radius() * 1.1); below = horizontal; above = horizontal; }
             case SPIKE -> {
                 horizontal = Math.max(1.2, 0.45 * (1 + (scale - 1) * 0.4));
                 below = 0.45 * scale; above = 2.5 * scale;

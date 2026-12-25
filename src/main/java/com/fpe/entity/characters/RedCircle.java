@@ -5,6 +5,7 @@ import java.util.List;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -67,6 +68,7 @@ public class RedCircle extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.afterimageRush());
         // 1. sustained flamethrower spray, sweeping left/right (anim sweep peaks 14/22/30/38/46)
         out.add(Ability.of("flame_stream", 58, 70).range(1.5, 9).weight(5).faceUntil(46).tick((e, t, tk) -> {
             if (tk >= 14 && tk <= 46) {

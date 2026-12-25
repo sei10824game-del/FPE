@@ -50,6 +50,7 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
             case RING_SHOCK -> shock(e, ps, buf, age);
             case ARC -> arc(e, ps, buf, age, pt);
             case BEAM -> beam(e, ps, buf, age);
+            case RIFT -> rift(e, ps, buf, age);
         }
     }
 
@@ -193,6 +194,39 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
             }
         }
         ps.popPose();
+    }
+
+    /** a cut left hanging in the air: a thin shivering line that tightens, then bursts open */
+    private void rift(FpeFx e, PoseStack ps, MultiBufferSource buf, float age) {
+        float warm = e.warmup(), open = Mth.clamp((age - warm) / Math.max(1, e.life() - warm), 0, 1), near = Mth.clamp(age / warm, 0, 1);
+        boolean burst = age >= warm;
+        float half = e.radius() * (burst ? 0.85f + 0.25f * Anim.easeOut(open) : 0.8f);
+        float thick = burst ? 0.26f * (1 - open) : 0.035f + 0.04f * near * near + 0.012f * Mth.sin(age * 2.3f);
+        float power = burst ? 0.5f * (1 - Anim.easeIn(open)) : 0.3f + 0.35f * near * near;
+        int lit = light(e.color());
+        ps.pushPose();
+        ps.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
+        ps.mulPose(Axis.ZP.rotationDegrees(-e.param()));
+        VertexConsumer c = add(buf);
+        int n = 14;
+        for (int plane = 0; plane < 2; plane++) { // two crossed sheets, so it reads from every side
+            for (int i = 0; i < n; i++) {
+                float u = i / (float) n * 2 - 1, v = (i + 1) / (float) n * 2 - 1, wu = thick * (1 - u * u), wv = thick * (1 - v * v);
+                for (int s = -1; s <= 1; s += 2) {
+                    glowQuad(ps, c, sheet(plane, u * half, 0, u), sheet(plane, u * half, s * wu * 2.2f, u), sheet(plane, v * half, s * wv * 2.2f, v), sheet(plane, v * half, 0, v),
+                            alpha(lit, power), alpha(lit, 0), alpha(lit, 0), alpha(lit, power));
+                    glowQuad(ps, c, sheet(plane, u * half, 0, u), sheet(plane, u * half, s * wu, u), sheet(plane, v * half, s * wv, v), sheet(plane, v * half, 0, v),
+                            alpha(0xFFFFFFFF, power), alpha(0xFFFFFFFF, 0), alpha(0xFFFFFFFF, 0), alpha(0xFFFFFFFF, power));
+                }
+            }
+        }
+        ps.popPose();
+    }
+
+    /** the line bows away from whoever cut it */
+    private static float[] sheet(int plane, float along, float off, float u) {
+        float bow = 0.55f * (1 - u * u);
+        return plane == 0 ? new float[] {along, off, bow} : new float[] {along, 0, bow + off};
     }
 
     private static float width(float u) { return u < 0.8f ? (float) Math.pow(u / 0.8f, 0.7) : 1 - (u - 0.8f) * 2.5f; }

@@ -32,6 +32,9 @@ public final class Motion {
         final BoneMesh mesh;
         final float[] soft, share; final Vector3f[] arm, out;
         int chest = -1, head = -1, tracked;
+        /** root, then thigh / shin / foot of each side; without knees (-1) the stance is skipped */
+        final int[] legs = {-1, -1, -1, -1, -1, -1, -1};
+        float upper, lower;
         Rig(BoneMesh mesh) {
             this.mesh = mesh;
             int n = mesh.bones.size();
@@ -47,6 +50,17 @@ public final class Motion {
                     out[i] = new Vector3f(b.centre.x, 0, b.centre.z);
                     if (out[i].length() < 0.5f) out[i].set(0); else out[i].normalize();
                 }
+            }
+            for (int i = 0; i < n; i++) switch (mesh.bones.get(i).name) {
+                case "root" -> legs[0] = i;
+                case "leg_r", "thigh_r" -> legs[1] = i; case "shin_r" -> legs[2] = i; case "foot_r" -> legs[3] = i;
+                case "leg_l", "thigh_l" -> legs[4] = i; case "shin_l" -> legs[5] = i; case "foot_l" -> legs[6] = i;
+                default -> { }
+            }
+            if (legs[0] >= 0 && legs[1] >= 0 && legs[2] >= 0 && legs[4] >= 0 && legs[5] >= 0) {
+                float hip = mesh.bones.get(legs[1]).pivot.y, knee = mesh.bones.get(legs[2]).pivot.y;
+                if (knee - hip > 1 && 24 - knee > 1) { upper = knee - hip; lower = 24 - knee; }
+                for (int f = 3; f <= 6; f += 3) if (legs[f] >= 0 && !mesh.bones.get(legs[f - 1]).kids.contains(mesh.bones.get(legs[f]))) legs[f] = -1;
             }
             for (BoneMesh.Bone b : mesh.bones) shareSwing(b, 0);
             if (chest < 0) chest = body;
@@ -73,6 +87,15 @@ public final class Motion {
     private final float[] snap, last, off, vel;
     private String clip;
     private float blendFrom, blendLen, time = Float.NaN, pitch, bank;
+    // footwork
+    private float phase, lastLimb = Float.NaN, hip, ready, tuck, squat, squatVel, fall;
+    // afterimages: position, yaw, time and pose of the last few dash frames
+    private static final int GHOSTS = 6;
+    private static final float GHOST_LIFE = 9f;
+    private final double[][] ghostAt = new double[GHOSTS][3];
+    private final float[] ghostYaw = new float[GHOSTS], ghostTime = new float[GHOSTS];
+    private final float[][] ghostPose = new float[GHOSTS][];
+    private int ghost;
     // trails: ring buffer of world positions
     private final double[][] pts;
     private final float[][] when, power;
@@ -87,6 +110,84 @@ public final class Motion {
         pts = new double[rig.tracked][SAMPLES * 6]; when = new float[rig.tracked][SAMPLES]; power = new float[rig.tracked][SAMPLES];
         prev = new float[rig.tracked * 3];
         for (float[] w : when) java.util.Arrays.fill(w, -1e6f);
+        java.util.Arrays.fill(ghostTime, -1e6f);
+    }
+
+    /** walk phase that runs backwards while backing off; also finds which way the legs have to point */
+    float gait(FpeEntity e, AnimCtx c) {
+        float step = c.limbSwing - lastLimb, dt = Mth.clamp(c.age - time, 0, 2);
+        lastLimb = c.limbSwing;
+        if (!(Math.abs(step) < 4)) { phase = c.limbSwing; step = 0; hip = 0; }
+        float yaw = Mth.rotLerp(c.partial, e.yBodyRotO, e.yBodyRot) * RAD, sin = Mth.sin(yaw), cos = Mth.cos(yaw);
+        float vx = (float) (e.getX() - e.xo), vz = (float) (e.getZ() - e.zo), aim = 0;
+        if (vx * vx + vz * vz > 4e-4f) {
+            aim = (float) Mth.atan2(vx * cos + vz * sin, -vx * sin + vz * cos); // 0 = ahead, + = to its left
+            if (Math.abs(aim) > 1.9f) { aim -= Math.copySign(Mth.PI, aim); step = -step; }
+        }
+        hip += (Mth.clamp(aim, -1.2f, 1.2f) * 0.75f - hip) * (1 - (float) Math.exp(-0.35f * (Float.isNaN(dt) ? 0 : dt)));
+        phase += step;
+        return phase;
+    }
+
+    /** fighting stance, sidestepping legs, knees that give on landing and tuck in the air */
+    private void stance(FpeEntity e, AnimCtx c, float dt, boolean fresh, float life) {
+        if (rig.upper <= 0) return;
+        if (fresh) { ready = tuck = squat = squatVel = fall = 0; }
+        boolean free = c.ability.isEmpty() && c.stance == 0, air = !e.onGround();
+        float ease = 1 - (float) Math.exp(-0.22f * dt), still = 1 - c.walk();
+        ready += ((free && e.isAggressive() ? 1 : 0) - ready) * ease;
+        tuck += ((free && air && e.getY() - e.yo != 0 ? 1 : 0) - tuck) * ease * 1.6f;
+        if (air) fall = Math.min(fall, (float) (e.getY() - e.yo));
+        else { if (fall < -0.2f) squatVel += Math.min(0.2f, -fall * 0.3f); fall = 0; }
+        int steps = Math.max(1, (int) Math.ceil(dt / 0.25f));
+        for (int s = 0; s < steps; s++) { float h = dt / steps; squatVel += (-0.25f * squat - 0.5f * squatVel) * h; squat = Math.max(0, squat + squatVel * h); }
+        List<BoneMesh.Bone> bones = rig.mesh.bones;
+        float beat = Mth.sin(c.age * 0.3f + e.getId()), on = ready * life * (1 - tuck);
+        // knees: with both feet kept where they are, the thighs lean by a and the shins make up for it by b
+        float share = (0.05f + 0.012f * beat * still) * on + squat * life * (c.stance != 0 ? 0 : free ? 1 : 0.5f);
+        float a = (float) Math.acos(1 - Mth.clamp(share, 0, 0.3f)), b = (float) Math.asin(Mth.clamp(rig.upper * Mth.sin(a) / rig.lower, 0, 0.95f));
+        bones.get(rig.legs[0]).part.y += rig.upper * (1 - Mth.cos(a)) + rig.lower * (1 - Mth.cos(b));
+        float side = hip * life * (free ? 1 : 0);
+        for (int l = 1; l <= 4; l += 3) {
+            float lift = tuck * life * (l == 1 ? 0.75f : 0.3f);
+            ModelPart thigh = bones.get(rig.legs[l]).part, shin = bones.get(rig.legs[l + 1]).part;
+            thigh.xRot -= a + lift; thigh.yRot -= side;
+            shin.xRot += a + b + lift * 1.5f;
+            if (rig.legs[l + 2] >= 0) bones.get(rig.legs[l + 2]).part.xRot -= b;
+        }
+        if (rig.chest >= 0) {
+            ModelPart p = bones.get(rig.chest).part;
+            p.xRot += 0.08f * on + 0.5f * squat * life; p.yRot += (0.13f + 0.04f * Mth.sin(c.age * 0.11f) * still) * on - side * 0.2f;
+        }
+        if (rig.head >= 0) {
+            ModelPart p = bones.get(rig.head).part;
+            p.xRot -= 0.08f * on + 0.3f * squat * life; p.yRot -= 0.13f * on - side * 0.2f;
+        }
+    }
+
+    // ---------------------------------------------------------------- afterimages
+    /** @param dashing leave a new image every other tick; they are plain copies of the pose that just got drawn */
+    public void ghosts(FpeEntity e, float age, float pt, boolean dashing, java.util.function.BiConsumer<float[], Float> draw) {
+        double x = Mth.lerp(pt, e.xo, e.getX()), y = Mth.lerp(pt, e.yo, e.getY()), z = Mth.lerp(pt, e.zo, e.getZ());
+        List<BoneMesh.Bone> bones = rig.mesh.bones;
+        for (int g = 0; g < GHOSTS; g++) {
+            float old = age - ghostTime[g];
+            if (old < 0 || old >= GHOST_LIFE) continue;
+            float[] s = ghostPose[g];
+            for (int i = 0, o = 0; i < bones.size(); i++, o += 9) {
+                ModelPart p = bones.get(i).part;
+                p.xRot = s[o]; p.yRot = s[o + 1]; p.zRot = s[o + 2]; p.x = s[o + 3]; p.y = s[o + 4]; p.z = s[o + 5]; p.xScale = s[o + 6]; p.yScale = s[o + 7]; p.zScale = s[o + 8];
+            }
+            float k = 1 - old / GHOST_LIFE;
+            draw.accept(new float[] {(float) (ghostAt[g][0] - x), (float) (ghostAt[g][1] - y), (float) (ghostAt[g][2] - z), ghostYaw[g]}, 0.28f * k * k);
+        }
+        int newest = Math.floorMod(ghost - 1, GHOSTS);
+        double dx = x - ghostAt[newest][0], dz = z - ghostAt[newest][2];
+        if (!dashing || age - ghostTime[newest] < 1.5f && age >= ghostTime[newest] || dx * dx + dz * dz < 0.25) return;
+        ghostAt[ghost] = new double[] {x, y, z}; ghostYaw[ghost] = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot); ghostTime[ghost] = age;
+        if (ghostPose[ghost] == null) ghostPose[ghost] = new float[last.length];
+        System.arraycopy(last, 0, ghostPose[ghost], 0, last.length);
+        ghost = (ghost + 1) % GHOSTS;
     }
 
     /** call after the animator posed the bones */
@@ -166,6 +267,7 @@ public final class Motion {
             p.xRot += w.x; p.yRot += w.y; p.zRot += w.z;
         }
 
+        stance(e, c, dt, fresh, life);
         float ease = 1 - (float) Math.exp(-0.3f * dt), weight = life * (c.stance == 1 ? 0 : c.ability.isEmpty() ? 1 : 0.3f);
         pitch += (Mth.clamp(fwd * 0.7f, -0.1f, 0.16f) - pitch) * ease;
         bank += (Mth.clamp(-omega * (0.25f + fwd * 2.5f), -0.14f, 0.14f) - bank) * ease;

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -132,6 +133,7 @@ public class MutantBubble extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.craterDrop());
         // 1. Foam slap: right sleeve cocks back, slaps t8; left sleeve slaps t15 (soapy sleeves slow)
         out.add(Ability.of("foam_slap", 26, 30).range(0, 2.8).weight(5).tick((e, t, k) -> {
             MutantBubble b = (MutantBubble) e;

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -113,6 +114,7 @@ public class MutantAbbie extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.afterimageRush());
         // 1. Claw swipe: right claw unfolds out of the hug, cocks back, swipes across t9
         out.add(Ability.of("claw_swipe", 24, 30).range(0, 3.0).weight(5).faceUntil(7).tick((e, t, k) -> {
             MutantAbbie a = (MutantAbbie) e;

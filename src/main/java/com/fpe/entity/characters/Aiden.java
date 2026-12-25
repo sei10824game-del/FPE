@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -86,6 +87,7 @@ public class Aiden extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.craterDrop());
         // 1 axe chop – slow, huge wind-up
         out.add(Ability.of("axechop", 36, 50).range(0, 3.6).weight(4).faceUntil(14)
                 .tick((e, t, k) -> {

@@ -6,6 +6,7 @@ import org.joml.Vector3f;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -238,6 +239,7 @@ public class GreenAlice extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.inkFade().when(e -> phase(e, 0)));
         GreenAliceTactics.register(out, this);
         // ======================= PHASE 1 =======================
         // two pairs of spider legs burst from her back and lance forward, right pair then left pair

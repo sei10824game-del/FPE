@@ -28,6 +28,8 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -93,7 +95,7 @@ public abstract class FpeEntity extends Monster {
     @Nullable private Ability current;
     @Nullable private LivingEntity abilityTarget;
     private int abilitySequence;
-    private int rest = 30;
+    private int rest = 30, evadeRest;
     @Nullable private ServerBossEvent bossEvent;
 
     protected FpeEntity(EntityType<? extends FpeEntity> type, Level level) {
@@ -231,6 +233,8 @@ public abstract class FpeEntity extends Monster {
         // attack, never transfer an active grab to someone who was not hit.
         LivingEntity target = combatTarget();
         boolean valid = validAbilityTarget(target);
+        setAggressive(valid); // synced: the client takes a fighting stance
+        if (evadeRest > 0) evadeRest--;
         if (current != null) {
             Ability a = current;
             boolean animationOnly = animationOnly(a);
@@ -309,22 +313,68 @@ public abstract class FpeEntity extends Monster {
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, t -> !(t instanceof FpeEntity f) || hostile(faction(), f.faction())));
     }
 
-    /** chases the target until preferredDistance(), never attacks itself (abilities do) */
+    /** chases the target, then circles it: steps out while recovering, steps in to strike. Never attacks itself (abilities do) */
     static final class ApproachGoal extends Goal {
         private final FpeEntity e;
-        private int repath;
+        private int repath, beat, held, side = 1;
+        private float pace;
+        private boolean spar;
         ApproachGoal(FpeEntity e) { this.e = e; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() { return e.validAbilityTarget(e.combatTarget()) && !e.isRooted(); }
         @Override public boolean canContinueToUse() { return canUse(); }
+        /** the strafe input outlives the goal and would slide the body through the next attack */
+        @Override public void stop() { spar = false; e.setXxa(0); e.setZza(0); }
         @Override public void tick() {
             LivingEntity t = e.combatTarget();
             if (!e.validAbilityTarget(t)) return;
             e.getLookControl().setLookAt(t, 30f, 30f);
+            double d = e.distanceTo(t);
+            boolean near = !e.isBusy() && d < e.preferredDistance() + (spar ? 2.2 : 0.8) && Math.abs(e.getY() - t.getY()) < 1.5 && e.hasLineOfSight(t);
+            if (spar && !near) stop();
+            spar = near;
+            if (spar) { circle(t, d); return; }
             if (--repath <= 0) {
                 repath = 4 + e.random.nextInt(4);
-                if (e.distanceTo(t) > e.preferredDistance()) e.getNavigation().moveTo(t, e.meleeFocus() && e.distanceTo(t) > e.engageRange() ? 1.3 : 1.0);
+                if (d > e.preferredDistance()) e.getNavigation().moveTo(t, e.meleeFocus() && d > e.engageRange() ? 1.3 : 1.0);
                 else e.getNavigation().stop();
             }
+        }
+        private void circle(LivingEntity t, double d) {
+            e.getNavigation().stop();
+            held++;
+            boolean wall = e.horizontalCollision && held > 8;
+            if (--beat <= 0 || wall) {
+                beat = 25 + e.random.nextInt(40); held = 0;
+                pace = e.random.nextInt(4) == 0 ? 0 : 0.45f + e.random.nextFloat() * 0.4f; // now and then it just stands its ground
+                side = wall ? -side : flank(t);
+            }
+            double want = e.preferredDistance() + (e.rest > 4 ? 1.0 : -0.2);
+            e.lookAt(t, 30f, 30f);
+            e.getMoveControl().strafe((float) Mth.clamp((d - want) * 0.8, -0.6, 0.9), pace * side);
+        }
+        /** away from a comrade on the same target, so a group surrounds it; +1 = to its own left */
+        private int flank(LivingEntity t) {
+            for (FpeEntity o : e.level().getEntitiesOfClass(FpeEntity.class, t.getBoundingBox().inflate(6), o -> o != e && o.getTarget() == t))
+                return (o.getX() - t.getX()) * (e.getZ() - t.getZ()) - (o.getZ() - t.getZ()) * (e.getX() - t.getX()) > 0 ? 1 : -1;
+            return e.random.nextBoolean() ? 1 : -1;
+        }
+    }
+
+    /** hops back and to one side after a hit, if there is floor to land on */
+    private void evade(LivingEntity foe) {
+        if (evadeRest > 0 || isNoAi() || isBusy() || !onGround() || isInWater() || isPassenger() || getBbWidth() > 1.2f || random.nextFloat() > (isEnraged() ? 0.5f : 0.3f)) return;
+        Vec3 away = new Vec3(getX() - foe.getX(), 0, getZ() - foe.getZ());
+        if (away.lengthSqr() < 1.0E-4) return;
+        away = away.normalize();
+        int first = random.nextBoolean() ? 1 : -1;
+        for (int s : new int[] {first, -first}) {
+            Vec3 dir = away.add(-away.z * s, 0, away.x * s).normalize();
+            AABB to = getBoundingBox().move(dir.scale(2.2));
+            if (!level().noCollision(this, getBoundingBox().expandTowards(dir.scale(2.2))) || level().noCollision(this, to.move(0, -1.1, 0))) continue;
+            setDeltaMovement(dir.x * 0.42, 0.3, dir.z * 0.42);
+            hasImpulse = true;
+            evadeRest = 70;
+            return;
         }
     }
 
@@ -383,7 +433,9 @@ public abstract class FpeEntity extends Monster {
     @Override
     public boolean hurt(DamageSource s, float amount) {
         if (s.getEntity() instanceof FpeEntity f && !hostile(faction(), f.faction())) return false;
-        return super.hurt(s, amount);
+        boolean hurt = super.hurt(s, amount);
+        if (hurt && !level().isClientSide && isAlive() && s.getEntity() instanceof LivingEntity foe) evade(foe);
+        return hurt;
     }
 
     @Override public boolean canAttack(LivingEntity t) { return (!(t instanceof Player p) || !protectsPlayer(p)) && (!(t instanceof FpeEntity f) || hostile(faction(), f.faction())) && super.canAttack(t); }

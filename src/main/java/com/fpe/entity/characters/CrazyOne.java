@@ -5,6 +5,7 @@ import java.util.List;
 import com.fpe.entity.Ability;
 import com.fpe.entity.WildTactics;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -46,6 +47,7 @@ public class CrazyOne extends FpeEntity {
     }
 
     @Override protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.inkFade());
         out.add(WildTactics.feintReversal());
         out.add(Ability.of("frantic_flurry", 40, 75).range(0, 3).weight(3).faceUntil(8).tick((e,t,k)->{
             if(k==10 || k==18 || k==26) slash(e,2.7,65,0.65f,0.25,k>10);

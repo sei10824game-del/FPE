@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile.Kind;
 import com.fpe.entity.FpeUtil;
@@ -65,6 +66,7 @@ public class DangerThavel extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.craterDrop());
         // 1. pull the pin with her teeth, big overhand lob
         out.add(Ability.of("grenade_lob", 30, 45).range(3.5, 16).weight(4).tick((e, t, tk) -> {
             if (tk == 6) FpeUtil.sound(e, SoundEvents.TRIPWIRE_CLICK_OFF, 1f, 1.6f);

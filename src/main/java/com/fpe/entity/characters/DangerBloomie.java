@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile.Kind;
 import com.fpe.entity.FpeUtil;
@@ -78,6 +79,7 @@ public class DangerBloomie extends FpeEntity {
 
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.afterimageRush());
         // 1. shouldered double three-round burst
         out.add(Ability.of("burst", 30, 28).range(3, 22).weight(5).tick((e, t, tk) -> {
             if (tk == 6) FpeUtil.sound(e, SoundEvents.ARMOR_EQUIP_CHAIN, 0.8f, 0.7f);

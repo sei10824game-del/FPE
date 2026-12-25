@@ -6,6 +6,7 @@ import com.fpe.entity.TerrainCombat;
 import com.fpe.entity.TeacherTactics;
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeUtil;
 
@@ -81,6 +82,7 @@ public class MissThavel extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.hangingCut());
         out.add(TeacherTactics.ceilingAmbush());
         out.add(TerrainCombat.wallSlam());
         // 1. Rake: three-hit claw combo (t9 forehand, t18 backhand, t30 overhead rake)

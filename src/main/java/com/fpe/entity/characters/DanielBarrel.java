@@ -6,6 +6,7 @@ import org.joml.Vector3f;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -209,6 +210,8 @@ public class DanielBarrel extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        Ability drop = MotionArts.craterDrop();
+        out.add(drop.when(drop.cond.and(e -> phase(e, 0))));
         // ======================= FORM 1: MATURED =======================
         // 1. levels the rifle arm and fires a three-round burst
         out.add(p1("rifle_burst", 34, 45).range(3, 18).weight(3).faceUntil(20).tick((e, t, tk) -> {

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fpe.entity.Ability;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
 import com.fpe.entity.FpeProjectile;
 import com.fpe.entity.FpeUtil;
@@ -123,6 +124,7 @@ public class Riley extends FpeEntity {
     // ------------------------------------------------------------------ abilities
     @Override
     protected void registerAbilities(List<Ability> out) {
+        out.add(MotionArts.afterimageRush());
         // 1. Slash combo: forehand slash t7, backhand t13, thrusting stab t21
         out.add(Ability.of("slash_combo", 32, 30).range(0, 3.2).weight(5).tick((e, t, k) -> {
             Riley c = (Riley) e;
