@@ -10,6 +10,12 @@ Fundamental Paper Education と各 AU のキャラクターを追加する Minec
 
 [Releases](https://github.com/sei10824game-del/FPE/releases/tag/latest) の `fpe-1.0.0.jar` を、上記 Forge 環境の `mods` フォルダーに入れてください。更新時は古い FPE の JAR を置き換えます。
 
+## Paperblight とキャラクターの動き
+
+Paperblight の3形態、ホスト5人、クレアの立体感と待機・歩行を調整しました。両足のある45モデルでは、歩行中の靴底が地面から浮いたり沈んだりしにくくなりました。
+
+[ゲーム内の9モデル](docs/preview/paperblight-in-game.png)　[更新前後の比較](docs/preview/paperblight-comparison.png)　[変更点と検証方法](docs/PAPERBLIGHT_MOTION.md)
+
 ## 開発・検証
 
 Windows PowerShell:

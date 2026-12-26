@@ -47,7 +47,10 @@ public class FpeRenderer<T extends FpeEntity> extends MobRenderer<T, SpecModel<T
         Matrix4f toWorldAxes = new Matrix4f(ps.last().pose()).invert();
         model.motion(e).beginFrame();
         super.render(e, yaw, pt, ps, buf, light);
-        if (e.isInvisible()) return;
+        if (e.isInvisible() || dissolve(e, pt) >= 1) {
+            model.motion(e).breakTrails();
+            return;
+        }
         model.motion(e).trails(e, e.tickCount + pt, pt, toWorldAxes, ps, buf, specs[i].accent());
         int tint = specs[i].accent();
         model.motion(e).ghosts(e, e.tickCount + pt, pt, e.isAlive() && e.currentAbilityId().equals(MotionArts.RUSH), (at, power) -> {

@@ -11,8 +11,7 @@ def rot(v, r):
 def about(p, o, r):
     v = rot(tuple(p[i] - o[i] for i in range(3)), r)
     return tuple(v[i] + o[i] for i in range(3))
-def main(name, margin=0.6):
-    d = json.load(open(f'src/main/resources/assets/fpe/bbmodels/{name}.bbmodel'))
+def components(d, margin=0.6):
     els = {e['uuid']: e for e in d['elements']}
     boxes = []
     def walk(n, chain):
@@ -34,7 +33,13 @@ def main(name, margin=0.6):
             if all(a[1][k] - margin <= b[2][k] and b[1][k] - margin <= a[2][k] for k in range(3)): par[find(i)] = find(j)
     comps = {}
     for i in range(N): comps.setdefault(find(i), []).append(boxes[i][0])
-    comps = sorted(comps.values(), key=len, reverse=True)
+    return sorted(comps.values(), key=len, reverse=True)
+
+def main(name, margin=0.6):
+    with open(f'src/main/resources/assets/fpe/bbmodels/{name}.bbmodel', encoding='utf8') as src:
+        d = json.load(src)
+    N = len(d['elements'])
+    comps = components(d, margin)
     print(f'{name}: {N} cubes, {len(comps)} connected groups; main body = {len(comps[0])} cubes')
     for c in comps[1:]: print('  DETACHED:', len(c), c[:8])
 if __name__ == '__main__': main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.6)

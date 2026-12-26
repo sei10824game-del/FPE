@@ -30,13 +30,17 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
- * Dev only: drives a real client and saves screenshots to run/screenshots/fpe.
+ * Dev only: drives a real client and saves screenshots to run/shots/screenshots/fpe.
  * ./gradlew runClient -Pshots="miss_circle:sweep,alice:#death,fen:#idle"   (headless: xvfb-run -a ./gradlew ...)
  * Each entry spawns the character on a flat world and shoots every other tick of the ability; #idle, #walk, #fight and #death are built in.
  * "fen+alice+riley:#line" stands them next to a husk (1.95 blocks) before a wall with one stripe per block, to compare heights.
+ * "#turn" holds the front, three-quarter, side and back views for a material/pose inspection.
+ * "#orbit" moves from the front to a three-quarter view. Use -PshotStep=1 for a frame every tick.
  */
 public final class ClientShots {
     private static final List<String[]> SCENES = new ArrayList<>();
+    private static final int FRAME_STEP = Math.max(1, Integer.getInteger("fpe.shotStep", 2));
+    private static final int[] VIEWS = {0, 40, 90, 180};
     static { for (String s : System.getProperty("fpe.shots", "").split(",")) if (s.contains(":")) SCENES.add(s.split(":")); }
 
     private static int scene, clock = -1, shot, frames, warm;
@@ -56,10 +60,28 @@ public final class ClientShots {
         if (scene >= SCENES.size()) { mc.stop(); return; }
         String what = SCENES.get(scene)[1];
         clock++;
-        if (clock == 0) { mc.getSingleplayerServer().execute(() -> stage(mc.getSingleplayerServer(), SCENES.get(scene)[0], what)); started = System.nanoTime(); frames = 0; }
+        String who = SCENES.get(scene)[0];
+        if (clock == 0) { mc.getSingleplayerServer().execute(() -> stage(mc.getSingleplayerServer(), who, what)); started = System.nanoTime(); frames = 0; }
         int from = what.equals("#walk") ? 4 : 40;
+        int elapsed = clock - from;
+        boolean orbit = what.equals("#orbit");
+        if (elapsed >= 0 && elapsed < 64 && (orbit || what.equals("#turn") && elapsed % 16 == 0)) {
+            double angle = Math.toRadians(orbit ? 19 - 32 * Math.cos(Math.PI * elapsed / 63) : VIEWS[elapsed / 16]);
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                Entity model = server.overworld().getEntity(id);
+                if (model == null) return;
+                double h = model.getBbHeight();
+                double distance = h * (who.equals("paperblight@2") ? 2.84 : 2.24);
+                // Use exact decimal coordinates. "facing 0 y 0" targets the centre of block (0,0).
+                double y = model.getY() + h * .57 - 1.62;
+                run(server, String.format(java.util.Locale.ROOT, "tp @a %.4f %.4f %.4f %.4f 0",
+                        model.getX() + distance * Math.sin(angle), y, model.getZ() + distance * Math.cos(angle),
+                        180 - Math.toDegrees(angle)));
+            });
+        }
         if (clock == from) { mc.getSingleplayerServer().execute(() -> act(mc.getSingleplayerServer(), what)); shot = 0; }
-        if (clock >= from && (clock - from) % 2 == 0) pending = SCENES.get(scene)[0] + "_" + what.replace("#", "") + "_" + String.format("%02d", shot++);
+        if (elapsed >= 0 && elapsed % FRAME_STEP == 0) pending = who + "_" + what.replace("#", "") + "_" + String.format("%02d", shot++);
         if (clock > from + length + 6) {
             System.out.printf("SHOTS %s %s %.1f fps%n", SCENES.get(scene)[0], what, frames / ((System.nanoTime() - started) / 1e9));
             scene++; clock = -1;
@@ -98,7 +120,8 @@ public final class ClientShots {
         for (Entity x : old) if (!(x instanceof net.minecraft.world.entity.player.Player)) x.discard();
         run(s, "fill -16 -60 -3 16 -48 -3 minecraft:air");
         boolean line = what.equals("#line");
-        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(line ? 30 : 70));
+        boolean portrait = what.equals("#turn") || what.equals("#orbit");
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(line ? 30 : portrait ? 34 : 70));
         if (line) { line(s, l, who.split("\\+")); return; }
         FpeEntity f = (FpeEntity) make(l, who);
         float k = Math.max(1, f.getBbHeight() / 3); // step back for giants
@@ -108,7 +131,7 @@ public final class ClientShots {
         f.setNoAi(!walk && !fight);
         l.addFreshEntity(f);
         id = f.getId();
-        length = what.equals("#death") ? FpeEntity.DEATH_TICKS : fight ? 120 : 30;
+        length = what.equals("#death") ? FpeEntity.DEATH_TICKS : fight ? 120 : portrait ? 64 : 30;
         for (var a : f.abilities()) if (a.id.equals(what)) length = a.duration;
         Mob dummy = EntityType.IRON_GOLEM.create(l);
         dummy.moveTo(walk ? 7 : 0, -60, walk ? -8.4 : moves(what) ? 4.5 : 2.6, 180, 0);

@@ -95,6 +95,7 @@ public final class Motion {
     private final double[][] ghostAt = new double[GHOSTS][3];
     private final float[] ghostYaw = new float[GHOSTS], ghostTime = new float[GHOSTS];
     private final float[][] ghostPose = new float[GHOSTS][];
+    private float[] livePose;
     private int ghost;
     // trails: ring buffer of world positions
     private final double[][] pts;
@@ -102,6 +103,9 @@ public final class Motion {
     private final float[] prev;
     private int head;
     private float trailTime = Float.NaN;
+    private double trailX, trailY, trailZ;
+    private final Vector3f tip = new Vector3f(), base = new Vector3f();
+    private final float[] ribbon = new float[12];
 
     Motion(Rig rig) {
         this.rig = rig;
@@ -145,7 +149,8 @@ public final class Motion {
         List<BoneMesh.Bone> bones = rig.mesh.bones;
         float beat = Mth.sin(c.age * 0.3f + e.getId()), on = ready * life * (1 - tuck);
         // knees: with both feet kept where they are, the thighs lean by a and the shins make up for it by b
-        float share = (0.05f + 0.012f * beat * still) * on + squat * life * (c.stance != 0 ? 0 : free ? 1 : 0.5f);
+        // Let the stride take over the knee flexion; adding the full guard on top doubles the bend.
+        float share = (0.05f + 0.012f * beat) * still * still * on + squat * life * (c.stance != 0 ? 0 : free ? 1 : 0.5f);
         float a = (float) Math.acos(1 - Mth.clamp(share, 0, 0.3f)), b = (float) Math.asin(Mth.clamp(rig.upper * Mth.sin(a) / rig.lower, 0, 0.95f));
         bones.get(rig.legs[0]).part.y += rig.upper * (1 - Mth.cos(a)) + rig.lower * (1 - Mth.cos(b));
         float side = hip * life * (free ? 1 : 0);
@@ -171,24 +176,50 @@ public final class Motion {
     public void ghosts(FpeEntity e, float age, float pt, boolean dashing, java.util.function.BiConsumer<float[], Float> draw) {
         double x = Mth.lerp(pt, e.xo, e.getX()), y = Mth.lerp(pt, e.yo, e.getY()), z = Mth.lerp(pt, e.zo, e.getZ());
         List<BoneMesh.Bone> bones = rig.mesh.bones;
+        int newest = Math.floorMod(ghost - 1, GHOSTS);
+        float since = age - ghostTime[newest];
+        if (!dashing && (since < 0 || since >= GHOST_LIFE)) return;
+        if (livePose == null) livePose = new float[last.length];
+        // Save the actual rendered pose, including stance and cloth, separately from the blend inputs.
+        for (int i = 0, o = 0; i < bones.size(); i++, o += 9) save(bones.get(i).part, livePose, o);
+        try {
+            drawGhosts(age, draw, x, y, z);
+        } finally {
+            restore(livePose);
+        }
+        double dx = x - ghostAt[newest][0], dz = z - ghostAt[newest][2];
+        if (!dashing || (since >= 0 && since < GHOST_LIFE && (since < 1.5f || dx * dx + dz * dz < 0.25))) return;
+        ghostAt[ghost][0] = x; ghostAt[ghost][1] = y; ghostAt[ghost][2] = z;
+        ghostYaw[ghost] = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot); ghostTime[ghost] = age;
+        if (ghostPose[ghost] == null) ghostPose[ghost] = new float[last.length];
+        System.arraycopy(livePose, 0, ghostPose[ghost], 0, last.length);
+        ghost = (ghost + 1) % GHOSTS;
+    }
+
+    private static void save(ModelPart p, float[] dst, int o) {
+        dst[o] = p.xRot; dst[o + 1] = p.yRot; dst[o + 2] = p.zRot;
+        dst[o + 3] = p.x; dst[o + 4] = p.y; dst[o + 5] = p.z;
+        dst[o + 6] = p.xScale; dst[o + 7] = p.yScale; dst[o + 8] = p.zScale;
+    }
+
+    private void restore(float[] s) {
+        List<BoneMesh.Bone> bones = rig.mesh.bones;
+        for (int i = 0, o = 0; i < bones.size(); i++, o += 9) {
+            ModelPart p = bones.get(i).part;
+            p.xRot = s[o]; p.yRot = s[o + 1]; p.zRot = s[o + 2];
+            p.x = s[o + 3]; p.y = s[o + 4]; p.z = s[o + 5];
+            p.xScale = s[o + 6]; p.yScale = s[o + 7]; p.zScale = s[o + 8];
+        }
+    }
+
+    private void drawGhosts(float age, java.util.function.BiConsumer<float[], Float> draw, double x, double y, double z) {
         for (int g = 0; g < GHOSTS; g++) {
             float old = age - ghostTime[g];
             if (old < 0 || old >= GHOST_LIFE) continue;
-            float[] s = ghostPose[g];
-            for (int i = 0, o = 0; i < bones.size(); i++, o += 9) {
-                ModelPart p = bones.get(i).part;
-                p.xRot = s[o]; p.yRot = s[o + 1]; p.zRot = s[o + 2]; p.x = s[o + 3]; p.y = s[o + 4]; p.z = s[o + 5]; p.xScale = s[o + 6]; p.yScale = s[o + 7]; p.zScale = s[o + 8];
-            }
+            restore(ghostPose[g]);
             float k = 1 - old / GHOST_LIFE;
             draw.accept(new float[] {(float) (ghostAt[g][0] - x), (float) (ghostAt[g][1] - y), (float) (ghostAt[g][2] - z), ghostYaw[g]}, 0.28f * k * k);
         }
-        int newest = Math.floorMod(ghost - 1, GHOSTS);
-        double dx = x - ghostAt[newest][0], dz = z - ghostAt[newest][2];
-        if (!dashing || age - ghostTime[newest] < 1.5f && age >= ghostTime[newest] || dx * dx + dz * dz < 0.25) return;
-        ghostAt[ghost] = new double[] {x, y, z}; ghostYaw[ghost] = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot); ghostTime[ghost] = age;
-        if (ghostPose[ghost] == null) ghostPose[ghost] = new float[last.length];
-        System.arraycopy(last, 0, ghostPose[ghost], 0, last.length);
-        ghost = (ghost + 1) % GHOSTS;
     }
 
     /** call after the animator posed the bones */
@@ -199,6 +230,13 @@ public final class Motion {
         blend(c, fresh);
         if (c.death > 0) { dt = Math.min(dt, 1); }
         dynamics(e, c, fresh ? 0 : dt, fresh);
+        if (rig.mesh.footing != null && c.idle() && c.death == 0 && c.stance == 0
+                && e.onGround() && !e.isPassenger() && !e.isInWater() && !e.isNoGravity()) {
+            float offset = rig.mesh.footing.correction() * blendWeight(c.age);
+            rig.mesh.footing.shift(offset);
+            // When winding up, fade from the corrected height, not a missing frame of suspension.
+            last[rig.legs[0] * 9 + 4] += offset;
+        }
     }
 
     // ---------------------------------------------------------------- cross-fade
@@ -213,7 +251,7 @@ public final class Motion {
             } else blendLen = 0;
             clip = now;
         }
-        float k = blendLen <= 0 ? 1 : Anim.smooth(Mth.clamp((c.age - blendFrom) / blendLen, 0, 1));
+        float k = blendWeight(c.age);
         List<BoneMesh.Bone> bones = rig.mesh.bones;
         for (int i = 0, o = 0; i < bones.size(); i++, o += 9) {
             ModelPart p = bones.get(i).part;
@@ -222,9 +260,12 @@ public final class Motion {
                 p.x = Mth.lerp(k, snap[o + 3], p.x); p.y = Mth.lerp(k, snap[o + 4], p.y); p.z = Mth.lerp(k, snap[o + 5], p.z);
                 p.xScale = Mth.lerp(k, snap[o + 6], p.xScale); p.yScale = Mth.lerp(k, snap[o + 7], p.yScale); p.zScale = Mth.lerp(k, snap[o + 8], p.zScale);
             }
-            last[o] = p.xRot; last[o + 1] = p.yRot; last[o + 2] = p.zRot; last[o + 3] = p.x; last[o + 4] = p.y; last[o + 5] = p.z;
-            last[o + 6] = p.xScale; last[o + 7] = p.yScale; last[o + 8] = p.zScale;
+            save(p, last, o);
         }
+    }
+
+    private float blendWeight(float age) {
+        return blendLen <= 0 ? 1 : Anim.smooth(Mth.clamp((age - blendFrom) / blendLen, 0, 1));
     }
 
     /** shortest way round, so a finished 360 degree spin does not unwind */
@@ -294,20 +335,35 @@ public final class Motion {
     /** the capture buffer is shared by every entity of this model; bones that are hidden this frame must not inherit someone else's tip */
     public void beginFrame() { java.util.Arrays.fill(rig.mesh.capture, Float.NaN); }
 
+    /** Do not connect a disappearing weapon to the place where it reappears. */
+    public void breakTrails() {
+        if (Float.isNaN(trailTime)) return;
+        for (float[] w : when) java.util.Arrays.fill(w, -1e6f);
+        java.util.Arrays.fill(prev, Float.NaN);
+        trailTime = Float.NaN;
+    }
+
     /** @param toWorldAxes inverse of the pose before the body rotation, i.e. view space -> offset from the entity */
     public void trails(FpeEntity e, float age, float pt, Matrix4f toWorldAxes, PoseStack ps, MultiBufferSource buf, int argb) {
         if (rig.tracked == 0) return;
         double ex = Mth.lerp(pt, e.xo, e.getX()), ey = Mth.lerp(pt, e.yo, e.getY()), ez = Mth.lerp(pt, e.zo, e.getZ());
         float dt = age - trailTime;
         boolean swinging = !e.currentAbilityId().isEmpty() && e.isAlive();
-        if (!(dt >= 0 && dt < 5)) { trailTime = age; for (float[] w : when) java.util.Arrays.fill(w, -1e6f); dt = 0; swinging = false; }
+        double dx = ex - trailX, dy = ey - trailY, dz = ez - trailZ;
+        if (!(dt >= 0 && dt < 5) || dx * dx + dy * dy + dz * dz > 16) {
+            breakTrails();
+            // Seed the endpoints without drawing a cut on the first frame.
+            dt = 1;
+            swinging = false;
+        }
         if (dt > 0.05f) {
             trailTime = age;
+            trailX = ex; trailY = ey; trailZ = ez;
             head = (head + 1) % SAMPLES;
             for (int t = 0; t < rig.tracked; t++) {
-                Vector3f a = toWorldAxes.transformPosition(new Vector3f(rig.mesh.capture[t * 6], rig.mesh.capture[t * 6 + 1], rig.mesh.capture[t * 6 + 2]));
-                Vector3f b = toWorldAxes.transformPosition(new Vector3f(rig.mesh.capture[t * 6 + 3], rig.mesh.capture[t * 6 + 4], rig.mesh.capture[t * 6 + 5]));
-                float v = new Vector3f(prev[t * 3], prev[t * 3 + 1], prev[t * 3 + 2]).distance(a) / dt; // relative to the body: dashes alone leave none
+                Vector3f a = toWorldAxes.transformPosition(tip.set(rig.mesh.capture[t * 6], rig.mesh.capture[t * 6 + 1], rig.mesh.capture[t * 6 + 2]));
+                Vector3f b = toWorldAxes.transformPosition(base.set(rig.mesh.capture[t * 6 + 3], rig.mesh.capture[t * 6 + 4], rig.mesh.capture[t * 6 + 5]));
+                float v = a.distance(prev[t * 3], prev[t * 3 + 1], prev[t * 3 + 2]) / dt; // relative to the body: dashes alone leave none
                 prev[t * 3] = a.x; prev[t * 3 + 1] = a.y; prev[t * 3 + 2] = a.z;
                 b.lerp(a, Math.max(0.35f, 1 - 0.55f / Math.max(0.01f, a.distance(b)))); // ribbon at most about half a block wide
                 int o = head * 6;
@@ -335,19 +391,20 @@ public final class Motion {
                 float u0 = q / (float) cuts, u1 = (q + 1) / (float) cuts;
                 int a0 = (int) (105 * Mth.clamp(Mth.lerp(u0, f0, f1), 0, 1)), a1 = (int) (105 * Mth.clamp(Mth.lerp(u1, f0, f1), 0, 1));
                 double[] p = pts[t];
-                float[] tip0 = at(p, sp, s0, s1, sn, 0, u0, ex, ey, ez), tip1 = at(p, sp, s0, s1, sn, 0, u1, ex, ey, ez), in0 = at(p, sp, s0, s1, sn, 3, u0, ex, ey, ez), in1 = at(p, sp, s0, s1, sn, 3, u1, ex, ey, ez);
-                float[][] quad = {tip0, in0, in1, tip1};
-                int[] alpha = {a0, 0, 0, a1};
-                for (int k = 0; k < 4; k++) vc.vertex(m, quad[k][0], quad[k][1], quad[k][2]).color(r, g, bl, alpha[k]).endVertex();
-                for (int k = 3; k >= 0; k--) vc.vertex(m, quad[k][0], quad[k][1], quad[k][2]).color(r, g, bl, alpha[k]).endVertex();
+                // Both edges of the ribbon share the same interpolation and wrap indices.
+                for (int j = 0; j < 6; j++) {
+                    double origin = switch (j % 3) { case 0 -> ex; case 1 -> ey; default -> ez; };
+                    float a = (float) (p[sp * 6 + j] - origin), b = (float) (p[s0 * 6 + j] - origin);
+                    float c = (float) (p[s1 * 6 + j] - origin), d = (float) (p[sn * 6 + j] - origin);
+                    ribbon[j] = Mth.catmullrom(u0, a, b, c, d);
+                    ribbon[j < 3 ? j + 9 : j + 3] = Mth.catmullrom(u1, a, b, c, d);
+                }
+                for (int k = 0; k < 8; k++) {
+                    int j = (k < 4 ? k : 7-k) * 3;
+                    vc.vertex(m, ribbon[j], ribbon[j+1], ribbon[j+2]).color(r, g, bl, j == 0 ? a0 : j == 9 ? a1 : 0).endVertex();
+                }
             }
         }
     }
 
-    private static float[] at(double[] p, int a, int b, int c, int d, int o, float u, double ex, double ey, double ez) {
-        double[] base = {ex, ey, ez};
-        float[] r = new float[3];
-        for (int j = 0; j < 3; j++) r[j] = Mth.catmullrom(u, (float) (p[a * 6 + o + j] - base[j]), (float) (p[b * 6 + o + j] - base[j]), (float) (p[c * 6 + o + j] - base[j]), (float) (p[d * 6 + o + j] - base[j]));
-        return r;
-    }
 }

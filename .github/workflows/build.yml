@@ -17,8 +17,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Idle stance geometry tests
-        run: python3 -m unittest discover -s tools/bbgen -p test_idle_pose.py
+      - name: Stance, gait and volume tests
+        run: python3 -m unittest discover -s tools/bbgen -p 'test_*.py'
       - name: Build, verify render meshes and native pistol poses
         run: chmod +x gradlew && ./gradlew build checkMotion exportGunPoses -PcheckGunPoses=true --no-daemon
       - name: Combat regression tests

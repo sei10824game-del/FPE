@@ -39,7 +39,7 @@
 xvfb-run -a ./gradlew runClient -Pshots="miss_circle:sweep,miss_circle:#death,fen:#idle"
 ```
 
-`-Pshots` は実クライアントを起動し、`キャラID:技ID` ごとに2 tick 間隔で `run/screenshots/fpe` へ保存して終了する。`#idle` `#walk` `#hurt` `#death` も指定できる。
+`-Pshots` は実クライアントを起動し、`キャラID:技ID` ごとに標準で2 tick 間隔で `run/shots/screenshots/fpe` へ保存して終了する。`#idle` `#walk` `#hurt` `#death` のほか、[角度別の撮影と連続撮影](PAPERBLIGHT_MOTION.md)にも対応する。
 
 ![実クライアントでの前後比較（OLD=改修前、NEW=改修後）](preview/render-upgrade.png)
 

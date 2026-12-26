@@ -62,6 +62,9 @@ public final class MotionCheck {
         ModelPart root = s.layerDefinition().bakeRoot();
         ModelParts parts = new ModelParts(root, s);
         BoneMesh mesh = BoneMesh.of(s, parts);
+        if (mesh.footing == null && (s.name.startsWith("host_") || s.name.startsWith("paperblight")))
+            throw new AssertionError(s.name + " missing paired shoes");
+        if (mesh.footing != null) checkFooting(s, parts, mesh.footing);
         for (String clip : new String[] {"", "sweep", "walk", "death"}) for (float t : new float[] {0, 7.3f, 16}) {
             AnimCtx c = new AnimCtx();
             c.dur = 34; c.t = t; c.age = t; c.ability = clip.equals("sweep") ? clip : ""; c.death = clip.equals("death") ? t / 16 : 0; c.limbSwing = t; c.limbAmt = clip.equals("walk") ? 1 : 0;
@@ -76,5 +79,41 @@ public final class MotionCheck {
             if (b.dark < 0.35f || b.bright < 0.9f) return s.name + " shading " + b.dark + ".." + b.bright;
         }
         return "";
+    }
+
+    /** Independent reference: render both vanilla foot subtrees at partial strides and measure their actual vertices. */
+    private static void checkFooting(ModelSpec s, ModelParts parts, BoneMesh.Footing feet) {
+        float before = 0, after = 0;
+        for (int i = 0; i < 48; i++) {
+            AnimCtx c = new AnimCtx();
+            c.limbAmt = i < 8 ? 0 : i < 16 ? .32f : 1;
+            c.limbSwing = i * (float) (Math.PI * 2 / (.6662 * 32));
+            c.age = i * 1.47f;
+            parts.resetAll();
+            if (s.animator != null) s.animator.animate(parts, c);
+            float gap = floorGap(s, parts);
+            float dy = feet.correction();
+            feet.shift(dy);
+            float rest = floorGap(s, parts);
+            if (!Float.isFinite(rest) || Math.abs(rest) > Math.abs(gap) + .003f || Math.abs(rest - gap + dy) > .003f)
+                throw new AssertionError(s.name + " sole " + i + ": " + gap + " offset " + dy + " -> " + rest);
+            before = Math.max(before, Math.abs(gap));
+            after = Math.max(after, Math.abs(rest));
+        }
+        if (after > .025f) throw new AssertionError(s.name + " residual floor gap " + after);
+        System.out.println("FOOTING " + s.name + " " + before + " -> " + after);
+    }
+
+    private static float floorGap(ModelSpec s, ModelParts parts) {
+        Bounds b = new Bounds();
+        for (String foot : List.of("foot_l", "foot_r")) {
+            PoseStack pose = new PoseStack();
+            for (String ancestor : s.path(foot)) {
+                if (ancestor.equals(foot)) break;
+                parts.get(ancestor).translateAndRotate(pose);
+            }
+            parts.get(foot).render(pose, b, 0, 0);
+        }
+        return 24 - 16 * b.b[4];
     }
 }

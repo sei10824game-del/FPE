@@ -84,7 +84,13 @@ minecraft {
         client {
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             property 'forge.enabledGameTestNamespaces', mod_id
-            if (project.hasProperty('shots')) { property 'fpe.shots', project.property('shots'); jvmArg '-Xmx3G' }
+            if (project.hasProperty('shots')) {
+                // The automated camera changes FOV, chat and sound options. Keep them out of the dev profile.
+                workingDirectory project.file('run/shots')
+                property 'fpe.shots', project.property('shots')
+                if (project.hasProperty('shotStep')) property 'fpe.shotStep', project.property('shotStep')
+                jvmArg '-Xmx3G'
+            }
         }
 
         server {

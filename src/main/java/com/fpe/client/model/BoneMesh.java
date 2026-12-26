@@ -26,6 +26,7 @@ public final class BoneMesh {
         public final ModelPart part;
         public final String name;
         final List<Bone> kids = new ArrayList<>();
+        private Bone parent;
         float[] verts, glow;
         /** rest-pose pivot and geometry centre in model pixels (y down, ground 24), subtree included */
         public final Vector3f pivot = new Vector3f(), centre = new Vector3f();
@@ -41,6 +42,7 @@ public final class BoneMesh {
     private record Box(Matrix4f inv, float x0, float y0, float z0, float x1, float y1, float z1, Vector3f centre, float radius) {}
 
     public final List<Bone> bones = new ArrayList<>();
+    public final Footing footing;
     private final List<Bone> roots = new ArrayList<>();
     /** view-space positions written while drawing: tip xyz, pivot xyz per tracked bone */
     public float[] capture = new float[0];
@@ -64,6 +66,7 @@ public final class BoneMesh {
         int[] glow = spec.hasGlow() ? spec.glowPixels() : null;
         for (ModelSpec.Part p : parts.children.getOrDefault("", List.of())) build(p, null, spec, parts, world, boxes, glow);
         for (Bone b : roots) finish(b, new ArrayList<>());
+        footing = Footing.find(this);
     }
 
     private void build(ModelSpec.Part p, Bone parent, ModelSpec spec, ModelParts parts, java.util.Map<String, Matrix4f> world, List<Box> boxes, int[] glow) {
@@ -71,6 +74,7 @@ public final class BoneMesh {
         // cubes loaded from a .bbmodel never move by themselves (animations address groups only)
         Bone b = p.faceUv != null && parent != null ? parent : new Bone(parts.get(p.name), p.name);
         if (b != parent) {
+            b.parent = parent;
             b.rest.set(m); m.getTranslation(b.pivot);
             bones.add(b); (parent == null ? roots : parent.kids).add(b);
         }
@@ -81,12 +85,36 @@ public final class BoneMesh {
             Vector3f c = m.transformPosition(new Vector3f(p.ox + p.w / 2, p.oy + p.h / 2, p.oz + p.d / 2));
             float reach = new Vector3f(p.w, p.h, p.d).length() / 2 + p.inflate + AO_REACH;
             for (Box o : boxes) if (o.centre.distance(c) < reach + o.radius) near.add(o);
-            for (ModelPart.Polygon q : polys) quad(b, q, local, m, near, spec, glow);
+            Cloth cloth = Cloth.forPanel(spec.name, p.name);
+            for (ModelPart.Polygon q : polys) quad(b, q, local, m, near, spec, glow, cloth);
         }
         for (ModelSpec.Part ch : parts.children.getOrDefault(p.name, List.of())) build(ch, b, spec, parts, world, boxes, glow);
     }
 
-    private static void quad(Bone b, ModelPart.Polygon poly, Matrix4f local, Matrix4f world, List<Box> near, ModelSpec spec, int[] glow) {
+    /** Normals of the continuous garment behind the narrow horizontal Blockbench slices.
+     * Without these, each tiny upward-facing ledge catches the sun as a separate white stripe. */
+    private record Cloth(float centreZ, float aspect, float flare) {
+        private static final Cloth SKIRT = new Cloth(.55f, .62f, .25f);
+        private static final Cloth COAT = new Cloth(.15f, .58f, .06f);
+
+        static Cloth forPanel(String model, String part) {
+            if (!model.startsWith("host_")) return null;
+            if (part.startsWith("ragged_skirt_")) return SKIRT;
+            return part.startsWith("white_tunic_volume_") || part.startsWith("tapered_jumpsuit_")
+                    || part.startsWith("pale_jacket_") ? COAT : null;
+        }
+
+        Vector3f normal(Vector3f localPos, Bone bone, Vector3f fallback) {
+            Vector3f v = bone.rest.transformPosition(new Vector3f(localPos));
+            v.set(v.x * aspect * aspect, 0, v.z - centreZ);
+            if (v.lengthSquared() < .01f) return fallback;
+            v.normalize().y = -flare;
+            // Rest transforms are rigid. Transposing the rotation takes the normal back to the bone.
+            return new Matrix3f(bone.rest).transpose().transform(v).normalize();
+        }
+    }
+
+    private static void quad(Bone b, ModelPart.Polygon poly, Matrix4f local, Matrix4f world, List<Box> near, ModelSpec spec, int[] glow, Cloth cloth) {
         Vector3f[] v = new Vector3f[4];
         float[] u = new float[4], w = new float[4];
         for (int i = 0; i < 4; i++) { v[i] = new Vector3f(poly.vertices[i].pos); u[i] = poly.vertices[i].u; w[i] = poly.vertices[i].v; }
@@ -112,7 +140,9 @@ public final class BoneMesh {
                 int o = k * S;
                 out[o] = lp.x / 16; out[o + 1] = lp.y / 16; out[o + 2] = lp.z / 16;
                 out[o + 3] = u[0] * a + u[1] * c + u[2] * d + u[3] * e; out[o + 4] = w[0] * a + w[1] * c + w[2] * d + w[3] * e;
-                out[o + 5] = n.x; out[o + 6] = n.y; out[o + 7] = n.z; out[o + 8] = sh;
+                Vector3f normal = cloth == null ? n : cloth.normal(lp, b, n);
+                out[o + 5] = normal.x; out[o + 6] = normal.y; out[o + 7] = normal.z;
+                out[o + 8] = cloth == null ? sh : .8f + .2f * sh;
             }
             b.quads.add(out);
             if (lit) b.lit.add(out);
@@ -184,6 +214,73 @@ public final class BoneMesh {
             new Matrix4f(b.rest).invert().transformPosition(far, b.tip).div(16);
         }
         out.addAll(mine);
+    }
+
+    /**
+     * Lowest visible shoe vertex in the current pose. Work in model pixels (down is positive).
+     * No world queries: the entity's interpolated origin is already the surface it stands on.
+     * Only conventional paired feet at rest on the ground qualify. Robes and floating rigs opt out.
+     */
+    public static final class Footing {
+        private final Bone root, right, left;
+        private final float limit;
+        private final Matrix4f transform = new Matrix4f();
+
+        private Footing(Bone root, Bone right, Bone left, float height) {
+            this.root = root;
+            this.right = right;
+            this.left = left;
+            this.limit = Math.min(3.2f, height * .17f);
+        }
+
+        private static Footing find(BoneMesh mesh) {
+            Bone root = null, right = null, left = null;
+            for (Bone b : mesh.bones) switch (b.name) {
+                case "root" -> root = b;
+                case "foot_r" -> right = b;
+                case "foot_l" -> left = b;
+            }
+            if (root == null || root.parent != null || !shoe(right, root, "_r") || !shoe(left, root, "_l")) return null;
+            return new Footing(root, right, left, 24 - right.parent.parent.pivot.y);
+        }
+
+        private static boolean shoe(Bone b, Bone root, String side) {
+            if (b == null || b.verts.length == 0 || b.parent == null || !b.parent.name.equals("shin" + side)) return false;
+            Bone thigh = b.parent.parent;
+            if (thigh == null || !(thigh.name.equals("leg" + side) || thigh.name.equals("thigh" + side))) return false;
+            Bone top = thigh;
+            while (top.parent != null) top = top.parent;
+            return top == root && thigh.pivot.y < 20 && Math.abs(sole(b, b.rest) - 24) < .65f;
+        }
+
+        private static float sole(Bone b, Matrix4f m) {
+            float y = Float.NEGATIVE_INFINITY;
+            float[] v = b.verts;
+            for (int i = 0; i < v.length; i += S)
+                y = Math.max(y, m.m01()*v[i] + m.m11()*v[i+1] + m.m21()*v[i+2]);
+            return m.m31() + 16*y;
+        }
+
+        private boolean pose(Bone b) {
+            if (b.parent != null && !pose(b.parent)) return false;
+            ModelPart p = b.part;
+            if (!p.visible || p.skipDraw || Math.min(p.xScale, Math.min(p.yScale, p.zScale)) < .01f) return false;
+            transform.translate(p.x, p.y, p.z).rotateZYX(p.zRot, p.yRot, p.xRot).scale(p.xScale, p.yScale, p.zScale);
+            return true;
+        }
+
+        /** Bounded vertical correction only. Never change reach, foot spacing or the raised foot's arc. */
+        public float correction() {
+            transform.identity();
+            if (!pose(right)) return 0;
+            float y = sole(right, transform);
+            transform.identity();
+            if (!pose(left)) return 0;
+            float delta = 24 - Math.max(y, sole(left, transform));
+            return Math.max(-limit, Math.min(limit, delta));
+        }
+
+        public void shift(float pixels) { root.part.y += pixels; }
     }
 
     private static float[] flat(List<float[]> quads) {

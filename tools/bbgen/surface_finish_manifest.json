@@ -139,43 +139,48 @@
     },
     "host_edward": {
       "original_texture_sha256": "769b5908398918fa23620eb195fa5a51f410c371af95cc871903848a80bc394c",
-      "finished_texture_sha256": "3a399986b3851e4678e82c2d38d295fbea62423358cf951359f84856877e2f33",
-      "layout_sha256": "aa382bfe983d29ee5ed377a90ff93c72bf88f8cbd1b4c2dc9658dc1001f3f1c2",
+      "finished_texture_sha256": "12caec3bca92370f0bdde1c5c7302c85b014690bce926f1db455f174b48f14e7",
+      "layout_sha256": "8a5d641c3c5f065dce9227dcf4cee72849c0fd7ce84538ffe6a9cfbe82503d95",
       "changed_pixels": 7231,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 6858
+      "protected_detail_pixels": 6858,
+      "paper_volume": 1
     },
     "host_lana": {
       "original_texture_sha256": "e70a3922a460a5772b8d34c40c9adeb2e5c40e9654f29bc2a8ce4831df6c3d14",
-      "finished_texture_sha256": "eeb2c2ed66cd88fdbbfff25eabf53541c290aa47cb5945a66594faa0b9211264",
-      "layout_sha256": "6a32e5da4e99a3f9c35c2e330af57b36528f2498e05d90098ef4e5a3c7bc5c5b",
+      "finished_texture_sha256": "a9492676cc1ce481d499102e97ca02f19ef2d85819ab8a8ba8c4a9b8aa856a7f",
+      "layout_sha256": "fe0aba7c6b127dd6669fae6750f2a461c9409f4d0dfa01a53f4043c0893e07f9",
       "changed_pixels": 8600,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 7152
+      "protected_detail_pixels": 7152,
+      "paper_volume": 1
     },
     "host_oliver": {
       "original_texture_sha256": "29a7935228ee66ccc57240e0882609202023010e884ff2844e44a2dbd524095e",
-      "finished_texture_sha256": "0ab2345f6c90e128841de4c5c94b468e105fd0d39509609fa520432281881cf6",
-      "layout_sha256": "3f94d52664824d4d732072659ea79fac7992b7b57c430ae7acc77b5755e9c52e",
+      "finished_texture_sha256": "977f578920160fa0d22d707eb4fecc0b3c9b22c94e5148a94b755d435040379c",
+      "layout_sha256": "971c45aa64ac8243946150fca90fc186c3c70d18f3b75f437c875cb8e3487e70",
       "changed_pixels": 11814,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 12878
+      "protected_detail_pixels": 12878,
+      "paper_volume": 1
     },
     "host_thavel": {
       "original_texture_sha256": "0f2f4e953d7fbb79042ad254665781d46e4cf36a03c1103e5b46496607d50eec",
-      "finished_texture_sha256": "cb608ca32cef144ec5ff28a27ca0921685784b81306af3cfaa7febe173dfd5c8",
-      "layout_sha256": "a8fdc63f4c84316070b9050b3f0f038084ea6801599e54cc0c61753cb80d0cc9",
+      "finished_texture_sha256": "cd884601a956210601134f9a7e13896e4221218e002f5f535a15e2b90845c5f6",
+      "layout_sha256": "001969b4cf9f2edfef89b3aa07ccb035d38c143dad30c842a74dd92432582207",
       "changed_pixels": 6082,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 4610
+      "protected_detail_pixels": 4610,
+      "paper_volume": 1
     },
     "host_zip": {
       "original_texture_sha256": "a9013843fa09fe8dec76d095a8beed2074f29d1d99839e2b2a1db4e78eac174c",
-      "finished_texture_sha256": "0921dbc709e735c327ae0f07b9b583cffa044150dd3b8a194ef5a387eaff50d6",
-      "layout_sha256": "a1f0da27af7659b783da3d837e25f92d8bf2227c2ce5b2c6b0d7ad1c1278cedc",
+      "finished_texture_sha256": "2663d870cb693c96bbc2fd56e830e27f379043e6fc8d0fb41da138d82c04d93b",
+      "layout_sha256": "b62ca6b9717ef4e34f23c4034cb4a5109889b1e986ffdf08e8931214661a5ae5",
       "changed_pixels": 4131,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 7110
+      "protected_detail_pixels": 7110,
+      "paper_volume": 1
     },
     "infected_bloomie": {
       "original_texture_sha256": "2040a1baade392fb30ff0f9d10c51f68548c042dc0cec3a33e367b2659a46147",
@@ -283,35 +288,39 @@
     },
     "paperblight": {
       "original_texture_sha256": "db8727c07de4172d49f93e68e3f5a4bf5c749c874cee5c5b1330b80632c7aac6",
-      "finished_texture_sha256": "fa7ffb2133d019e72e13b11bbb455f6c3fcd493ec9ba12e9442499fe521316f1",
-      "layout_sha256": "dc114252eff4adf4e5d16ff998a85332d431e76544b62b26edc415af4484c749",
+      "finished_texture_sha256": "fadc8a920ad693c2cc241970d6d265ca2da08dd934b5eaf4943d3f9a92a3442b",
+      "layout_sha256": "871b1f5dfeb5d5f1148253f5bfeed0e1471251358abfcd07ddb4746004783193",
       "changed_pixels": 2467,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 5460
+      "protected_detail_pixels": 5460,
+      "paper_volume": 1
     },
     "paperblight_claire": {
       "original_texture_sha256": "e3c81bd5fa4dd6d2bed5c23f2b58fb146f88e89638a96b1a045679d93fcf9b0f",
-      "finished_texture_sha256": "e0cd9d3aeb416b99d884efb51e38f10ca58efec3ae5c07b39333bff54e8cbdca",
-      "layout_sha256": "2d032fd838e59fec13dfa1525d825c45406648e90976b0c7959a441f8b7cc9d3",
+      "finished_texture_sha256": "74c562ec040e8f9af44cba25e976fe8054a696c020f00cb23cc265a490f615da",
+      "layout_sha256": "bc0e8a8ac768e8cf8169c195f142ba4b2f86945ef77fa9820a7c3310b33c151c",
       "changed_pixels": 5181,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 10830
+      "protected_detail_pixels": 10830,
+      "paper_volume": 1
     },
     "paperblight_phase2": {
       "original_texture_sha256": "4ca3eaec48f0726154b3db14b7dfb0ac844b1a8ef90b7e8a860ec2897775b929",
-      "finished_texture_sha256": "c408b10e3b962122c359a958b4dde2af6bad9d6d43804f6441d44d83198534fc",
-      "layout_sha256": "fdceb62fd1691055a19d3526ef227de7ae22f27b987b4ca95016346d91882896",
+      "finished_texture_sha256": "bff980899900a468e4edba177c1ff27dcc6900eed86d784b054dddaf0394139b",
+      "layout_sha256": "25f90731dbc007c4877666fc9b1de93aeb60392eefdcef428e54914faa5cb3e0",
       "changed_pixels": 694,
       "max_channel_delta": 2,
-      "protected_detail_pixels": 5802
+      "protected_detail_pixels": 5802,
+      "paper_volume": 1
     },
     "paperblight_phase3": {
       "original_texture_sha256": "c23db8ac35fb7473c72cbc29420018a608de6100cd11ff3b46745c0e0a6d28ad",
-      "finished_texture_sha256": "64eb52aed6a668bf66f806779f59cdcf8da91f1450a3c6015acae9616986340f",
-      "layout_sha256": "80ac72f8509179c3ee2edac7e3abfeb086daa3ac303b02fc3fd1dc96f6d2098a",
+      "finished_texture_sha256": "53a858487c22a2e48ccbfa4e63eb43b5e6c3bc8a0fd74295265754f80c14c9a4",
+      "layout_sha256": "0f1c04ef01a249108e18c8d1ba27b6a295eefec2408e2bb76d3718b488e536d9",
       "changed_pixels": 3971,
       "max_channel_delta": 8,
-      "protected_detail_pixels": 6450
+      "protected_detail_pixels": 6450,
+      "paper_volume": 1
     },
     "red_circle": {
       "original_texture_sha256": "d83b1972a10d681499c3cc51d7afcd9a19f76e702e609f975aed0760c4cf6fb6",

@@ -24,3 +24,4 @@ xvfb-run -a ./gradlew runClient -Pshots="fen:hanging_cut,daniel_barrel:rifle_bur
 ```
 
 `#fight` はAIを動かしたまま撮影、`#line` は1ブロックごとの縞の前に並べて身長を比べる。`id@番号` で形態を指定する。
+撮影用のワールドと設定は `run/shots` に分けている。画像の保存先や撮影角度は[モデルと動きの確認方法](PAPERBLIGHT_MOTION.md)を参照。
