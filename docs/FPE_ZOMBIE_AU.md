@@ -10,6 +10,21 @@
 
 指定に従い、サバイバーのジップ・エンジェル・クレア・チップ・エミリー・エドワードは追加していません。別AUの既存キャラは維持しています。
 
+## 表情と動きの更新
+
+![Minecraftで撮影したサバイバー12体の表情](preview/zombie-survivor-faces.png)
+
+目尻とあごの線を鋭くし、目線を移すときに上まぶたがわずかに傾くようにしました。グレースは口を固く結び、サークルは牙を見せて笑います。前髪で目が隠れるブルーミーとアリスは毛先と口元で表情をつけました。バブルの左右で異なる丸い目、サシャとリジーの片目の覆い、デミの医療用マスクは残しています。
+
+![Minecraftで撮影した全21体の装備と待機姿勢](preview/zombie-cast.png)
+
+各画像は表情や装備が見やすいようにキャラごとに撮影距離を変えています。身長の比較には[身長表](HEIGHTS.md)を参照してください。
+
+- グレースは右手にピストルを構え、デミは左手で救急箱を持ちます。サークルのチェーンソーは脚の外側に、ブルーミーの刃は左肘から斜め上に向けました。
+- 21体の待機と歩行を作り直しました。靴のある18体はかかとからつま先に体重を移します。スケルは浮遊し、アビーは裾を地面に残して上半身を揺らし、カビーは長い脚を小さく振ります。
+- ラナの人形は左右で違うタイミングで口を開きます。ペチュニアの耳、アビーの芽、ジップとスケルの翼も体の動きに少し遅れて動きます。
+- 既存の技と死亡時のキーフレーム、攻撃力、当たり判定、陣営、登録身長は維持しています。
+
 ## 召喚・戦闘
 
 クリエイティブのFPEタブに21種のスポーンエッグを追加。`/summon fpe:survivor_bubble`、`/summon fpe:zombie_skell`などでも召喚できます。自然スポーンや既存キャラクターの自動感染・変換は追加していません。
@@ -23,6 +38,10 @@
 ## 制作・検証
 
 生成元：`tools/bbgen/zombie_au_common.py` および `tools/bbgen/chars/zombie_au_*.py`。資料の画像を貼った板ではなく、骨格に分かれた立体形状です。
+
+衣装と表情を再生成する場合は、コミット `7c2b675` の `src/main/resources/assets/fpe/bbmodels` を別のディレクトリに用意し、Pillow のある Python 3.10 以降で `python tools/bbgen/zombie_costume.py --source <元のbbmodelsディレクトリ>` を実行してください。内部で `zombie_expression.py` と `zombie_motion.py` も適用します。動きだけの再生成は `python tools/bbgen/zombie_motion.py` で行えます。銃を持つモデルの変更後は `./gradlew exportGunPoses` で発射位置と照合データを更新します。
+
+実機の表情確認には `./gradlew runClient '-Pshots=survivor_grace:#face,survivor_alice:#face'` を使えます。専用ワールドで正面と斜めから撮影し、`run/shots/screenshots/fpe` に保存します。
 
 `./gradlew build runGameTestServer` でサーバー挙動を検証し、`./gradlew preview -Pspec=survivor_bubble` などでモデルと攻撃ポーズを描画できます。実際のゲーム内での同期・操作感・大人数戦のバランスは別途確認が必要です。
 

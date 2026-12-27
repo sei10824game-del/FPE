@@ -36,6 +36,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * "fen+alice+riley:#line" stands them next to a husk (1.95 blocks) before a wall with one stripe per block, to compare heights.
  * "#turn" holds the front, three-quarter, side and back views for a material/pose inspection.
  * "#orbit" moves from the front to a three-quarter view. Use -PshotStep=1 for a frame every tick.
+ * "#face" inspects the expression from the front and a shallow side angle.
  */
 public final class ClientShots {
     private static final List<String[]> SCENES = new ArrayList<>();
@@ -62,19 +63,22 @@ public final class ClientShots {
         clock++;
         String who = SCENES.get(scene)[0];
         if (clock == 0) { mc.getSingleplayerServer().execute(() -> stage(mc.getSingleplayerServer(), who, what)); started = System.nanoTime(); frames = 0; }
-        int from = what.equals("#walk") ? 4 : 40;
+        boolean face = what.equals("#face");
+        int from = what.equals("#walk") ? 4 : face ? 18 : 40;
         int elapsed = clock - from;
         boolean orbit = what.equals("#orbit");
-        if (elapsed >= 0 && elapsed < 64 && (orbit || what.equals("#turn") && elapsed % 16 == 0)) {
-            double angle = Math.toRadians(orbit ? 19 - 32 * Math.cos(Math.PI * elapsed / 63) : VIEWS[elapsed / 16]);
+        if (elapsed >= 0 && elapsed < 64 && (orbit || face && (elapsed == 0 || elapsed == 16)
+                || what.equals("#turn") && elapsed % 16 == 0)) {
+            double angle = Math.toRadians(orbit ? 19 - 32 * Math.cos(Math.PI * elapsed / 63)
+                    : face ? elapsed == 0 ? 0 : 29 : VIEWS[elapsed / 16]);
             MinecraftServer server = mc.getSingleplayerServer();
             server.execute(() -> {
                 Entity model = server.overworld().getEntity(id);
                 if (model == null) return;
                 double h = model.getBbHeight();
-                double distance = h * (who.equals("paperblight@2") ? 2.84 : 2.24);
+                double distance = h * (face ? .75 : who.equals("paperblight@2") ? 2.84 : 2.24);
                 // Use exact decimal coordinates. "facing 0 y 0" targets the centre of block (0,0).
-                double y = model.getY() + h * .57 - 1.62;
+                double y = model.getY() + h * (face ? .87 : .57) - 1.62;
                 run(server, String.format(java.util.Locale.ROOT, "tp @a %.4f %.4f %.4f %.4f 0",
                         model.getX() + distance * Math.sin(angle), y, model.getZ() + distance * Math.cos(angle),
                         180 - Math.toDegrees(angle)));
@@ -120,7 +124,7 @@ public final class ClientShots {
         for (Entity x : old) if (!(x instanceof net.minecraft.world.entity.player.Player)) x.discard();
         run(s, "fill -16 -60 -3 16 -48 -3 minecraft:air");
         boolean line = what.equals("#line");
-        boolean portrait = what.equals("#turn") || what.equals("#orbit");
+        boolean portrait = what.equals("#turn") || what.equals("#orbit") || what.equals("#face");
         boolean close = who.equals("paperblight_claire") && what.equals("eye_ray");
         Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(line || close ? 30 : portrait ? 34 : 70));
         if (line) { line(s, l, who.split("\\+")); return; }
@@ -133,7 +137,8 @@ public final class ClientShots {
         f.setNoAi(!walk && !fight);
         l.addFreshEntity(f);
         id = f.getId();
-        length = what.equals("#death") ? FpeEntity.DEATH_TICKS : fight ? 120 : portrait ? 64 : 30;
+        length = what.equals("#death") ? FpeEntity.DEATH_TICKS : fight ? 120
+                : what.equals("#face") ? 32 : portrait ? 64 : 30;
         for (var a : f.abilities()) if (a.id.equals(what)) length = a.duration;
         Mob dummy = EntityType.IRON_GOLEM.create(l);
         dummy.moveTo(walk ? 7 : 0, -60, walk ? -8.4 : moves(what) ? 4.5 : 2.6, 180, 0);

@@ -58,7 +58,10 @@ public final class Motion {
                 case "leg_l", "thigh_l" -> legs[4] = i; case "shin_l" -> legs[5] = i; case "foot_l" -> legs[6] = i;
                 default -> { }
             }
-            if (legs[0] >= 0 && legs[1] >= 0 && legs[2] >= 0 && legs[4] >= 0 && legs[5] >= 0) {
+            // Some rigs retain empty knee sockets below a robe or a single rigid leg.
+            // A procedural crouch would lower the entire model through the ground.
+            if (legs[0] >= 0 && legs[1] >= 0 && legs[2] >= 0 && legs[4] >= 0 && legs[5] >= 0
+                    && mesh.bones.get(legs[2]).tip.lengthSquared() > 0 && mesh.bones.get(legs[5]).tip.lengthSquared() > 0) {
                 float hip = mesh.bones.get(legs[1]).pivot.y, knee = mesh.bones.get(legs[2]).pivot.y;
                 if (knee - hip > 1 && 24 - knee > 1) { upper = knee - hip; lower = 24 - knee; }
                 for (int f = 3; f <= 6; f += 3) if (legs[f] >= 0 && !mesh.bones.get(legs[f - 1]).kids.contains(mesh.bones.get(legs[f]))) legs[f] = -1;

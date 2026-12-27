@@ -91,13 +91,23 @@ public final class BoneMesh {
         for (ModelSpec.Part ch : parts.children.getOrDefault(p.name, List.of())) build(ch, b, spec, parts, world, boxes, glow);
     }
 
-    /** Normals of the continuous garment behind the narrow horizontal Blockbench slices.
+    /** Normals of the continuous surface behind the narrow horizontal Blockbench slices.
      * Without these, each tiny upward-facing ledge catches the sun as a separate white stripe. */
     private record Cloth(float centreZ, float aspect, float flare) {
         private static final Cloth SKIRT = new Cloth(.55f, .62f, .25f);
         private static final Cloth COAT = new Cloth(.15f, .58f, .06f);
+        private static final Cloth CHEEK = new Cloth(.2f, .67f, -.14f);
 
         static Cloth forPanel(String model, String part) {
+            if (model.startsWith("survivor_") || model.startsWith("zombie_")) {
+                if (model.equals("survivor_alice") && (part.startsWith("head_volume_") || part.startsWith("jaw_fold"))) return CHEEK;
+                if (part.startsWith("ragged_skirt_") || part.startsWith("skirt_")
+                        || part.startsWith("flared_split_lower_") || part.startsWith("broad_poncho_")) return SKIRT;
+                if (part.startsWith("torso") || part.startsWith("coat_tail_") || part.startsWith("lab_coat_")
+                        || part.startsWith("coat_panel_") || part.startsWith("long_dark_coat_")
+                        || part.startsWith("long_ragged_uniform_") || part.startsWith("torn_tunic_")) return COAT;
+                return null;
+            }
             if (!model.startsWith("host_")) return null;
             if (part.startsWith("ragged_skirt_")) return SKIRT;
             return part.startsWith("white_tunic_volume_") || part.startsWith("tapered_jumpsuit_")

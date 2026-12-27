@@ -174,20 +174,24 @@ def animate(model, name, bones):
         walking = a['name'] == 'walk'
         if not walking:
             a['length'] = STYLE[name][0]
-        # 20 samples give both leading legs their own heel/flat/toe keys and matching loop tangents.
-        a['animators'] = {}
-        for i in range(21):
-            pose = locomotion(name, bones, soles, walking, (i % 20) / 20)
-            for k, v in pose.items():
-                key = bones[k]['uuid']
-                track = a['animators'].setdefault(key, {'name': k, 'type': 'bone', 'keyframes': []})
-                track['keyframes'].append(
-                    {
-                        'channel': 'position' if k == 'root' else 'rotation',
-                        'data_points': [dict(zip('xyz', [round(x, 4) for x in v]))],
-                        'uuid': str(uuid.uuid5(uuid.UUID(a['uuid']), f'{k}/{i}')),
-                        'time': round(i * a['length'] / 20, 5),
-                        'color': -1,
-                        'interpolation': 'catmullrom',
-                    }
-                )
+        write_cycle(a, bones, lambda t: locomotion(name, bones, soles, walking, t))
+
+
+def write_cycle(a, bones, sample):
+    # 20 samples give both leading legs their own heel/flat/toe keys and matching loop tangents.
+    a['animators'] = {}
+    for i in range(21):
+        pose = sample((i % 20) / 20)
+        for k, v in pose.items():
+            key = bones[k]['uuid']
+            track = a['animators'].setdefault(key, {'name': k, 'type': 'bone', 'keyframes': []})
+            track['keyframes'].append(
+                {
+                    'channel': 'position' if k == 'root' else 'rotation',
+                    'data_points': [dict(zip('xyz', [round(x, 4) for x in v]))],
+                    'uuid': str(uuid.uuid5(uuid.UUID(a['uuid']), f'{k}/{i}')),
+                    'time': round(i * a['length'] / 20, 5),
+                    'color': -1,
+                    'interpolation': 'catmullrom',
+                }
+            )

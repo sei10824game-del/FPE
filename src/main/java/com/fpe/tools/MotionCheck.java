@@ -62,7 +62,10 @@ public final class MotionCheck {
         ModelPart root = s.layerDefinition().bakeRoot();
         ModelParts parts = new ModelParts(root, s);
         BoneMesh mesh = BoneMesh.of(s, parts);
-        if (mesh.footing == null && (s.name.startsWith("host_") || s.name.startsWith("paperblight")))
+        boolean noShoes = List.of("zombie_skell", "zombie_abbie", "zombie_cubbie").contains(s.name);
+        if (noShoes && mesh.footing != null) throw new AssertionError(s.name + " must keep the authored hem height");
+        if (mesh.footing == null && (s.name.startsWith("host_") || s.name.startsWith("paperblight")
+                || s.name.startsWith("survivor_") || s.name.startsWith("zombie_") && !noShoes))
             throw new AssertionError(s.name + " missing paired shoes");
         if (mesh.footing != null) checkFooting(s, parts, mesh.footing);
         for (String clip : new String[] {"", "sweep", "walk", "death"}) for (float t : new float[] {0, 7.3f, 16}) {
