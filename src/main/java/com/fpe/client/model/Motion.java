@@ -14,6 +14,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Per-entity client motion on top of the authored clips: cross-fades between clips, inertia for hair / cloth / tails, body lean, flinches
@@ -84,6 +85,9 @@ public final class Motion {
     }
 
     final Rig rig;
+    /** World-space positions from the animated face. A late effect can also use last frame's pose. */
+    public record Eyes(Vec3 left, Vec3 right, float age) {}
+    public Eyes eyes;
     private final float[] snap, last, off, vel;
     private String clip;
     private float blendFrom, blendLen, time = Float.NaN, pitch, bank;

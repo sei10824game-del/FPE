@@ -116,6 +116,29 @@ public final class PaperblightHostGameTests {
         var beams = h.getLevel().getEntitiesOfClass(FpeFx.class, claire.getBoundingBox().inflate(2),
                 fx -> fx.kind() == FpeFx.Kind.BEAM && fx.getOwner() == claire);
         h.assertTrue(!beams.isEmpty() && beams.get(0).param() > 5, "Laser damage must have a visible beam");
+        h.assertTrue(beams.get(0).emitterId() == claire.getId(), "Client must know which Claire emitted this beam");
+        h.succeed();
+    }
+
+    @GameTest(template = "combat_empty")
+    public static void simultaneousRaysKeepTheirEmitters(GameTestHelper h) {
+        var a = host(h, Role.CLAIRE, 3, 2);
+        var b = host(h, Role.CLAIRE, 7, 2);
+        a.setTarget(host(h, Role.LANA, 3, 7));
+        b.setTarget(host(h, Role.EDWARD, 7, 7));
+        for (var actor : java.util.List.of(a, b)) {
+            actor.forceAbility("eye_ray");
+            actor.animTime = 23;
+            actor.tick();
+            actor.tick();
+        }
+        var rays = h.getLevel().getEntitiesOfClass(FpeFx.class, a.getBoundingBox().inflate(6),
+                fx -> fx.kind() == FpeFx.Kind.BEAM && (fx.getOwner() == a || fx.getOwner() == b));
+        h.assertTrue(rays.size() == 2, "Each caster emits one visible pulse");
+        for (var actor : java.util.List.of(a, b)) {
+            h.assertTrue(rays.stream().anyMatch(ray -> ray.getOwner() == actor && ray.emitterId() == actor.getId()
+                    && ray.position().distanceToSqr(actor.getEyePosition()) < .001), "Swapped beam source");
+        }
         h.succeed();
     }
 

@@ -45,6 +45,8 @@ public class FpeFx extends Entity {
     private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(FpeFx.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> PARAM = SynchedEntityData.defineId(FpeFx.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(FpeFx.class, EntityDataSerializers.INT);
+    // Only the visual beam needs a client-side link. Damage ownership still uses the server UUID.
+    private static final EntityDataAccessor<Integer> EMITTER = SynchedEntityData.defineId(FpeFx.class, EntityDataSerializers.INT);
 
     @Nullable private UUID ownerId;
     private float damage;
@@ -63,6 +65,8 @@ public class FpeFx extends Entity {
     }
     public FpeFx param(float p) { entityData.set(PARAM, p); return this; }
     public FpeFx color(int argb) { entityData.set(COLOR, argb); return this; }
+    public FpeFx emitter(Entity source) { entityData.set(EMITTER, source.getId()); return this; }
+    public int emitterId() { return entityData.get(EMITTER); }
 
     public Kind kind() { return Kind.values()[Math.floorMod(entityData.get(KIND), Kind.values().length)]; }
     public int warmup() { return entityData.get(WARM); }
@@ -75,6 +79,7 @@ public class FpeFx extends Entity {
     protected void defineSynchedData() {
         entityData.define(KIND, 0); entityData.define(WARM, 10); entityData.define(LIFE, 40);
         entityData.define(RADIUS, 2f); entityData.define(PARAM, 0f); entityData.define(COLOR, 0xFFFFFFFF);
+        entityData.define(EMITTER, -1);
     }
 
     @Override
@@ -164,7 +169,7 @@ public class FpeFx extends Entity {
         switch (kind()) {
             case BEAM -> {
                 Vec3 end = position().add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(Math.max(0, param())));
-                return new AABB(position(), end).inflate(Math.max(0.025, radius()) * 1.5 + 0.05);
+                return new AABB(position(), end).inflate(Math.max(0.5, radius() * 1.6));
             }
             case RING_TRAP, RING_SHOCK -> { horizontal = Math.max(0.5, radius()); below = 0.1; above = 2.6; }
             case ARC, RIFT -> { horizontal = Math.max(0.5, radius() * 1.1); below = horizontal; above = horizontal; }

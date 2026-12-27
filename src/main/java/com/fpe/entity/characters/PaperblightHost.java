@@ -298,11 +298,10 @@ public final class PaperblightHost extends FpeEntity {
     }
 
     private void eyeRay(int tick) {
-        if (tick < 24 && tick % 4 == 0) {
-            FpeUtil.particles(this, role == Role.CLAIRE ? ParticleTypes.END_ROD : ParticleTypes.SQUID_INK,
-                    getEyePosition(), 5, 0.12, 0.12, 0.12, 0.008);
-        }
         if (role != Role.CLAIRE) {
+            // Claire's charge follows the pupils in the renderer. World-space sparks outlive the wind-up.
+            if (tick < 24 && tick % 4 == 0)
+                FpeUtil.particles(this, ParticleTypes.SQUID_INK, getEyePosition(), 5, .12, .12, .12, .008);
             // Hosts glare through puppet faces; only Claire has a literal laser.
             if (tick == 24) {
                 FpeUtil.sound(this, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 0.65f);
@@ -325,7 +324,7 @@ public final class PaperblightHost extends FpeEntity {
         Vec3 from = getEyePosition();
         Vec3 end = clippedEnd(from, beamDirection, 18);
         FpeUtil.fx(this, FpeFx.Kind.BEAM, from, 0, 4, 0.15f, 0, beam -> {
-            beam.param((float) from.distanceTo(end)).color(0xFFE9C8FF);
+            beam.emitter(this).param((float) from.distanceTo(end)).color(0xFFE9C8FF);
             beam.setYRot(beamYaw); beam.setXRot(beamPitch);
         });
         // These intentional pulses bypass ordinary hit cooldown only after segment intersection.

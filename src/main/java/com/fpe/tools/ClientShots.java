@@ -121,11 +121,13 @@ public final class ClientShots {
         run(s, "fill -16 -60 -3 16 -48 -3 minecraft:air");
         boolean line = what.equals("#line");
         boolean portrait = what.equals("#turn") || what.equals("#orbit");
-        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(line ? 30 : portrait ? 34 : 70));
+        boolean close = who.equals("paperblight_claire") && what.equals("eye_ray");
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(line || close ? 30 : portrait ? 34 : 70));
         if (line) { line(s, l, who.split("\\+")); return; }
         FpeEntity f = (FpeEntity) make(l, who);
         float k = Math.max(1, f.getBbHeight() / 3); // step back for giants
         run(s, String.format("tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", 3.7 * k, -60 + 2 * k, 3.9 * k, 0.1 * k, -60 + 1.3 * k, 0.9 * k));
+        if (close) run(s, "tp @a 2.65 -59.5 2.75 facing 0.0 -60.03 0.50");
         boolean walk = what.equals("#walk"), fight = what.equals("#fight");
         f.moveTo(walk ? -2 : 0, -60, walk ? 2.4 : 0, 0, 0);
         f.setNoAi(!walk && !fight);

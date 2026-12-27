@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -37,6 +36,7 @@ public class FpeRenderer<T extends FpeEntity> extends MobRenderer<T, SpecModel<T
     private int idx(T e) { return Math.min(specs.length - 1, Math.max(0, e.getVariant())); }
 
     private float partial;
+    private final Matrix4f toWorldAxes = new Matrix4f();
 
     @Override
     public void render(T e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
@@ -44,7 +44,7 @@ public class FpeRenderer<T extends FpeEntity> extends MobRenderer<T, SpecModel<T
         this.model = models[i];
         this.partial = pt;
         this.shadowRadius = specs[i].shadow * (1 - dissolve(e, pt));
-        Matrix4f toWorldAxes = new Matrix4f(ps.last().pose()).invert();
+        toWorldAxes.set(ps.last().pose()).invert();
         model.motion(e).beginFrame();
         super.render(e, yaw, pt, ps, buf, light);
         if (e.isInvisible() || dissolve(e, pt) >= 1) {
@@ -82,13 +82,16 @@ public class FpeRenderer<T extends FpeEntity> extends MobRenderer<T, SpecModel<T
 
     /** emissive faces with a pulse, and the dissolving body */
     static final class Surface<T extends FpeEntity> extends RenderLayer<T, SpecModel<T>> {
-        Surface(RenderLayerParent<T, SpecModel<T>> p) { super(p); }
+        private final FpeRenderer<T> renderer;
+        Surface(FpeRenderer<T> renderer) { super(renderer); this.renderer = renderer; }
 
         @Override
         public void render(PoseStack ps, MultiBufferSource buf, int light, T e, float ls, float la, float pt, float age, float hy, float hp) {
             if (e.isInvisible()) return;
             SpecModel<T> m = getParentModel();
             float gone = dissolve(e, pt);
+            if (m.spec.name.equals("paperblight_claire") && e.currentAbilityId().equals("eye_ray") && e.isAlive())
+                EyeBeam.focus(m, e, pt, ps, buf, renderer.toWorldAxes);
             if (gone > 0) {
                 // vanilla's dragon-death pair: noise with an alpha threshold lays down depth, the decal pass paints the body on what is left
                 m.renderToBuffer(ps, buf.getBuffer(RenderType.dragonExplosionAlpha(FxSpecs.NOISE)), light, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, gone);

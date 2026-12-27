@@ -49,7 +49,7 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
             case RING_TRAP -> ring(e, ps, buf, age);
             case RING_SHOCK -> shock(e, ps, buf, age);
             case ARC -> arc(e, ps, buf, age, pt);
-            case BEAM -> beam(e, ps, buf, age);
+            case BEAM -> EyeBeam.render(e, ps, buf, pt);
             case RIFT -> rift(e, ps, buf, age);
         }
     }
@@ -70,10 +70,20 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
 
     private static void quad(PoseStack ps, VertexConsumer c, float x1, float z1, float x2, float z2, float x3, float z3, float x4, float z4, float y, int argb) {
         Matrix4f m = ps.last().pose(); Matrix3f n = ps.last().normal();
-        int a = argb >>> 24, r = argb >> 16 & 255, g = argb >> 8 & 255, b = argb & 255;
-        float[][] p = {{x1, z1}, {x2, z2}, {x3, z3}, {x4, z4}};
-        for (float[] v : p) c.vertex(m, v[0], y, v[1]).color(r, g, b, a).uv(0.5f, 0.5f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(n, 0, 1, 0).endVertex();
-        for (int i = 3; i >= 0; i--) { float[] v = p[i]; c.vertex(m, v[0], y, v[1]).color(r, g, b, a).uv(0.5f, 0.5f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(n, 0, -1, 0).endVertex(); }
+        // Rings emit many segments per frame. Stream the two windings without per-segment arrays.
+        flat(c, m, n, x1, y, z1, argb, 1);
+        flat(c, m, n, x2, y, z2, argb, 1);
+        flat(c, m, n, x3, y, z3, argb, 1);
+        flat(c, m, n, x4, y, z4, argb, 1);
+        flat(c, m, n, x4, y, z4, argb, -1);
+        flat(c, m, n, x3, y, z3, argb, -1);
+        flat(c, m, n, x2, y, z2, argb, -1);
+        flat(c, m, n, x1, y, z1, argb, -1);
+    }
+
+    private static void flat(VertexConsumer c, Matrix4f m, Matrix3f n, float x, float y, float z, int col, int up) {
+        c.vertex(m, x, y, z).color(col >> 16 & 255, col >> 8 & 255, col & 255, col >>> 24)
+                .uv(.5f, .5f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(n, 0, up, 0).endVertex();
     }
 
     /** annular sector between radii r0..r1 from angle a0..a1 (radians, math angles in XZ plane) */
@@ -91,8 +101,12 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
     /** additive (light-only) quad with a colour per corner, visible from both sides */
     private static void glowQuad(PoseStack ps, VertexConsumer c, float[] a, float[] b, float[] d, float[] e, int ca, int cb, int cd, int ce) {
         Matrix4f m = ps.last().pose();
-        float[][] p = {a, b, d, e}; int[] col = {ca, cb, cd, ce};
-        for (int i : new int[] {0, 1, 2, 3, 3, 2, 1, 0}) c.vertex(m, p[i][0], p[i][1], p[i][2]).color(col[i] >> 16 & 255, col[i] >> 8 & 255, col[i] & 255, col[i] >>> 24).endVertex();
+        glow(c, m, a, ca); glow(c, m, b, cb); glow(c, m, d, cd); glow(c, m, e, ce);
+        glow(c, m, e, ce); glow(c, m, d, cd); glow(c, m, b, cb); glow(c, m, a, ca);
+    }
+
+    private static void glow(VertexConsumer c, Matrix4f m, float[] p, int col) {
+        c.vertex(m, p[0], p[1], p[2]).color(col >> 16 & 255, col >> 8 & 255, col & 255, col >>> 24).endVertex();
     }
 
     private static float[] polar(float r, float a, float y) { return new float[] {r * Mth.cos(a), y, r * Mth.sin(a)}; }
@@ -230,46 +244,6 @@ public class FpeFxRenderer extends EntityRenderer<FpeFx> {
     }
 
     private static float width(float u) { return u < 0.8f ? (float) Math.pow(u / 0.8f, 0.7) : 1 - (u - 0.8f) * 2.5f; }
-
-    private void beam(FpeFx e, PoseStack ps, MultiBufferSource buf, float age) {
-        float length = Math.max(0, e.param());
-        float radius = Math.max(.025f, e.radius());
-        float fade = 1 - Mth.clamp(age / Math.max(1, e.life()), 0, 1) * .5f;
-        ps.pushPose();
-        ps.mulPose(Axis.YP.rotationDegrees(-e.getYRot()));
-        ps.mulPose(Axis.XP.rotationDegrees(e.getXRot()));
-        beamTube(ps, vc(buf), length, radius * (.9f + .1f * Mth.sin(age * 2.6f)), alpha(e.color(), fade * .8f));
-        beamTube(ps, vc(buf), length, radius * .35f, alpha(0xFFFFFFFF, fade));
-        VertexConsumer g = add(buf);
-        int lit = light(e.color()), halo = alpha(lit, fade * .55f), none = alpha(lit, 0);
-        for (int i = 0; i < 4; i++) { // soft halo: four blades around the axis, fading outward
-            float a = i * Mth.HALF_PI + Mth.PI / 4, x = Mth.cos(a) * radius * 2.6f, y = Mth.sin(a) * radius * 2.6f;
-            glowQuad(ps, g, new float[] {0, 0, 0}, new float[] {x, y, 0}, new float[] {x, y, length}, new float[] {0, 0, length}, halo, none, none, halo);
-        }
-        ps.popPose();
-    }
-
-    private static void beamTube(PoseStack ps, VertexConsumer c, float length, float radius, int color) {
-        float[][] corners = {{-radius, -radius}, {radius, -radius}, {radius, radius}, {-radius, radius}};
-        Matrix4f pose = ps.last().pose();
-        Matrix3f normal = ps.last().normal();
-        for (int side = 0; side < 4; side++) {
-            float[] a = corners[side], b = corners[(side + 1) % 4];
-            float[][] points = {{a[0], a[1], 0}, {b[0], b[1], 0}, {b[0], b[1], length}, {a[0], a[1], length}};
-            for (int i : new int[] {0, 1, 2, 3, 3, 2, 1, 0}) {
-                float[] p = points[i];
-                c.vertex(pose, p[0], p[1], p[2]).color(color >> 16 & 255, color >> 8 & 255, color & 255, color >>> 24)
-                        .uv(.5f, .5f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(normal, 0, 1, 0).endVertex();
-            }
-        }
-        for (float z : new float[] {0, length}) {
-            for (int i : new int[] {0, 1, 2, 3, 3, 2, 1, 0}) {
-                float[] p = corners[i];
-                c.vertex(pose, p[0], p[1], z).color(color >> 16 & 255, color >> 8 & 255, color & 255, color >>> 24)
-                        .uv(.5f, .5f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(normal, 0, 0, 1).endVertex();
-            }
-        }
-    }
 
     @Override public ResourceLocation getTextureLocation(FpeFx e) { return FxSpecs.WHITE; }
 }
