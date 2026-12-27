@@ -62,6 +62,7 @@ public final class MotionCheck {
         ModelPart root = s.layerDefinition().bakeRoot();
         ModelParts parts = new ModelParts(root, s);
         BoneMesh mesh = BoneMesh.of(s, parts);
+        if (s.name.equals("insanity_circle")) checkTendril(s, parts);
         boolean noShoes = List.of("zombie_skell", "zombie_abbie", "zombie_cubbie").contains(s.name);
         if (noShoes && mesh.footing != null) throw new AssertionError(s.name + " must keep the authored hem height");
         if (mesh.footing == null && (s.name.startsWith("host_") || s.name.startsWith("paperblight")
@@ -82,6 +83,37 @@ public final class MotionCheck {
             if (b.dark < 0.35f || b.bright < 0.9f) return s.name + " shading " + b.dark + ".." + b.bright;
         }
         return "";
+    }
+
+    private static void checkTendril(ModelSpec s, ModelParts parts) {
+        float lowest = -Float.MAX_VALUE;
+        for (int frame = 0; frame < 192; frame++) {
+            AnimCtx c = new AnimCtx();
+            c.age = frame * 1.29f;
+            c.limbSwing = frame * .33f;
+            c.limbAmt = frame < 64 ? 0 : frame < 128 ? .34f : 1;
+            parts.resetAll();
+            s.animator.animate(parts, c);
+            Bounds feet = new Bounds();
+            subtree(s, parts, "bootR", feet);
+            subtree(s, parts, "bootL", feet);
+            float y = 16 * feet.b[4];
+            if (Math.abs(24 - y) > .01f) throw new AssertionError("Insanity footfall " + frame + ": " + y);
+            Bounds curl = new Bounds();
+            subtree(s, parts, "tent0", curl);
+            lowest = Math.max(lowest, 16 * curl.b[4]);
+        }
+        if (!(lowest > 0 && lowest <= 24)) throw new AssertionError("Insanity arm below ground " + lowest);
+        System.out.println("TENDRIL worst ground clearance " + (24 - lowest));
+    }
+
+    private static void subtree(ModelSpec s, ModelParts parts, String name, Bounds b) {
+        PoseStack pose = new PoseStack();
+        for (String ancestor : s.path(name)) {
+            if (ancestor.equals(name)) break;
+            parts.get(ancestor).translateAndRotate(pose);
+        }
+        parts.get(name).render(pose, b, 0, 0);
     }
 
     /** Independent reference: render both vanilla foot subtrees at partial strides and measure their actual vertices. */
@@ -109,14 +141,7 @@ public final class MotionCheck {
 
     private static float floorGap(ModelSpec s, ModelParts parts) {
         Bounds b = new Bounds();
-        for (String foot : List.of("foot_l", "foot_r")) {
-            PoseStack pose = new PoseStack();
-            for (String ancestor : s.path(foot)) {
-                if (ancestor.equals(foot)) break;
-                parts.get(ancestor).translateAndRotate(pose);
-            }
-            parts.get(foot).render(pose, b, 0, 0);
-        }
+        for (String foot : List.of("foot_l", "foot_r")) subtree(s, parts, foot, b);
         return 24 - 16 * b.b[4];
     }
 }

@@ -157,6 +157,9 @@ class Sculpt:
                 )
             ):
                 e['to'][2] = round(e['to'][2] + 0.22 * self.scale, 4)
+        self.save_atlas()
+
+    def save_atlas(self):
         buf = io.BytesIO()
         self.sheet.save(buf, 'PNG', compress_level=7)
         self.d['textures'][0]['source'] = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()

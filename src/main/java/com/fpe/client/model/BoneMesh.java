@@ -99,6 +99,8 @@ public final class BoneMesh {
         private static final Cloth CHEEK = new Cloth(.2f, .67f, -.14f);
 
         static Cloth forPanel(String model, String part) {
+            if (part.startsWith("fold_lining")) return SKIRT;
+            if (part.startsWith("fold_skull_") || part.startsWith("fold_face_")) return CHEEK;
             if (model.startsWith("survivor_") || model.startsWith("zombie_")) {
                 if (model.equals("survivor_alice") && (part.startsWith("head_volume_") || part.startsWith("jaw_fold"))) return CHEEK;
                 if (part.startsWith("ragged_skirt_") || part.startsWith("skirt_")

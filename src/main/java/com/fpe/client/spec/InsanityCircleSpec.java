@@ -9,8 +9,7 @@ import com.fpe.client.model.ModelSpec.Pattern;
 
 /**
  * FPE Insanity Miss Circle: huge black spiky mane + two tall horns, a single red spider-pupil eye, dark jacket with white collar and buttons,
- * baggy white striped trousers, tall striped boots, drawing compass (with a banded pencil leg) in the left hand and a hugely swollen black
- * clawed right hand about as long as the compass. Keyed to entity/characters/InsanityCircle.
+ * baggy white striped trousers, tall striped boots, drawing compass (with a banded pencil leg) in the left hand and a long jointed tendril on the right arm. Keyed to entity/characters/InsanityCircle.
  */
 public final class InsanityCircleSpec {
     private InsanityCircleSpec() {}
@@ -18,6 +17,8 @@ public final class InsanityCircleSpec {
     static final int INK = 0x0B0A10, INK2 = 0x1A1822, INK3 = 0x2B2833, FACE = 0xE8E6EC, FACE_D = 0xB4B2BC, JACKET = 0x15141C, WHITE = 0xF2F2F6, GREY = 0xB9BAC2,
             GREY_D = 0x8B8C96, STEEL = 0xC4C7CF, STEEL_D = 0x8E919B, WOOD = 0xD8C9A0, RED = 0xFF1428;
 
+    // Absolute directions in the plane of the hanging curl, from wrist to tip.
+    private static final float[] COIL = {48, 90, 135, 177, 196, 171, 130, 88, 44, -6};
     public static final ModelSpec SPEC = build();
 
     private static ModelSpec build() {
@@ -29,11 +30,12 @@ public final class InsanityCircleSpec {
         for (int s = -1; s <= 1; s += 2) {
             String k = s < 0 ? "R" : "L";
             float x = 2.4f * s;
-            m.part("leg" + k, "spin", x, 12, 0, -2.7f, 0, -2.7f, 5.4f, 8, 5.4f, WHITE).pattern(Pattern.STRIPE_H, GREY, 2).grain(0.03f);
-            m.part("cuff" + k, "leg" + k, x, 19, 0, -3, 0, -3, 6, 2, 6, WHITE).decor(Face.FRONT, 0, 1, 6, 1, GREY_D);
-            m.part("boot" + k, "leg" + k, x, 20, 0, -2.4f, 0, -2.4f, 4.8f, 4, 4.8f, INK2).decor(Face.FRONT, 0, 0, 5, 1, WHITE).decor(Face.FRONT, 0, 2, 5, 1, WHITE)
+            m.part("leg" + k, "spin", x, 12, 0, -2.7f, 0, -2.7f, 5.4f, 5.6f, 5.4f, WHITE).pattern(Pattern.STRIPE_H, GREY, 2).grain(0.03f);
+            m.part("shin" + k, "leg" + k, x, 17, 0, -2.67f, -.6f, -2.68f, 5.34f, 3.6f, 5.36f, WHITE).pattern(Pattern.STRIPE_H, GREY, 2);
+            m.part("cuff" + k, "shin" + k, x, 19, 0, -3, 0, -3, 6, 2, 6, WHITE).decor(Face.FRONT, 0, 1, 6, 1, GREY_D);
+            m.part("boot" + k, "shin" + k, x, 20, 0, -2.4f, 0, -2.4f, 4.8f, 4, 4.8f, INK2).decor(Face.FRONT, 0, 0, 5, 1, WHITE).decor(Face.FRONT, 0, 2, 5, 1, WHITE)
                     .decor(Face.RIGHT, 0, 0, 5, 1, WHITE).decor(Face.LEFT, 0, 0, 5, 1, WHITE).decor(Face.RIGHT, 0, 2, 5, 1, WHITE).decor(Face.LEFT, 0, 2, 5, 1, WHITE);
-            m.part("toe" + k, "boot" + k, x, 23.2f, 0, -2.4f, -0.8f, -5, 4.8f, 1.8f, 2.6f, INK);
+            m.part("toe" + k, "boot" + k, x, 23.2f, 0, -2.4f, -0.8f, -5, 4.8f, 1.6f, 2.6f, INK);
         }
         // torso: dark jacket, white shirt front + collar, white buttons
         m.part("waist", "spin", 0, 12, 0, -4.3f, -2, -2.5f, 8.6f, 3, 5, WHITE).pattern(Pattern.STRIPE_H, GREY, 2);
@@ -49,6 +51,11 @@ public final class InsanityCircleSpec {
                 .decor(Face.FRONT, 0, 2, 4, 4, INK).decor(Face.FRONT, 1, 3, 2, 2, 0x300408)
                 .decorGlow(Face.FRONT, 1, 3, 2, 2, RED).decor(Face.FRONT, 0, 1, 1, 1, INK).decor(Face.FRONT, 4, 3, 1, 1, INK).decor(Face.FRONT, 2, 6, 1, 1, INK)
                 .decor(Face.FRONT, 4, 1, 3, 1, FACE_D).decor(Face.FRONT, 5, 5, 2, 2, FACE_D);
+        m.part("brow", "head", -1.86f, -5.18f, -3.64f, -2.15f, -.28f, -.15f, 4.3f, .56f, .24f, INK).rot(0, 0, 19);
+        m.part("pupil", "head", -1.87f, -3.85f, -3.68f, -.27f, -1.12f, -.06f, .54f, 2.24f, .19f, 0x260616);
+        m.part("catchlight", "pupil", -2.35f, -4.29f, -3.74f, -.24f, -.22f, -.09f, .48f, .45f, .23f, 0xffddd6).glow();
+        m.part("grin", "head", -1.25f, -1.23f, -3.64f, -1.4f, -.15f, -.11f, 2.8f, .3f, .24f, INK).rot(0, 0, 9);
+        m.part("grinEnd", "head", -2.61f, -1.64f, -3.64f, -.71f, -.14f, -.1f, 1.05f, .28f, .24f, INK).rot(0, 0, 40);
         m.part("fringe", "head", 0, -4, -3.7f, 0.3f, -3.6f, -0.4f, 3.9f, 7.4f, 0.9f, INK).pattern(Pattern.STRIPE_V, INK2, 1);
         m.part("lockR", "head", -3.9f, -6, -1, -1.2f, 0, -2.6f, 1.6f, 13, 6.4f, INK).rot(0, 0, 5);
         m.part("lockL", "head", 3.9f, -6, -1, -0.4f, 0, -2.6f, 1.6f, 13, 6.4f, INK).rot(0, 0, -5);
@@ -61,12 +68,21 @@ public final class InsanityCircleSpec {
             m.part("mane" + i, "head", (float) Math.sin(r) * 4.5f, -3 - (float) Math.abs(Math.cos(r)) * 3, 2 + (float) Math.cos(r) * 2f, -1, 0, -0.6f, 2, len, 1.4f, i % 2 == 0 ? INK : INK2)
                     .rot(18 + (i % 3) * 10, 0, a * 0.55f);
         }
+        for (int side : new int[] {-1, 1}) {
+            for (int i = 0; i < 4; i++) {
+                float y = -5 + 5.5f * i, len = 8.5f + i;
+                String key = "tuft" + side + "_" + i;
+                m.part(key, "hairBack", side * 4.6f, y, 4, -2.1f, -1, -1.65f, 4.2f, len, 3.3f,
+                        i % 2 == 0 ? INK : INK2).rot(14, 0, -side * (54 - 4 * i));
+                m.part(key + "tip", key, side * 4.6f, y + len - 2, 4, -1.08f, 0, -1, 2.16f, 4, 2, INK2).rot(0, 0, -side * 12);
+            }
+        }
         m.part("hornA", "head", -1.9f, -8, 0.2f, -1, -6.5f, -1, 2, 6.5f, 2, INK).rot(-14, 0, -24).grain(0.02f);
         m.part("hornB", "head", 2.1f, -8, 0.2f, -1, -8, -1, 2, 8, 2, INK).rot(-10, 0, 26).grain(0.02f);
         m.part("hornC", "head", 0.1f, -8, 1.4f, -0.8f, -6, -0.8f, 1.6f, 6, 1.6f, INK2).rot(-20, 0, 2);
 
         // left arm: compass
-        m.part("armL", "torso", 5.7f, 1.5f, 0, -2, -1, -2, 4, 8, 4, JACKET).rot(-30, 0, -4).decor(Face.FRONT, 0, 6, 4, 2, INK2);
+        m.part("armL", "torso", 5.7f, 1.5f, 0, -2, -1, -2, 4, 9.6f, 4, JACKET).rot(-30, 0, -4).decor(Face.FRONT, 0, 6, 4, 2, INK2);
         m.part("foreL", "armL", 5.7f, 9.5f, 0, -1.8f, 0, -1.8f, 3.6f, 6, 3.6f, JACKET).rot(-26, 0, 0).decor(Face.FRONT, 0, 4, 4, 1, WHITE);
         m.part("handL", "foreL", 5.7f, 15.5f, 0, -1.5f, 0, -1.5f, 3, 3, 3, FACE);
         m.group("compass", "handL", 5.7f, 17, -0.5f).rot(48, 0, 0);
@@ -85,7 +101,7 @@ public final class InsanityCircleSpec {
             int wd = Math.max(2, Math.round(5.4f - i * 0.38f));
             m.part("tent" + i, par, -5.9f, 13.5f + i * 6.5f, 0, -wd / 2f, 0, -wd / 2f, wd, 6.5f, wd, i % 2 == 0 ? INK : INK2).grain(0.05f)
                     .decor(Face.FRONT, 0, 1, 1, 1, 0x4A2030).decor(Face.FRONT, Math.max(0, wd - 1), 4, 1, 1, 0x4A2030)
-                    .rot(i == 0 ? 6 : i < 3 ? 4 : -22, 0, 0);
+                    .rot(0, 0, COIL[i] - (i == 0 ? 0 : COIL[i - 1]));
             if (i % 2 == 1) m.part("tspike" + i, "tent" + i, -5.9f, 13.5f + i * 6.5f + 3, 0, -0.4f, 0, 1.6f, 0.8f, 0.8f, 3, INK3).rot(30, 0, 0);
             par = "tent" + i;
         }
@@ -95,30 +111,67 @@ public final class InsanityCircleSpec {
         return m;
     }
 
-    /** bend all tentacle segments: base curl on the first, rest follow */
-    private static void tent(ModelParts m, float first, float rest, float up, float dn) {
-        for (int i = 0; i < 10; i++) m.addRot("tent" + i, (i == 0 ? 0 : -1) * 0 + (i > 2 ? (-18 * up + 30 * dn) : (-6 * up + 8 * dn)) * rest, 0, 0);
+    /** Extend on the hit ticks. Propagate the recoil out to the tip before returning to the coil. */
+    private static void tendril(ModelParts m, AnimCtx c) {
+        float t = c.t;
+        float reach = switch (c.ability) {
+            case "tentacle_spear" -> Anim.curve(t, 0, 0, 12, 0, 16, 1, 21, 1, 34, 0);
+            case "tentacle_grab" -> Anim.curve(t, 0, 0, 9, 0, 14, 1, 17, 1, 27, .29f, 38, .29f, 42, .87f, 50, 0);
+            case "tentacle_slam" -> Anim.curve(t, 0, 0, 7, 0, 17, .8f, 21, 1, 25, 1, 40, 0);
+            case "tentacle_lash" -> Anim.curve(t, 0, 0, 6, 0, 12, 1, 15, .52f, 19, 1, 22, .52f, 26, 1, 37, 0);
+            case "tentacle_backhand" -> Anim.curve(t, 0, 0, 6, .3f, 12, .84f, 16, .7f, 28, 0);
+            default -> 0;
+        };
+        float aim = c.is("tentacle_slam") ? Anim.curve(t, 0, -160, 17, -160, 21, -75) : -82;
+        if (reach > 0) {
+            var arm = m.get("armR");
+            arm.xRot += reach * ((float) Math.toRadians(aim) - m.get("torso").xRot - arm.xRot);
+            arm.zRot *= 1 - reach;
+        }
+        m.rot("foreR", 0, (1 - reach) * (52 + 5 * Anim.sinr(c.age * .083f)), 9 * (1 - reach));
+        float prev = 0;
+        for (int i = 0; i < COIL.length; i++) {
+            float wave = Anim.sinr(c.age * .112f - i * .57f);
+            float loose = COIL[i] + wave * (5 + .65f * i) + 6 * c.walk() * Anim.sinr(c.limbSwing * .55f - i * .46f);
+            float angle = loose * (1 - reach) + (4 + 2 * wave) * reach;
+            m.rot("tent" + i, 1.8f * wave * (1 - reach), 0, angle - prev);
+            prev = angle;
+        }
     }
 
     private static void animate(ModelParts m, AnimCtx c) {
         float a = c.age, t = c.t, w = c.walk(), ls = c.limbSwing;
 
-        // idle: heavy hunch, eye-twitch sway; walk: lumbering with the claw dragging
+        float step = ls * .55f;
+        float compression = 0;
+        // A yielding knee at heel strike and a level sole during the supporting half-step.
         for (String k : new String[] {"R", "L"}) {
-            float ph = k.equals("R") ? 0 : 3.14159f, sw = Anim.sinr(ls * 0.55f + ph) * w;
-            m.addRot("leg" + k, sw * 36, 0, 0);
-            m.addRot("boot" + k, Math.max(0, -sw) * 22, 0, 0);
+            float ph = step + (k.equals("R") ? 0 : (float) Math.PI);
+            float swing = Anim.sinr(ph) * w;
+            float lift = Math.max(0, -Anim.sinr(ph + 1.570796f)) * w;
+            float bend = 8 + lift * lift * 46;
+            float hip = swing * 25 - bend * .57f;
+            m.addRot("leg" + k, hip, 0, 0);
+            m.addRot("shin" + k, bend, 0, 0);
+            // The toe projects five pixels ahead of the ankle. A small toe-down
+            // rotation can put it lower than the supporting heel at partial speed.
+            float roll = 4 * lift * lift;
+            m.addRot("boot" + k, -hip - bend + roll, 0, 0);
+            float depth = 5 * (float) Math.cos(Math.toRadians(hip)) + 3 * (float) Math.cos(Math.toRadians(hip + bend))
+                    + 4 * (float) Math.cos(Math.toRadians(roll)) + 5 * (float) Math.sin(Math.toRadians(roll));
+            compression = Math.max(compression, depth);
         }
+        m.move("spin", 0, 12 - compression, 0);
+        m.move("pupil", -.32f * Anim.sinr(.18f * a), .12f * Anim.sinr(.12f * a), 0);
+        m.addRot("brow", 0, 0, 4 * Anim.sinr(a * .09f) + (c.idle() ? 0 : 6));
         m.addRot("torso", 6 + Anim.sinr(a * 0.07f) * 1.6f + w * 5, Anim.sinr(ls * 0.55f) * 6 * w, 0);
         m.addRot("head", 8 + Anim.sinr(a * 0.05f + 1) * 3, Math.max(-40, Math.min(40, c.headYaw)) * 0.7f + Anim.sinr(a * 0.33f) * (c.idle() ? 1.5f : 0), Anim.sinr(a * 0.04f) * 2);
         m.addRot("armR", Anim.sinr(ls * 0.55f) * 18 * w + Anim.sinr(a * 0.06f) * 2, 0, 0);
-        for (int i = 0; i < 10; i++) m.addRot("tent" + i, Anim.sinr(a * 0.1f - i * 0.55f) * 7 + Anim.sinr(ls * 0.55f - i * 0.4f) * 8 * w, 0, Anim.sinr(a * 0.08f - i * 0.5f) * 5);
         m.addRot("armL", Anim.sinr(ls * 0.55f + 3.14f) * 10 * w, 0, 0);
-        m.addRot("compass", Anim.sinr(a * 0.09f) * 3 + w * 4, 0, 0);
+        m.addRot("compass", Anim.sinr(a * .09f) * 3 - 15 + w * 3, -19, -6);
         m.addRot("hairBack", 3 + Anim.sinr(a * 0.05f) * 2 + w * 8, 0, 0);
         for (int i = 0; i < 18; i++) m.addRot("mane" + i, Anim.sinr(a * 0.1f + i * 0.6f) * 6 + w * 10, 0, Anim.sinr(a * 0.07f + i) * 3);
         m.addRot("hornA", Anim.sinr(a * 0.04f) * 2, 0, 0);
-        m.move("spin", 0, Anim.sinr(ls * 1.1f) * 0.5f * w, 0);
         m.scale("torso", 0.9f, 1, 0.9f);
         m.scale("root", 1.516f, 1.678f, 1.516f);   // taller body: head top matches Miss Circle (horns trimmed to keep overall height)
 
@@ -159,7 +212,7 @@ public final class InsanityCircleSpec {
             m.show("compass", !(t > 17 && t < 36));
         } else if (c.is("draw_circle")) {
             float st = Anim.curve(t, 0, 0, 8, 1, 46, 1, 56, 0);
-            m.move("spin", 0, 6 * st, 0);
+            m.move("spin", 0, 1.4f * st, 0);
             m.addRot("torso", 22 * st, Anim.linear(t, 0, 0, 8, 0, 44, 720), 0);
             m.addRot("armL", -50 * st, 0, 60 * st);
             m.addRot("compass", 52 * st, 0, 0);
@@ -171,28 +224,24 @@ public final class InsanityCircleSpec {
             float dn = Anim.curve(t, 0, 0, 18, 0, 21, 1, 36, 1, 44, 0);
             m.addRot("torso", -22 * up + 34 * dn, Anim.curve(t, 0, 0, 17, -18, 21, 12, 44, 0), 0);
             m.addRot("armR", -170 * up + 185 * dn, 0, 10 * up);
-            tent(m, -(-30 * up) , 1, up, dn);
             m.addRot("head", -10 * up + 12 * dn, 0, 0);
             m.addRot("armL", 20 * dn, 0, 0);
         } else if (c.is("tentacle_lash")) {
             m.addRot("torso", 8, Anim.curve(t, 0, 0, 10, 30, 14, -26, 19, 30, 24, -26, 28, 20, 40, 0), 0);
             float r = Anim.curve(t, 0, 0, 6, -100, 12, 40, 14, -110, 19, 40, 21, -110, 26, 40, 32, 0, 40, 0);
             m.addRot("armR", r, 0, 0);
-            for (int i = 0; i < 10; i++) m.addRot("tent" + i, (r < 0 ? -24 : 18) * (i < 4 ? 0.4f : 1), 0, 0);
             m.addRot("legR", -14, 0, 0); m.addRot("legL", 14, 0, 0);
         } else if (c.is("tentacle_spear")) {
             float dr = Anim.curve(t, 0, 0, 14, 1, 16, 0, 36, 0);
             float th = Anim.curve(t, 0, 0, 14, 0, 17, 1, 26, 1, 36, 0);
             m.addRot("torso", -10 * dr + 24 * th, 0, 0);
             m.addRot("armR", -40 * dr - 85 * th, 0, -8 * th);
-            for (int i = 0; i < 10; i++) m.addRot("tent" + i, (30 + 22) * dr * (i > 2 ? 1 : 0.4f) + (-22 - 0) * 0 - 24 * th * (i > 0 ? 1 : 0) * -1 * 0 + 22 * th * (i > 0 ? 1 : 0), 0, 0);
             m.addRot("legR", -22 * th, 0, 0); m.addRot("legL", 18 * th, 0, 0);
         } else if (c.is("tentacle_grab")) {
             float re = Anim.curve(t, 0, 0, 12, 1, 14, 0, 50, 0);
             float gr = Anim.curve(t, 0, 0, 12, 0, 15, 1, 26, 1, 40, 0.8f, 42, 0, 50, 0);
             m.addRot("torso", -6 * re + 14 * gr, 0, 0);
             m.addRot("armR", -40 * re - 80 * gr, 0, -10 * gr);
-            for (int i = 0; i < 10; i++) m.addRot("tent" + i, 20 * re * (i > 2 ? 1 : 0.3f) - (i > 4 ? 40 : 6) * gr, 0, 0);
             m.addRot("head", 6 * gr, 0, 0);
         } else if (c.is("tentacle_erupt")) {
             float up = Anim.curve(t, 0, 0, 14, 1, 17, 0.6f, 46, 0);
@@ -275,5 +324,12 @@ public final class InsanityCircleSpec {
             m.addRot("head", 0, -20 * xm_wd + 24 * xm_bh, 0);
             m.addRot("legR", -10 * xm_bh, 0, 0); m.addRot("legL", 10 * xm_bh, 0, 0);
         }
-}
+        if (c.is("tentacle_slam") || c.is("tentacle_spear") || c.is("tentacle_grab") || c.is("tentacle_lash")) {
+            // Brace the compass outside the opposite shoulder during a right-handed thrust.
+            float brace = Anim.curve(t, 0, 0, 7, 1, c.dur - 8, 1, c.dur, 0);
+            m.addRot("armL", -42 * brace, 0, -21 * brace);
+            m.addRot("compass", 8 * brace, -12 * brace, 0);
+        }
+        tendril(m, c);
+    }
 }
