@@ -5,6 +5,7 @@ import java.util.List;
 import com.fpe.entity.TerrainCombat;
 import com.fpe.entity.TeacherTactics;
 import com.fpe.entity.Ability;
+import com.fpe.entity.CombatTechniques;
 import com.fpe.entity.FpeEntity;
 import com.fpe.entity.MotionArts;
 import com.fpe.entity.FpeFx;
@@ -492,6 +493,7 @@ public class MissThavel extends FpeEntity {
                 FpeUtil.sound(e, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1f, 0.6f);
             }
         }).end((e, t, tk) -> ((MissThavel) e).held = null));
+        out.add(CombatTechniques.alphabetBeats());
     }
 
     /** ink bleed: black hearts (wither) for a short while */

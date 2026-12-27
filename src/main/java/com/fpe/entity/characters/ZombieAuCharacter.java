@@ -4,6 +4,7 @@ import java.util.List;
 import com.fpe.entity.*;
 import com.fpe.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -51,6 +52,19 @@ public final class ZombieAuCharacter extends FpeEntity {
     }
     private final Role role;
     private LivingEntity held;
+    private boolean bookCaught;
+
+    @Override public boolean hurt(DamageSource source, float amount) {
+        if (role == Role.SURVIVOR_KEVIN && isAlive() && !level().isClientSide && amount > 0 && !bookCaught
+                && CombatTechniques.catchesBlow(this, source)) {
+            bookCaught = true;
+            FpeUtil.sound(this, SoundEvents.SHIELD_BLOCK, .94f, 1.18f);
+            FpeUtil.particles(this, ParticleTypes.ENCHANTED_HIT, FpeUtil.ahead(this,.64,1.2), 11,.19,.26,.19,.05);
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
     private final SurvivorRescue rescue = new SurvivorRescue();
     private Vec3 grabOrigin = Vec3.ZERO;
     public ZombieAuCharacter(EntityType<? extends FpeEntity> type, Level level, Role role) { super(type, level); this.role=role; }
@@ -90,6 +104,11 @@ public final class ZombieAuCharacter extends FpeEntity {
         }));
         out.add(Ability.of("rally",44,220).range(0,10).weight(2).faceUntil(16).tick((e,t,k)->{if(k==20)rally();}));
         out.add(Ability.of("frenzy",66,180).range(0,reach()+1).weight(4).faceUntil(9).when(FpeEntity::isEnraged).tick((e,t,k)->{if(k==14||k==30||k==46)cut(1.05f,100,.5,.2);}));
+        if (role == Role.ZOMBIE_SKELL) out.add(CombatTechniques.wingDraft());
+        if (role == Role.SURVIVOR_KEVIN)
+            out.add(Ability.of(CombatTechniques.BOOK, 34, 107).range(0, 2.55).weight(4).faceUntil(6)
+                    .start((e,t,k) -> bookCaught = false)
+                    .tick((e,t,k) -> CombatTechniques.bookStrike(e, k, bookCaught)));
     }
     @Override public void cancelAbility() { held=null; super.cancelAbility(); }
     @Override protected void onAbilityStart(Ability ability, LivingEntity target) {

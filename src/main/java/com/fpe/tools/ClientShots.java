@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fpe.FpeMod;
+import com.fpe.entity.CombatTechniques;
 import com.fpe.entity.FpeEntity;
 import com.fpe.entity.MotionArts;
 
@@ -85,6 +86,13 @@ public final class ClientShots {
             });
         }
         if (clock == from) { mc.getSingleplayerServer().execute(() -> act(mc.getSingleplayerServer(), what)); shot = 0; }
+        if (what.equals(CombatTechniques.BOOK) && elapsed == 11) {
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> {
+                if (server.overworld().getEntity(id) instanceof FpeEntity f && f.getTarget() instanceof Mob foe)
+                    foe.doHurtTarget(f);
+            });
+        }
         if (elapsed >= 0 && elapsed % FRAME_STEP == 0) pending = who + "_" + what.replace("#", "") + "_" + String.format("%02d", shot++);
         if (clock > from + length + 6) {
             System.out.printf("SHOTS %s %s %.1f fps%n", SCENES.get(scene)[0], what, frames / ((System.nanoTime() - started) / 1e9));
@@ -132,6 +140,26 @@ public final class ClientShots {
         float k = Math.max(1, f.getBbHeight() / 3); // step back for giants
         run(s, String.format("tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", 3.7 * k, -60 + 2 * k, 3.9 * k, 0.1 * k, -60 + 1.3 * k, 0.9 * k));
         if (close) run(s, "tp @a 2.65 -59.5 2.75 facing 0.0 -60.03 0.50");
+        double spacing = switch (what) {
+            case CombatTechniques.RIM, CombatTechniques.CROSS -> 3.5;
+            case CombatTechniques.BEATS -> 3;
+            case CombatTechniques.DRAFT -> 4.4;
+            case CombatTechniques.LIFT -> 2.25;
+            case CombatTechniques.BOOK -> 1.82;
+            default -> 0;
+        };
+        if (spacing > 0) {
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(50));
+            // Command-facing uses the feet anchor. Offset the aim by spectator eye height.
+            run(s, switch (what) {
+                case CombatTechniques.DRAFT -> "tp @a 6.0 -56.95 5.6 facing 0.0 -59.45 1.64";
+                case CombatTechniques.CROSS -> "tp @a 3.85 -55.85 6.75 facing 0.0 -60.81 2.03";
+                case CombatTechniques.BEATS -> "tp @a 2.69 -56.9 7.10 facing 0.0 -60.12 1.81";
+                case CombatTechniques.BOOK -> "tp @a 3.01 -59.55 2.57 facing 0.0 -60.49 0.90";
+                case CombatTechniques.LIFT -> "tp @a 5.76 -57.99 3.79 facing 0.0 -59.46 1.09";
+                default -> "tp @a 5.49 -57.25 5.01 facing 0.0 -59.77 1.69";
+            });
+        }
         boolean walk = what.equals("#walk"), fight = what.equals("#fight");
         f.moveTo(walk ? -2 : 0, -60, walk ? 2.4 : 0, 0, 0);
         f.setNoAi(!walk && !fight);
@@ -140,11 +168,39 @@ public final class ClientShots {
         length = what.equals("#death") ? FpeEntity.DEATH_TICKS : fight ? 120
                 : what.equals("#face") ? 32 : portrait ? 64 : 30;
         for (var a : f.abilities()) if (a.id.equals(what)) length = a.duration;
+        if (spacing > 0) {
+            Mob partner = trainingPartner(l, 0, spacing);
+            if (what.equals(CombatTechniques.LIFT) || what.equals(CombatTechniques.DRAFT)
+                    || what.equals(CombatTechniques.RIM)) {
+                partner.setNoAi(false);
+                partner.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+            }
+            f.setTarget(partner);
+            if (what.equals(CombatTechniques.BEATS)) {
+                trainingPartner(l, -2.24, 2.5);
+                trainingPartner(l, 2.24, 2.5);
+            }
+            return;
+        }
         Mob dummy = EntityType.IRON_GOLEM.create(l);
         dummy.moveTo(walk ? 7 : 0, -60, walk ? -8.4 : moves(what) ? 4.5 : 2.6, 180, 0);
         dummy.setNoAi(true);
         dummy.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
         if (walk || fight || !what.startsWith("#")) { l.addFreshEntity(dummy); f.setTarget(dummy); }
+    }
+
+    /** A grounded opponent that can actually be launched, pulled or turned aside. Only in the shot world. */
+    private static Mob trainingPartner(ServerLevel level, double x, double z) {
+        Mob mob = EntityType.HUSK.create(level);
+        mob.moveTo(x, -60, z, 180, 0);
+        mob.setNoAi(true);
+        mob.setYHeadRot(180);
+        mob.setYBodyRot(180);
+        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+        mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0);
+        mob.setHealth(200);
+        level.addFreshEntity(mob);
+        return mob;
     }
 
     private static void run(MinecraftServer s, String command) { s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), command); }

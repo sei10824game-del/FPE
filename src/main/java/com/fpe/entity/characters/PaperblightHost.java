@@ -6,6 +6,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.fpe.entity.Ability;
+import com.fpe.entity.CombatTechniques;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
 import com.fpe.entity.FpeFx;
@@ -151,6 +152,7 @@ public final class PaperblightHost extends FpeEntity {
                     if (tick == 28) sweep(3.3, 100, 1.0f, 0.2, 0.15, 26);
                     if (tick == 44) burst(reach(3.5), 1.35f, 1.1, 0.3);
                 }));
+        if (role == Role.ZIP) out.add(CombatTechniques.wingCross());
     }
 
     /** Two fixed puppet tips: local side +/-0.9, forward 1.8, height 1.2 blocks.

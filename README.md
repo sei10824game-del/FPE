@@ -10,6 +10,12 @@ Fundamental Paper Education と各 AU のキャラクターを追加する Minec
 
 [Releases](https://github.com/sei10824game-del/FPE/releases/tag/latest) の `fpe-1.0.0.jar` を、上記 Forge 環境の `mods` フォルダーに入れてください。更新時は古い FPE の JAR を置き換えます。
 
+## キャラクターの動きと新技
+
+通常、DANGER、Green、変異体など、別形態を含む34モデルの造形と動きを更新しました。サークルのコンパスの内側に飛び込む、ケビンが本を下ろすまで待つなど、相手ごとに対処法が変わる6つの技も加わりました。
+
+[34モデルのゲーム内一覧](docs/preview/cast-34.png)　[新技の範囲とタイミング](docs/CAST_AND_COMBAT.md#新しい攻撃)
+
 ## Paperblight とキャラクターの動き
 
 Paperblight の3形態、ホスト5人、クレアの立体感と待機・歩行を調整しました。両足のある45モデルでは、歩行中の靴底が地面から浮いたり沈んだりしにくくなりました。

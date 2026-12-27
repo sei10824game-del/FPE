@@ -51,6 +51,7 @@ public class FpeRenderer<T extends FpeEntity> extends MobRenderer<T, SpecModel<T
             model.motion(e).breakTrails();
             return;
         }
+        if (e.isAlive()) TechniqueMarks.draw(e, pt, ps, buf);
         model.motion(e).trails(e, e.tickCount + pt, pt, toWorldAxes, ps, buf, specs[i].accent());
         int tint = specs[i].accent();
         model.motion(e).ghosts(e, e.tickCount + pt, pt, e.isAlive() && e.currentAbilityId().equals(MotionArts.RUSH), (at, power) -> {

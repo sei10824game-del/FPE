@@ -5,6 +5,7 @@ import java.util.List;
 import com.fpe.entity.TerrainCombat;
 import com.fpe.entity.TeacherTactics;
 import com.fpe.entity.Ability;
+import com.fpe.entity.CombatTechniques;
 import com.fpe.entity.FpeCombat;
 import com.fpe.entity.FpeEntity;
 import com.fpe.entity.MotionArts;
@@ -576,5 +577,6 @@ public class MissCircle extends FpeEntity {
                         held = null;
                     }
                 }));
+        out.add(CombatTechniques.compassRim());
     }
 }

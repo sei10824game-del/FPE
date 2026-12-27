@@ -13,8 +13,7 @@ import math
 from pathlib import Path
 import re
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
-
+# Keep manifest and pose checks usable with the standard library alone.
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "src/main/resources/assets/fpe/bbmodels"
 MANIFEST = Path(__file__).with_name("surface_finish_manifest.json")
@@ -39,10 +38,14 @@ def layout_digest(model):
 
 
 def decode(source):
+    from PIL import Image
+
     return Image.open(io.BytesIO(base64.b64decode(source.split(",", 1)[1]))).convert("RGBA")
 
 
 def masks(model, size, texture_index):
+    from PIL import Image, ImageChops, ImageDraw
+
     surface = Image.new("L", size)
     protected = Image.new("L", size)
     sd, pd = ImageDraw.Draw(surface), ImageDraw.Draw(protected)
@@ -66,6 +69,8 @@ def masks(model, size, texture_index):
 
 
 def finish(model):
+    from PIL import Image, ImageChops, ImageFilter
+
     texture_index = next(i for i, t in enumerate(model["textures"]) if t.get("name") != "glow")
     texture = model["textures"][texture_index]
     original = decode(texture["source"])
