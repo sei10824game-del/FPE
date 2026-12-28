@@ -158,6 +158,7 @@ public final class Motion {
         // knees: with both feet kept where they are, the thighs lean by a and the shins make up for it by b
         // Let the stride take over the knee flexion; adding the full guard on top doubles the bend.
         float share = (0.05f + 0.012f * beat) * still * still * on + squat * life * (c.stance != 0 ? 0 : free ? 1 : 0.5f);
+        share += c.stepBend * (1 - tuck);
         float a = (float) Math.acos(1 - Mth.clamp(share, 0, 0.3f)), b = (float) Math.asin(Mth.clamp(rig.upper * Mth.sin(a) / rig.lower, 0, 0.95f));
         bones.get(rig.legs[0]).part.y += rig.upper * (1 - Mth.cos(a)) + rig.lower * (1 - Mth.cos(b));
         float side = hip * life * (free ? 1 : 0);

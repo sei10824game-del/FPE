@@ -85,6 +85,11 @@ public abstract class FpeEntity extends Monster {
     protected static final EntityDataAccessor<Integer> ANIM = SynchedEntityData.defineId(FpeEntity.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> STANCE = SynchedEntityData.defineId(FpeEntity.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(FpeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STEP = SynchedEntityData.defineId(FpeEntity.class, EntityDataSerializers.INT);
+    private final CombatFootwork footwork = new CombatFootwork();
+
+    public int combatStep() { return entityData.get(STEP); }
+    void syncStep(int value) { entityData.set(STEP, value); }
 
     /** ticks since current ability started (client counts locally, server authoritative) */
     public int animTime;
@@ -186,6 +191,7 @@ public abstract class FpeEntity extends Monster {
     }
 
     public void cancelAbility() {
+        footwork.stop(this);
         abilitySequence++;
         abilityTarget = null;
         if (current != null) { current = null; animTime = 0; entityData.set(ANIM, 0); }
@@ -202,6 +208,7 @@ public abstract class FpeEntity extends Monster {
     private boolean beginAbility(int idx, @Nullable LivingEntity target) {
         Ability started = abilities().get(idx);
         if (!validAbilityTarget(target) && !animationOnly(started)) return false;
+        footwork.reset(this);
         current = started;
         abilityTarget = target;
         int sequence = ++abilitySequence;
@@ -250,6 +257,7 @@ public abstract class FpeEntity extends Monster {
             if (animTime >= a.duration) endAbility(valid ? target : null);
             return;
         }
+        footwork.recover(this, valid ? target : null, rest);
         if (rest > 0) { rest--; return; }
         if (!valid) return;
         double dist = distanceTo(target);
@@ -323,11 +331,14 @@ public abstract class FpeEntity extends Monster {
         private float pace;
         private boolean spar;
         ApproachGoal(FpeEntity e) { this.e = e; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return e.validAbilityTarget(e.combatTarget()) && !e.isRooted(); }
+        @Override public boolean canUse() {
+            return !e.footwork.moving() && e.validAbilityTarget(e.combatTarget()) && !e.isRooted();
+        }
         @Override public boolean canContinueToUse() { return canUse(); }
         /** the strafe input outlives the goal and would slide the body through the next attack */
         @Override public void stop() { spar = false; e.setXxa(0); e.setZza(0); }
         @Override public void tick() {
+            if (e.footwork.moving()) return;
             LivingEntity t = e.combatTarget();
             if (!e.validAbilityTarget(t)) return;
             e.getLookControl().setLookAt(t, 30f, 30f);
@@ -365,6 +376,7 @@ public abstract class FpeEntity extends Monster {
 
     /** hops back and to one side after a hit, if there is floor to land on */
     private void evade(LivingEntity foe) {
+        if (hasEffect(com.fpe.registry.ModEffects.ROOTED.get())) return;
         if (evadeRest > 0 || isNoAi() || isBusy() || !onGround() || isInWater() || isPassenger() || getBbWidth() > 1.45f || random.nextFloat() > (isEnraged() ? 0.5f : 0.3f)) return;
         Vec3 away = new Vec3(getX() - foe.getX(), 0, getZ() - foe.getZ());
         if (away.lengthSqr() < 1.0E-4) return;
@@ -402,6 +414,7 @@ public abstract class FpeEntity extends Monster {
         entityData.define(ANIM, 0);
         entityData.define(VARIANT, 0);
         entityData.define(STANCE, 0);
+        entityData.define(STEP, 0);
     }
 
     @Override
@@ -413,11 +426,13 @@ public abstract class FpeEntity extends Monster {
 
     @Override
     public void tick() {
+        if (!level().isClientSide) footwork.beforeTravel(this);
         super.tick();
         if (level().isClientSide) {
             if (entityData.get(ANIM) != 0) animTime++; else animTime = 0;
         } else {
             if (isAlive()) serverAbilityTick();
+            else footwork.stop(this);
             if (bossEvent != null) bossEvent.setProgress(getHealth() / getMaxHealth());
         }
     }
@@ -437,7 +452,10 @@ public abstract class FpeEntity extends Monster {
     public boolean hurt(DamageSource s, float amount) {
         if (s.getEntity() instanceof FpeEntity f && !hostile(faction(), f.faction())) return false;
         boolean hurt = super.hurt(s, amount);
-        if (hurt && !level().isClientSide && isAlive() && s.getEntity() instanceof LivingEntity foe) evade(foe);
+        if (hurt && !level().isClientSide) {
+            footwork.stop(this);
+            if (isAlive() && s.getEntity() instanceof LivingEntity foe) evade(foe);
+        }
         return hurt;
     }
 

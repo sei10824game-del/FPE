@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fpe.FpeMod;
+import com.fpe.entity.CombatFootwork;
 import com.fpe.entity.CombatTechniques;
 import com.fpe.entity.FpeEntity;
 import com.fpe.entity.MotionArts;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -38,6 +40,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * "#turn" holds the front, three-quarter, side and back views for a material/pose inspection.
  * "#orbit" moves from the front to a three-quarter view. Use -PshotStep=1 for a frame every tick.
  * "#face" inspects the expression from the front and a shallow side angle.
+ * "#step" observes natural opening footwork. "#arrow" fires a live arrow during that opening.
+ * "#pair" stages the selected teacher alongside Thavel, both with one target.
  */
 public final class ClientShots {
     private static final List<String[]> SCENES = new ArrayList<>();
@@ -50,6 +54,7 @@ public final class ClientShots {
     private static boolean asked, ready;
     private static String pending;
     private static volatile int id;
+    private static volatile int partnerId;
     private static volatile int length = 40;
 
     @SubscribeEvent
@@ -65,7 +70,7 @@ public final class ClientShots {
         String who = SCENES.get(scene)[0];
         if (clock == 0) { mc.getSingleplayerServer().execute(() -> stage(mc.getSingleplayerServer(), who, what)); started = System.nanoTime(); frames = 0; }
         boolean face = what.equals("#face");
-        int from = what.equals("#walk") ? 4 : face ? 18 : 40;
+        int from = what.equals("#walk") || steps(what) ? 4 : face ? 18 : 40;
         int elapsed = clock - from;
         boolean orbit = what.equals("#orbit");
         if (elapsed >= 0 && elapsed < 64 && (orbit || face && (elapsed == 0 || elapsed == 16)
@@ -86,6 +91,10 @@ public final class ClientShots {
             });
         }
         if (clock == from) { mc.getSingleplayerServer().execute(() -> act(mc.getSingleplayerServer(), what)); shot = 0; }
+        if (steps(what) && elapsed >= 0 && elapsed <= 38) {
+            MinecraftServer server = mc.getSingleplayerServer();
+            server.execute(() -> traceStep(server.overworld(), who, what, elapsed));
+        }
         if (what.equals(CombatTechniques.BOOK) && elapsed == 11) {
             MinecraftServer server = mc.getSingleplayerServer();
             server.execute(() -> {
@@ -167,6 +176,29 @@ public final class ClientShots {
         id = f.getId();
         length = what.equals("#death") ? FpeEntity.DEATH_TICKS : fight ? 120
                 : what.equals("#face") ? 32 : portrait ? 64 : 30;
+        if (steps(what)) {
+            length = 29;
+            double range = what.equals("#arrow") ? 5.4 : Math.max(2.75, Math.min(5, f.preferredDistance() + .42));
+            f.setTarget(trainingPartner(l, 0, range));
+            f.getRandom().setSeed(20261228L);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(46));
+            if (what.equals("#pair")) {
+                f.moveTo(-1.1, -60, 0, -17, 0);
+                var ally = (FpeEntity)make(l, "miss_thavel");
+                ally.moveTo(1.1, -60, 0, 17, 0);
+                ally.setNoAi(true);
+                ally.getRandom().setSeed(20261228L);
+                l.addFreshEntity(ally);
+                ally.setTarget(f.getTarget());
+                partnerId = ally.getId();
+                run(s, "tp @a 0.0 -54.8 8.85 facing 0.0 -60.60 1.66");
+                return;
+            }
+            double scale = Math.max(.84, f.getBbHeight() / 3.8);
+            run(s, String.format(java.util.Locale.ROOT, "tp @a %.3f %.3f %.3f facing 0.0 %.3f %.3f",
+                    5.45 * scale, -60 + 2.10 * scale, range * .53 + 5.19 * scale, -61.15 + 1.43 * scale, range * .36));
+            return;
+        }
         for (var a : f.abilities()) if (a.id.equals(what)) length = a.duration;
         if (spacing > 0) {
             Mob partner = trainingPartner(l, 0, spacing);
@@ -232,11 +264,36 @@ public final class ClientShots {
 
     private static double gap(Mob m) { return Math.max(1.7, m.getBbHeight() * 0.62); }
 
+    private static boolean steps(String what) {
+        return what.equals("#step") || what.equals("#arrow") || what.equals("#pair");
+    }
+
+    private static void traceStep(ServerLevel level, String who, String what, int t) {
+        if (!(level.getEntity(id) instanceof FpeEntity f)) return;
+        if (t == 6 && what.equals("#arrow") && f.getTarget() instanceof Mob foe) {
+            Arrow arrow = new Arrow(level, foe);
+            arrow.setPos(foe.getX(), foe.getY() + 1.32, foe.getZ() - .55);
+            arrow.shoot(f.getX() - arrow.getX(), .52, f.getZ() - arrow.getZ(), .83f, 0);
+            level.addFreshEntity(arrow);
+        }
+        if (what.equals("#pair") && level.getEntity(partnerId) instanceof FpeEntity ally)
+            tracePosition(level, ally, "miss_thavel", what, t);
+        tracePosition(level, f, who, what, t);
+    }
+
+    private static void tracePosition(ServerLevel level, FpeEntity f, String who, String what, int t) {
+        int step = f.combatStep();
+        System.out.printf(java.util.Locale.ROOT, "STYLE %s %s %02d %s %.3f %.3f %.3f %.3f %.1f %s%n",
+                who, what, t, CombatFootwork.style(step), f.getX(), f.getY(), f.getZ(),
+                step == 0 ? 0 : CombatFootwork.progress(step, level.getGameTime(), 0), f.getHealth(), f.currentAbilityId());
+    }
+
     private static boolean moves(String what) { return what.equals(MotionArts.RUSH) || what.equals(MotionArts.DROP); }
 
     private static void act(MinecraftServer s, String what) {
         if (!(s.overworld().getEntity(id) instanceof FpeEntity f)) return;
-        if (moves(what)) f.setNoAi(false); // a body without AI cannot dash or leap
+        if (moves(what) || steps(what)) f.setNoAi(false); // a body without AI cannot dash or leap
+        if (what.equals("#pair") && s.overworld().getEntity(partnerId) instanceof FpeEntity ally) ally.setNoAi(false);
         if (what.equals("#death")) f.kill();
         else if (what.equals("#hurt")) f.hurt(f.damageSources().generic(), 1);
         else if (!what.startsWith("#") && !f.forceAbility(what)) System.out.println("SHOTS cannot start " + what);

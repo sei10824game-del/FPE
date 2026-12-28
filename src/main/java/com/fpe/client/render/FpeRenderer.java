@@ -4,6 +4,7 @@ import com.fpe.client.model.ModelSpec;
 import com.fpe.client.model.SpecModel;
 import com.fpe.client.spec.FxSpecs;
 import com.fpe.entity.FpeEntity;
+import com.fpe.entity.CombatFootwork;
 import com.fpe.entity.MotionArts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -54,7 +55,9 @@ public class FpeRenderer<T extends FpeEntity> extends MobRenderer<T, SpecModel<T
         if (e.isAlive()) TechniqueMarks.draw(e, pt, ps, buf);
         model.motion(e).trails(e, e.tickCount + pt, pt, toWorldAxes, ps, buf, specs[i].accent());
         int tint = specs[i].accent();
-        model.motion(e).ghosts(e, e.tickCount + pt, pt, e.isAlive() && e.currentAbilityId().equals(MotionArts.RUSH), (at, power) -> {
+        boolean trail = e.currentAbilityId().equals(MotionArts.RUSH)
+                || CombatFootwork.style(e.combatStep()) == CombatFootwork.Style.VEIL;
+        model.motion(e).ghosts(e, e.tickCount + pt, pt, e.isAlive() && trail, (at, power) -> {
             ps.pushPose();
             ps.translate(at[0], at[1], at[2]);
             ps.mulPose(Axis.YP.rotationDegrees(180 - at[3])); // same frame as LivingEntityRenderer

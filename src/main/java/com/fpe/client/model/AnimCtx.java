@@ -12,6 +12,8 @@ public final class AnimCtx {
     /** ageInTicks incl. partial tick */
     public float age;
     public float limbSwing, limbAmt;
+    /** Extra knee load during the plant of a combat step. */
+    public float stepBend;
     public float headYaw, headPitch;
     public float partial;
     /** id of the running ability ("" when idle) */
